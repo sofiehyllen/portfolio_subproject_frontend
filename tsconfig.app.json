@@ -7,6 +7,9 @@
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
+    "paths": {
+      "@contract/*": ["../../backend/portfolio_project/src/contract/*"]
+    },
 
     /* Bundler mode */
     "moduleResolution": "bundler",
