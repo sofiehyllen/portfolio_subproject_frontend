@@ -1,0 +1,261 @@
+/**
+ * Data Transfer Objects (DTOs): the API contract from the backend.
+ */
+
+
+// ── Titles ────────────────────────────────────────────────────────────────────
+
+/**
+ * A title as sent to clients: the Title fields, with `url` in place of `tconst`.
+ * @property url - URL of the title.
+ */
+export interface TitleDto {
+  url:            string;
+  titleType:      string;
+  primaryTitle:   string;
+  originalTitle:  string | null;
+  isAdult:        boolean;
+  startYear:      number | null;
+  endYear:        number | null;
+  runtimeMinutes: number | null;
+  awards:         string | null;
+  posterUrl:      string | null;
+  plot:           string | null;
+  rating:         { average: number; votes: number } | null;
+}
+
+
+/**
+ * A title in a search result as sent to clients.
+ * @property url          - URL of the title.
+ * @property primaryTitle - The title's main name.
+ * @property startYear    - Release year, or `null`.
+ */
+export interface TitleSummaryDto {
+  url:          string;
+  primaryTitle: string;
+  startYear:    number | null;
+}
+
+
+/**
+ * One credit of a title as sent to clients.
+ * @property person     - URL and name of the credited person.
+ * @property category   - Credit category, e.g. `actor` or `director`.
+ * @property job        - Job description, or `null`.
+ * @property characters - Characters played; empty when none.
+ */
+export interface CreditDto {
+  person:     { url: string; name: string };
+  category:   string;
+  job:        string | null;
+  characters: string[];
+}
+
+/**
+ * One title in full as sent to clients: the list fields plus genres and credits.
+ * @property genres  - Genre names, alphabetical.
+ * @property credits - Credits in billing order, each linking to the person.
+ */
+export interface TitleDetailDto extends TitleDto {
+  genres:  string[];
+  credits: CreditDto[];
+}
+
+
+/**
+ * An actor of a title as sent to clients.
+ * @property url        - URL of the person.
+ * @property name       - The actor's name.
+ * @property nameRating - The actor's name rating, or `null`.
+ */
+export interface ActorDto {
+  url:        string;
+  name:       string;
+  nameRating: number | null;
+}
+
+/**
+ * A similar movie as sent to clients.
+ * @property url             - URL of the movie.
+ * @property primaryTitle    - Name of the movie.
+ * @property similarityScore - Higher means more shared genres.
+ * @property commonGenres    - The shared genre names.
+ */
+export interface SimilarMovieDto {
+  url:             string;
+  primaryTitle:    string;
+  similarityScore: number;
+  commonGenres:    string[];
+}
+
+
+
+// ── Persons ───────────────────────────────────────────────────────────────────
+
+/**
+ * A person as sent to clients: the Person fields, with `url` in place of `nconst`.
+ * @property url - URL of the person.
+ */
+export interface PersonDto {
+  url:           string;
+  primaryName:   string;
+  birthYear:     number | null;
+  deathYear:     number | null;
+  avgNameRating: number | null;
+  professions:   string[];
+}
+
+
+/**
+ * One person in full as sent to clients: the list fields plus roles and known-for titles.
+ * @property roles    - Distinct credit categories, alphabetical.
+ * @property knownFor - Titles the person is known for, each with its URL and name.
+ */
+export interface PersonDetailDto extends PersonDto {
+  roles:    string[];
+  knownFor: { url: string; primaryTitle: string }[];
+}
+
+
+/**
+ * One title credit of a person as sent to clients.
+ * @property url          - URL of the title.
+ * @property person       - URL of the person.
+ * @property primaryTitle - Name of the title.
+ * @property category     - Credit category, e.g. `actor` or `director`.
+ * @property job          - Job description, or `null`.
+ * @property characters   - Characters played; empty when none.
+ */
+export interface PersonTitleDto {
+  url:          string;
+  person:       string;
+  primaryTitle: string;
+  category:     string;
+  job:          string | null;
+  characters:   string[];
+}
+
+
+/**
+ * A co-player as sent to clients.
+ * @property url         - URL of the co-player.
+ * @property primaryName - The co-player's name.
+ * @property frequency   - How often the two appear together.
+ */
+export interface CoPlayerDto {
+  url:         string;
+  primaryName: string;
+  frequency:   number;
+}
+
+
+/**
+ * A word associated with a person's titles, as sent to clients.
+ * @property word      - The word.
+ * @property frequency - How often the word occurs.
+ */
+export interface PersonWordDto {
+  word:      string;
+  frequency: number;
+}
+
+
+
+// ── Users ─────────────────────────────────────────────────────────────────────
+
+/**
+ * A user's public profile. The password hash is never sent.
+ * @property url - URL of the user.
+ */
+export interface UserDto {
+  url:       string;
+  firstName: string;
+  lastName:  string;
+  username:  string;
+  email:     string;
+  createdAt: Date;
+}
+
+
+// ── Ratings ───────────────────────────────────────────────────────────────────
+
+/**
+ * A user's rating of one title as sent to clients.
+ * @property url       - URL of the rating itself.
+ * @property title     - URL of the rated title.
+ * @property rating    - The rating, 1–10.
+ * @property createdAt - When the rating was first given.
+ * @property updatedAt - When the rating last changed.
+ */
+export interface UserRatingDto {
+  url:       string;
+  title:     string;
+  rating:    number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+
+/**
+ * One item in a user's rating history as sent to clients.
+ * @property url          - URL of the rating itself.
+ * @property title        - URL of the rated title.
+ * @property primaryTitle - Name of the title.
+ * @property rating       - The rating, 1–10.
+ * @property lastChange   - When the rating last changed.
+ */
+export interface RatingHistoryDto {
+  url:          string;
+  title:        string;
+  primaryTitle: string;
+  rating:       number;
+  lastChange:   Date;
+}
+
+
+// ── Bookmarks ─────────────────────────────────────────────────────────────────
+
+/**
+ * A title bookmark as sent to clients.
+ * @property url          - URL of the bookmark itself (use it to delete it).
+ * @property title        - URL of the bookmarked title.
+ * @property primaryTitle - Name of the title.
+ * @property createdAt    - When the bookmark was created.
+ */
+export interface UserBookmarkTitleDto {
+  url:          string;
+  title:        string;
+  primaryTitle: string;
+  createdAt:    Date;
+}
+
+
+/**
+ * A person bookmark as sent to clients.
+ * @property url         - URL of the bookmark itself (use it to delete it).
+ * @property person      - URL of the bookmarked person.
+ * @property primaryName - Name of the person.
+ * @property createdAt   - When the bookmark was created.
+ */
+export interface UserBookmarkPersonDto {
+  url:         string;
+  person:      string;
+  primaryName: string;
+  createdAt:   Date;
+}
+
+
+// ── Search history ────────────────────────────────────────────────────────────
+
+/**
+ * One search history entry as sent to clients.
+ * @property url          - URL of the entry (use it to delete it).
+ * @property searchString - The search as it was logged.
+ * @property createdAt    - When the search was made.
+ */
+export interface UserSearchHistoryDto {
+  url:          string;
+  searchString: string;
+  createdAt:    Date;
+}
