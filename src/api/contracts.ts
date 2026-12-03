@@ -259,3 +259,30 @@ export interface UserSearchHistoryDto {
   searchString: string;
   createdAt:    Date;
 }
+
+
+// ── Error ────────────────────────────────────────────────────────────
+
+export interface ErrorDto {
+  status?: number;
+  error?: string;
+  message?: string;
+}
+
+
+/**
+ * The response body of every list endpoint.
+ * @template T - The item type.
+ * @property total  - Number of items across all pages.
+ * @property limit  - Page size used.
+ * @property offset - Number of items skipped before this page.
+ * @property items  - The items on this page.
+ * @property links  - URLs of the previous and next page; `null` at either end.
+ */
+export interface Paged<T> {
+  total: number;
+  limit: number;
+  offset: number;
+  items: T[];
+  links: { prev: string | null; next: string | null };
+}
