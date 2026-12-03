@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { getTitles } from "../../api/titles";
-import type { TitleSummaryDto } from "../../api/contracts";
+import { getTitles } from "@api/titles";
+import type { TitleSummaryDto } from "@api/contracts";
 
 function TitlesList() {
   const [titles, setTitles] = useState<TitleSummaryDto[]>([]);
