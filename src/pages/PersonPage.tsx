@@ -1,8 +1,8 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams } from "react-router";
 
 /** The single view of a person: /persons/:id */
 export default function PersonPage() {
-  const { id } = useParams()   // nconst, e.g. nm0000008
+  const { id } = useParams();   // nconst, e.g. nm0000008
 
   // later: GET /api/persons/${id}, /api/persons/${id}/titles,
   // /api/persons/${id}/co-players and /api/persons/${id}/words
@@ -14,5 +14,5 @@ export default function PersonPage() {
       <p>Known for: <Link to="/titles/tt0068646">The Godfather</Link></p>
       <p>Co-player: <Link to="/persons/nm0000199">Al Pacino</Link></p>
     </>
-  )
+  );
 }

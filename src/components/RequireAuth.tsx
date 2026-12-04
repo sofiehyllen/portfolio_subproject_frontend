@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet } from "react-router";
 
 /**
  * Wraps the routes that require login.
@@ -11,5 +11,5 @@ import { Outlet } from 'react-router'
  * Until then it lets everyone through.
  */
 export default function RequireAuth() {
-  return <Outlet />
+  return <Outlet />;
 }

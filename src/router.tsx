@@ -1,23 +1,23 @@
-import { createBrowserRouter } from 'react-router'
-import Layout from './components/Layout'
-import RequireAuth from './components/RequireAuth'
-import { TITLE_CATEGORIES } from './domain/titleCategories'
-import HomePage from './pages/HomePage'
-import BrowsePage from './pages/BrowsePage'
-import GenrePage from './pages/GenrePage'
-import TitlePage from './pages/TitlePage'
-import PersonPage from './pages/PersonPage'
-import SearchPage from './pages/SearchPage'
-import LoginPage from './pages/LoginPage'
-import SignupPage from './pages/SignupPage'
-import ProfilePage from './pages/ProfilePage'
-import RatingsPage from './pages/RatingsPage'
-import BookmarksPage from './pages/BookmarksPage'
-import NotFoundPage from './pages/NotFoundPage'
+import { createBrowserRouter } from "react-router";
+import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
+import { TITLE_CATEGORIES } from "./domain/titleCategories";
+import HomePage from "./pages/HomePage";
+import BrowsePage from "./pages/BrowsePage";
+import GenrePage from "./pages/GenrePage";
+import TitlePage from "./pages/TitlePage";
+import PersonPage from "./pages/PersonPage";
+import SearchPage from "./pages/SearchPage";
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import ProfilePage from "./pages/ProfilePage";
+import RatingsPage from "./pages/RatingsPage";
+import BookmarksPage from "./pages/BookmarksPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
@@ -30,25 +30,25 @@ export const router = createBrowserRouter([
       ]),
 
       // Single views: One title route for movies, TV series and video games alike.
-      { path: 'titles/:id', element: <TitlePage /> },
-      { path: 'persons/:id', element: <PersonPage /> },
+      { path: "titles/:id", element: <TitlePage /> },
+      { path: "persons/:id", element: <PersonPage /> },
 
-      { path: 'search', element: <SearchPage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'signup', element: <SignupPage /> },
+      { path: "search", element: <SearchPage /> },
+      { path: "login", element: <LoginPage /> },
+      { path: "signup", element: <SignupPage /> },
 
       // Requires login
       {
         element: <RequireAuth />,
         children: [
-          { path: 'profile', element: <ProfilePage /> },
-          { path: 'profile/ratings', element: <RatingsPage /> },
-          { path: 'profile/bookmarks', element: <BookmarksPage /> },
+          { path: "profile", element: <ProfilePage /> },
+          { path: "profile/ratings", element: <RatingsPage /> },
+          { path: "profile/bookmarks", element: <BookmarksPage /> },
         ],
       },
 
       // Anything else, shown inside the layout so the navbar stays
-      { path: '*', element: <NotFoundPage /> },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
-])
+]);

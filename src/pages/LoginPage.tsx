@@ -1,3 +1,3 @@
 export default function LoginPage() {
-  return <h1>Log in</h1>
+  return <h1>Log in</h1>;
 }

@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
-import TitlesList from '../components/titles/TitlesList'
+import { Link } from "react-router";
+import TitlesList from "../components/titles/TitlesList";
 
 export default function HomePage() {
   return (
@@ -9,5 +9,5 @@ export default function HomePage() {
       <Link to="/titles/tt0068646">The Godfather</Link>
       <TitlesList />
     </>
-  )
+  );
 }

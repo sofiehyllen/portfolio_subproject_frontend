@@ -8,8 +8,8 @@ export interface TitleCategory {
   titleType: string   // API value, e.g. "movie"
 }
 
-export const MOVIES:      TitleCategory = { path: 'movies',     label: 'Movies',      titleType: 'movie' }
-export const TV_SERIES:   TitleCategory = { path: 'series',   label: 'Series',   titleType: 'tvSeries' }
-export const VIDEO_GAMES: TitleCategory = { path: 'games', label: 'Games', titleType: 'videoGame' }
+export const MOVIES:      TitleCategory = { path: "movies",     label: "Movies",      titleType: "movie" };
+export const TV_SERIES:   TitleCategory = { path: "series",   label: "Series",   titleType: "tvSeries" };
+export const VIDEO_GAMES: TitleCategory = { path: "games", label: "Games", titleType: "videoGame" };
 
-export const TITLE_CATEGORIES = [MOVIES, TV_SERIES, VIDEO_GAMES]
+export const TITLE_CATEGORIES = [MOVIES, TV_SERIES, VIDEO_GAMES];

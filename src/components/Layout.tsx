@@ -1,6 +1,6 @@
-import { Link, NavLink, Outlet } from 'react-router'
-import { Container, Nav, Navbar } from 'react-bootstrap'
-import { TITLE_CATEGORIES } from '../domain/titleCategories'
+import { Link, NavLink, Outlet } from "react-router";
+import { Container, Nav, Navbar } from "react-bootstrap";
+import { TITLE_CATEGORIES } from "../domain/titleCategories";
 
 export default function Layout() {
   return (
@@ -33,5 +33,5 @@ export default function Layout() {
         <Outlet />
       </Container>
     </>
-  )
+  );
 }
