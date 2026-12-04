@@ -17,7 +17,7 @@ export default function Layout() {
 
   return (
     <>
-      <Navbar bg="dark" data-bs-theme="dark" expand="md">
+      <Navbar>
         <Container>
           <Navbar.Brand as={Link} to="/">Homepage</Navbar.Brand>
           <Navbar.Toggle aria-controls="main-nav" />
@@ -41,7 +41,7 @@ export default function Layout() {
         </Container>
       </Navbar>
 
-      <Container as="main" className="py-4">
+      <Container as="main">
         <Outlet />
       </Container>
 
