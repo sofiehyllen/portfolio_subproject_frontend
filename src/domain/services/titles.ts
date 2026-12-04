@@ -12,6 +12,11 @@ import { getTitles } from "@api/titles";
 import { toPage, toTitle } from "../mappers";
 import type { Page, Title } from "../models";
 
+/**
+ * Fetches the first page of titles.
+ * @returns The page of titles as domain models.
+ * @throws {ApiError} When the request fails.
+ */
 export async function listTitles(): Promise<Page<Title>> {
   const dto = await getTitles();
   return toPage(dto, toTitle);

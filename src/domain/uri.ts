@@ -11,7 +11,15 @@
  *
  */
 
-// "/api/titles/tt0111161" -> "tt0111161"
+/**
+ * Returns the id at the end of a resource URI.
+ * @param uri - A resource URI from the backend.
+ * @returns The last path segment of the URI.
+ * @throws {Error} When the URI has no last segment, e.g. ends with `/`.
+ *
+ * @example
+ * idFromUri("/api/titles/tt0111161"); // "tt0111161"
+ */
 export function idFromUri(uri: string): string {
   const id = uri.split("/").pop();
   if (!id) throw new Error(`Cannot read id from URI: ${uri}`);

@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import type { Title } from "../../domain/models";
 import { listTitles } from "../../domain/services/titles";
 
+/**
+ * Lists the first page of titles with their start year. Shows the error
+ * message instead if loading fails.
+ */
 function TitlesList() {
   const [titles, setTitles] = useState<Title[]>([]);
   const [error, setError] = useState<string | null>(null);

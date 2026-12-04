@@ -17,6 +17,11 @@ import type { Paged, TitleDto } from "@api/contracts";
 import type { Page, Title } from "./models";
 import { idFromUri } from "./uri";
 
+/**
+ * Converts a title from the backend into a `Title`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id and a flattened rating.
+ */
 export function toTitle(dto: TitleDto): Title {
   return {
     id: idFromUri(dto.url),
@@ -33,7 +38,16 @@ export function toTitle(dto: TitleDto): Title {
   };
 }
 
-// Generic: works for any list, given a mapper for one item.
+/**
+ * Converts a page from the backend into a `Page`. Works for any list, given a
+ * mapper for one item.
+ * @template D - The item type sent by the backend.
+ * @template T - The item type the page should contain.
+ * @param paged   - The page as sent by the backend.
+ * @param mapItem - Converts one item, e.g. `toTitle`.
+ * @returns The page, with mapped items and `hasPrevious` / `hasNext` flags.
+ *
+ */
 export function toPage<D, T>(paged: Paged<D>, mapItem: (dto: D) => T): Page<T> {
   return {
     items: paged.items.map(mapItem),

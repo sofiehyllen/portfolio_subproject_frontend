@@ -11,10 +11,15 @@
  *
  */
 
-// The app's internal representation of a title.
-// Independent of how the backend names or nests things.
+/**
+ * The app's internal representation of a title, independent of how the
+ * backend names or nests things.
+ * @property id     - The tconst, used in routes like `/titles/:id`.
+ * @property rating - Average rating (flattened from `rating.average`), or `null`.
+ * @property votes  - Number of votes; `0` when the title has no rating.
+ */
 export interface Title {
-  id: string;               // tconst, used in routes like /titles/:id
+  id: string;
   primaryTitle: string;
   originalTitle: string | null;
   titleType: string;
@@ -23,11 +28,20 @@ export interface Title {
   runtimeMinutes: number | null;
   plot: string | null;
   posterUrl: string | null;
-  rating: number | null;    // flattened from rating.average
-  votes: number;            // 0 when the title has no rating
+  rating: number | null;
+  votes: number;
 }
 
-// One page of a list, in the form the UI needs for pagination.
+/**
+ * One page of a list, in the form the UI needs for pagination.
+ * @template T - The item type.
+ * @property items       - The items on this page.
+ * @property total       - Number of items across all pages.
+ * @property offset      - Number of items skipped before this page.
+ * @property limit       - Page size used.
+ * @property hasPrevious - Whether there is a page before this one.
+ * @property hasNext     - Whether there is a page after this one.
+ */
 export interface Page<T> {
   items: T[];
   total: number;
