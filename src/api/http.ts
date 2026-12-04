@@ -1,6 +1,10 @@
-import type { ErrorDto } from "./contracts";
-
 const BASE_URL = import.meta.env.VITE_API_URL;
+
+export interface ErrorDto {
+  status?: number;
+  error?: string;
+  message?: string;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -12,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function get<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
   if (options.body) headers.set("Content-Type", "application/json");
@@ -20,10 +24,10 @@ export async function get<T>(path: string, options: RequestInit = {}): Promise<T
   const res = await fetch(BASE_URL + path, {
     ...options,
     headers,
-    credentials: "include", // send and receive the jwt cookie cross-origin
+    credentials: "include", // send and receive the jwt cookie cross-origin if exists
   });
 
-  if (!res.ok) {
+  if (!res.ok) { // check if response code is 200-299
     const body: ErrorDto = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body.message ?? res.statusText);
   }

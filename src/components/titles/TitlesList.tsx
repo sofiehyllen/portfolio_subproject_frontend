@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { getTitles } from "@api/titles";
-import type { TitleSummaryDto } from "@api/contracts";
+import type { Title } from "../../domain/models";
+import { listTitles } from "../../domain/services/titles";
 
 function TitlesList() {
-  const [titles, setTitles] = useState<TitleSummaryDto[]>([]);
+  const [titles, setTitles] = useState<Title[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getTitles()
+    listTitles()
       .then(page => setTitles(page.items))
       .catch(err => setError(err.message));
   }, []);
@@ -17,7 +17,7 @@ function TitlesList() {
   return (
     <ul>
       {titles.map(t => (
-        <li key={t.url}>{t.primaryTitle} ({t.startYear})</li>
+        <li key={t.id}>{t.primaryTitle} ({t.startYear})</li>
       ))}
     </ul>
   );

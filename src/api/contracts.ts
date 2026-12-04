@@ -260,16 +260,6 @@ export interface UserSearchHistoryDto {
   createdAt:    Date;
 }
 
-
-// ── Error ────────────────────────────────────────────────────────────
-
-export interface ErrorDto {
-  status?: number;
-  error?: string;
-  message?: string;
-}
-
-
 /**
  * The response body of every list endpoint.
  * @template T - The item type.

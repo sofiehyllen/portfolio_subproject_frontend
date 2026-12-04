@@ -1,6 +1,6 @@
-import { get } from "./http";
-import type { Paged, TitleSummaryDto } from "./contracts";
+import { request } from "./http";
+import type { Paged, TitleDto } from "./contracts";
 
-export function getTitles(): Promise<Paged<TitleSummaryDto>> {
-  return get<Paged<TitleSummaryDto>>("/api/titles");
+export function getTitles(): Promise<Paged<TitleDto>> {
+  return request<Paged<TitleDto>>("/api/titles");
 }
