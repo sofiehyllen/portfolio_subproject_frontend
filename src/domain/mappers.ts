@@ -1,0 +1,60 @@
+/**
+ * Mappers: convert DTOs from the backend into domain models.
+ *
+ * This is the only place where the backend's representation (`api/contracts.ts`)
+ * and the frontend's representation (`domain/models.ts`) meet. If the backend
+ * changes a field name or the shape of a response, only this file has to change.
+ *
+ * Mapping decisions:
+ * - Resource URIs (e.g. `/api/titles/tt0111161`) become plain ids, so they can
+ *   be used in frontend routes (`/titles/:id`).
+ * - Nested values are flattened (e.g. `rating.average` becomes `rating`).
+ * - Paging links become `hasPrevious` / `hasNext` flags.
+ * 
+ */
+
+import type { Paged, TitleDto } from "@api/contracts";
+import type { Page, Title } from "./models";
+import { idFromUri } from "./uri";
+
+/**
+ * Converts a title from the backend into a `Title`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id and a flattened rating.
+ */
+export function toTitle(dto: TitleDto): Title {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    originalTitle: dto.originalTitle,
+    titleType: dto.titleType,
+    startYear: dto.startYear,
+    endYear: dto.endYear,
+    runtimeMinutes: dto.runtimeMinutes,
+    plot: dto.plot,
+    posterUrl: dto.posterUrl,
+    rating: dto.rating?.average ?? null,
+    votes: dto.rating?.votes ?? 0,
+  };
+}
+
+/**
+ * Converts a page from the backend into a `Page`. Works for any list, given a
+ * mapper for one item.
+ * @template D - The item type sent by the backend.
+ * @template T - The item type the page should contain.
+ * @param paged   - The page as sent by the backend.
+ * @param mapItem - Converts one item, e.g. `toTitle`.
+ * @returns The page, with mapped items and `hasPrevious` / `hasNext` flags.
+ *
+ */
+export function toPage<D, T>(paged: Paged<D>, mapItem: (dto: D) => T): Page<T> {
+  return {
+    items: paged.items.map(mapItem),
+    total: paged.total,
+    offset: paged.offset,
+    limit: paged.limit,
+    hasPrevious: paged.links.prev !== null,
+    hasNext: paged.links.next !== null,
+  };
+}
