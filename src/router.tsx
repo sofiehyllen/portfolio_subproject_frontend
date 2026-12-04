@@ -5,6 +5,8 @@ import { TITLE_CATEGORIES } from './domain/titleCategories'
 import HomePage from './pages/HomePage'
 import BrowsePage from './pages/BrowsePage'
 import GenrePage from './pages/GenrePage'
+import TitlePage from './pages/TitlePage'
+import PersonPage from './pages/PersonPage'
 import SearchPage from './pages/SearchPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
@@ -27,8 +29,9 @@ export const router = createBrowserRouter([
         { path: `${category.path}/:genreId`, element: <GenrePage category={category} /> },
       ]),
 
-      // Titles and persons have no route: they open in a modal on any page via
-      // ?title=<tconst> or ?person=<nconst> (see Layout, TitleLink and PersonLink).
+      // Single views: One title route for movies, TV series and video games alike.
+      { path: 'titles/:id', element: <TitlePage /> },
+      { path: 'persons/:id', element: <PersonPage /> },
 
       { path: 'search', element: <SearchPage /> },
       { path: 'login', element: <LoginPage /> },

@@ -1,11 +1,11 @@
-import TitleLink from '../components/TitleLink'
+import { Link } from 'react-router'
 
 export default function HomePage() {
   return (
     <>
       <h1>Home</h1>
-      {/* Placeholder: test link for the title modal */}
-      <TitleLink id="tt0068646">The Godfather</TitleLink>
+      {/* Placeholder: test link to a title page */}
+      <Link to="/titles/tt0068646">The Godfather</Link>
     </>
   )
 }

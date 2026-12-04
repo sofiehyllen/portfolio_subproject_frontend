@@ -1,20 +1,8 @@
-import { Link, NavLink, Outlet, useSearchParams } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { Container, Nav, Navbar } from 'react-bootstrap'
 import { TITLE_CATEGORIES } from '../domain/titleCategories'
-import TitleModal from './TitleModal'
-import PersonModal from './PersonModal'
-import { withoutModal } from './modalParams'
 
 export default function Layout() {
-  // ?title=<tconst> or ?person=<nconst> on any page opens a modal on top of it
-  const [searchParams, setSearchParams] = useSearchParams()
-  const titleId = searchParams.get('title')
-  const personId = searchParams.get('person')
-
-  const closeModal = () => {
-    setSearchParams(withoutModal(searchParams), { replace: true })
-  }
-
   return (
     <>
       <Navbar>
@@ -44,9 +32,6 @@ export default function Layout() {
       <Container as="main">
         <Outlet />
       </Container>
-
-      {titleId && <TitleModal id={titleId} onClose={closeModal} />}
-      {personId && <PersonModal id={personId} onClose={closeModal} />}
     </>
   )
 }
