@@ -1,3 +1,16 @@
+/**
+ * Domain models: the frontend's internal representation of data.
+ *
+ * These types describe the data the application works with, independently of
+ * how the backend represents it. The backend's wire format (DTOs) lives in
+ * `api/contracts.ts`; the mappers in `domain/mappers.ts` convert DTOs into the
+ * models defined here.
+ *
+ * This file imports nothing. Components and pages use these types instead of
+ * DTOs, so a change in the backend's representation does not reach the UI.
+ *
+ */
+
 // The app's internal representation of a title.
 // Independent of how the backend names or nests things.
 export interface Title {

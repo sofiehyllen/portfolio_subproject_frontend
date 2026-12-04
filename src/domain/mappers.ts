@@ -1,3 +1,18 @@
+/**
+ * Mappers: convert DTOs from the backend into domain models.
+ *
+ * This is the only place where the backend's representation (`api/contracts.ts`)
+ * and the frontend's representation (`domain/models.ts`) meet. If the backend
+ * changes a field name or the shape of a response, only this file has to change.
+ *
+ * Mapping decisions:
+ * - Resource URIs (e.g. `/api/titles/tt0111161`) become plain ids, so they can
+ *   be used in frontend routes (`/titles/:id`).
+ * - Nested values are flattened (e.g. `rating.average` becomes `rating`).
+ * - Paging links become `hasPrevious` / `hasNext` flags.
+ * 
+ */
+
 import type { Paged, TitleDto } from "@api/contracts";
 import type { Page, Title } from "./models";
 import { idFromUri } from "./uri";
