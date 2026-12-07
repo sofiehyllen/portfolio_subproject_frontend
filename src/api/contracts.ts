@@ -1,7 +1,6 @@
 /**
- * Data Transfer Objects (DTOs): the API contract from the backend.
+ * Data Transfer Objects (DTOs): the API contract from the backend: request parameters and response bodies.
  */
-
 
 // ── Titles ────────────────────────────────────────────────────────────────────
 
@@ -260,6 +259,8 @@ export interface UserSearchHistoryDto {
   createdAt:    Date;
 }
 
+// ── Paging ────────────────────────────────────────────────────────────
+
 /**
  * The response body of every list endpoint.
  * @template T - The item type.
@@ -275,4 +276,22 @@ export interface Paged<T> {
   offset: number;
   items: T[];
   links: { prev: string | null; next: string | null };
+}
+
+/**
+ * The query parameters every list endpoint accepts (see `pageOf()` in the backend).
+ * @property limit  - Page size, 1–100. The backend falls back to 20 if invalid.
+ * @property offset - Number of items to skip, >= 0.
+ */
+export interface PageRequest {
+  limit?: number;
+  offset?: number;
+}
+
+/** Browsing parameters for `GET /api/titles` (no search). */
+export interface TitleBrowseParams extends PageRequest {
+  sort?: "title" | "year" | "rating" | "votes" | "runtime";
+  order?: "asc" | "desc";
+  genre?: string;      // case-insensitive; unknown gives an empty list
+  titleType?: string;  // e.g. "movie", "tvSeries"
 }

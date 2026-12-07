@@ -1,0 +1,51 @@
+/*
+ * Gives every button in the page bar the same width, so the bar doesn't shift
+ * when page numbers get longer (1 → 10 → 100 → 1000).
+ * Increase --page-digits if the lists can have 10 000+ pages.
+ */
+.fixed-width-pagination {
+  --page-digits: 4;
+}
+
+.fixed-width-pagination .page-link {
+  width: calc(var(--page-digits) * 1ch + 1.5rem); /* digits + Bootstrap's 0.75rem padding on each side */
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums; /* all digits equally wide, so "1" and "8" take the same space */
+}
+
+/*
+ * Phones (below Bootstrap's `sm` breakpoint): page numbers on the first row,
+ * the four arrow buttons on a second row underneath.
+ */
+@media (max-width: 575.98px) {
+  .fixed-width-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 0.25rem; /* row gap, column gap */
+    width: 100%;
+  }
+
+  /* An invisible full-width item that forces a line break before the arrows. */
+  .fixed-width-pagination::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .fixed-width-pagination .pagination-arrow {
+    order: 2;
+  }
+
+  /*
+   * Bootstrap joins the buttons into one strip and rounds only the first and
+   * last one. Once they are reordered and wrapped those corners land in the
+   * wrong places, so give every button its own rounded corners instead.
+   */
+  /* `.pagination` is repeated so this outranks Bootstrap's `.page-item:first-child .page-link`. */
+  .fixed-width-pagination.pagination .page-item .page-link {
+    margin-left: 0;
+    border-radius: var(--bs-pagination-border-radius);
+  }
+}
