@@ -1,3 +1,18 @@
+/**
+ * RequireAuth: a guard for the routes that require login.
+ *
+ * Part of the presentation layer. In `router.tsx` it wraps a group of routes
+ * (profile, ratings, bookmarks). It reads the login state with `useAuth()`:
+ * - not checked yet: shows a loading text, so a page reload does not send
+ *   a logged-in user to the login page before `/api/auth/me` has answered
+ * - nobody logged in: redirects to `/login`, passing the current location
+ *   in `state.from` so the login page can send the user back afterwards
+ * - logged in: renders the protected page through `<Outlet />`
+ *
+ * The guard only decides what the user sees. The backend still checks the
+ * token on every protected request and answers 401 if it is missing.
+ *
+ */
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 

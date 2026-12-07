@@ -1,3 +1,19 @@
+/**
+ * Auth context: who is logged in, shared with every component.
+ *
+ * Part of the presentation layer. It holds UI state only: the server checks
+ * the token on every protected request, so this state decides what the user
+ * sees, never what they may do.
+ *
+ * `user` has three states:
+ * - `undefined` — not checked yet (the app has just started)
+ * - `null`      — nobody is logged in
+ * - a `User`    — the logged-in user, as a domain model (never a DTO)
+ *
+ * Components read the state with `useAuth()`. The state itself is created
+ * and kept up to date by `AuthProvider.tsx`.
+ *
+ */
 import { createContext, useContext } from "react";
 import type { User } from "../domain/models";
 

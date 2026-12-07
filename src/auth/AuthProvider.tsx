@@ -1,3 +1,17 @@
+/**
+ * AuthProvider: finds out who is logged in and keeps the answer up to date.
+ *
+ * Part of the presentation layer. It wraps the whole app (in `main.tsx`) and
+ * provides `AuthContext` to every page and component.
+ *
+ * The JWT lives in an HttpOnly cookie that scripts cannot read, so the
+ * provider asks the backend instead:
+ * - On start, `GET /api/auth/me` tells who the cookie belongs to.
+ * - `login()` goes through `domain/services/auth.ts`, which logs in and
+ *   then fetches the user.
+ * - `logout()` asks the backend to expire the cookie and clears the user.
+ *
+ */
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
 import { setUnauthorizedHandler } from "@api/http";
