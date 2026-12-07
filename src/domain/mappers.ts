@@ -59,7 +59,6 @@ export function toPage<D, T>(paged: Paged<D>, mapItem: (dto: D) => T): Page<T> {
   };
 }
 
-// domain/mappers.ts
 /**
  * Converts a user from the backend into a `User`.
  * @param dto - The user as sent by the backend.
