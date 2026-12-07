@@ -174,9 +174,17 @@ export interface UserDto {
   lastName:  string;
   username:  string;
   email:     string;
-  createdAt: Date;
+  createdAt: string;
 }
 
+/**
+ * The body of a successful login. The token itself is not here: it travels
+ * in an HttpOnly cookie that scripts cannot read.
+ * @property user - URL of the logged-in user.
+ */
+export interface LoginResponseDto {
+  user: string;
+}
 
 // ── Ratings ───────────────────────────────────────────────────────────────────
 
@@ -192,8 +200,8 @@ export interface UserRatingDto {
   url:       string;
   title:     string;
   rating:    number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 
@@ -210,7 +218,7 @@ export interface RatingHistoryDto {
   title:        string;
   primaryTitle: string;
   rating:       number;
-  lastChange:   Date;
+  lastChange:   string;
 }
 
 
@@ -227,7 +235,7 @@ export interface UserBookmarkTitleDto {
   url:          string;
   title:        string;
   primaryTitle: string;
-  createdAt:    Date;
+  createdAt:    string;
 }
 
 
@@ -242,7 +250,7 @@ export interface UserBookmarkPersonDto {
   url:         string;
   person:      string;
   primaryName: string;
-  createdAt:   Date;
+  createdAt:   string;
 }
 
 
@@ -257,7 +265,7 @@ export interface UserBookmarkPersonDto {
 export interface UserSearchHistoryDto {
   url:          string;
   searchString: string;
-  createdAt:    Date;
+  createdAt:    string;
 }
 
 /**
