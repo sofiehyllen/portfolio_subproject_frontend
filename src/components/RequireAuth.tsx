@@ -1,15 +1,12 @@
-import { Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { useAuth } from "../auth/AuthContext";
 
-/**
- * Wraps the routes that require login.
- *
- * TODO: once login works, check whether a user is logged in and otherwise
- * redirect to the login page:
- *
- *   if (!user) return <Navigate to="/login" replace />
- *
- * Until then it lets everyone through.
- */
+/** Wraps the routes that require login. */
 export default function RequireAuth() {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  if (user === undefined) return <p>Loading…</p>; // still asking /api/auth/me
+  if (user === null) return <Navigate to="/login" replace state={{ from: location }} />;
   return <Outlet />;
 }
