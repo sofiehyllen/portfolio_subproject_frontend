@@ -15,6 +15,18 @@
 const BASE_URL = import.meta.env.VITE_API_URL;
 
 /**
+ * Callback that runs whenever the backend answers 401. Set by AuthProvider,
+ * so this file can tell React "the user is no longer logged in" without
+ * importing anything from React.
+ */
+let onUnauthorized: (() => void) | undefined;
+
+/** Registers a callback that runs whenever the backend answers 401. */
+export function setUnauthorizedHandler(handler: (() => void) | undefined): void {
+  onUnauthorized = handler;
+}
+
+/**
  * The error body the backend sends with a failed request. Every field is
  * optional, since a failure may come from a proxy or crash with no body at all.
  * @property status  - HTTP status code.
@@ -67,6 +79,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   });
 
   if (!res.ok) { // check if response code is 200-299
+    if (res.status === 401 && path !== "/api/auth/token") onUnauthorized?.();
     const body: ErrorDto = await res.json().catch(() => ({}));
     throw new ApiError(res.status, body.message ?? res.statusText);
   }

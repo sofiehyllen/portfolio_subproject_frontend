@@ -1,7 +1,16 @@
+/**
+ * TitlesList: shows titles one page at a time.
+ *
+ * Part of the presentation layer. Fetching titles is a plain read with no
+ * rules, so the component calls `api/titles.ts` directly, without a service
+ * in between.
+ *
+ */
 import { useEffect, useState } from "react";
 import type { TitleBrowseParams } from "@api/contracts";
+import { getTitles } from "@api/titles";
+import { toPage, toTitle } from "../../domain/mappers";
 import type { Page, Title } from "../../domain/models";
-import { listTitles } from "../../domain/services/titles";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
 
@@ -27,11 +36,12 @@ function TitlesList({ genre, titleType, sort, order, limit: pageSize = 20 }: Tit
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // A plain read with no rules: straight to api/, then mapped (lesson 7-2).
     // If the page or filters change before this request finishes, ignore its
     // response so an older page can't overwrite a newer one.
     let stale = false;
-    listTitles({ offset, limit, genre, titleType, sort, order })
-      .then(p => { if (!stale) { setPageData(p); setError(null); } })
+    getTitles({ offset, limit, genre, titleType, sort, order })
+      .then(dto => { if (!stale) { setPageData(toPage(dto, toTitle)); setError(null); } })
       .catch(err => { if (!stale) setError(err.message); });
     return () => { stale = true; };
   }, [offset, limit, genre, titleType, sort, order]);
