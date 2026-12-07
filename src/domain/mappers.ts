@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, TitleDto } from "@api/contracts";
-import type { Page, Title } from "./models";
+import type { Paged, TitleDto, UserDto } from "@api/contracts";
+import type { Page, Title, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -56,5 +56,22 @@ export function toPage<D, T>(paged: Paged<D>, mapItem: (dto: D) => T): Page<T> {
     limit: paged.limit,
     hasPrevious: paged.links.prev !== null,
     hasNext: paged.links.next !== null,
+  };
+}
+
+// domain/mappers.ts
+/**
+ * Converts a user from the backend into a `User`.
+ * @param dto - The user as sent by the backend.
+ * @returns The user, with a plain id and `createdAt` as a `Date`.
+ */
+export function toUser(dto: UserDto): User {
+  return {
+    id: idFromUri(dto.url),
+    username: dto.username,
+    firstName: dto.firstName,
+    lastName: dto.lastName,
+    email: dto.email,
+    createdAt: new Date(dto.createdAt),
   };
 }

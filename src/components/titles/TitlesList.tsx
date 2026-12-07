@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { getTitles } from "@api/titles";
+import { toPage, toTitle } from "../../domain/mappers";
 import type { Title } from "../../domain/models";
-import { listTitles } from "../../domain/services/titles";
 
 /**
  * Lists the first page of titles with their start year. Shows the error
@@ -11,8 +12,9 @@ function TitlesList() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listTitles()
-      .then(page => setTitles(page.items))
+    // A plain read with no rules: straight to api/, then mapped (lesson 7-2)
+    getTitles()
+      .then(dto => setTitles(toPage(dto, toTitle).items))
       .catch(err => setError(err.message));
   }, []);
 

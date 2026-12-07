@@ -50,3 +50,21 @@ export interface Page<T> {
   hasPrevious: boolean;
   hasNext: boolean;
 }
+
+/**
+ * The app's internal representation of a user's public profile.
+ * @property id        - The uconst, taken from the user's URI.
+ * @property username  - The name the user logs in with.
+ * @property firstName - The user's first name.
+ * @property lastName  - The user's last name.
+ * @property email     - The user's email address.
+ * @property createdAt - When the account was created.
+ */
+export interface User {
+  id: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  createdAt: Date;
+}

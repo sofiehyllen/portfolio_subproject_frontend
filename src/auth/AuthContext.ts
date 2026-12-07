@@ -1,9 +1,9 @@
-import type { UserDto } from "@api/contracts";
 import { createContext, useContext } from "react";
+import type { User } from "../domain/models";
 
 export interface AuthState {
   /** undefined = not checked yet, null = logged out. */
-  user: UserDto | null | undefined;
+  user: User | null | undefined;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
