@@ -22,8 +22,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
 
-      // Browse and genre pages: /movies, /movies/genres/:genreId, and the same
-      // for /tvseries and /videogames. One component each, told which category.
+      // Browse and genre pages: /movies, /movies/:genreId, and the same
+      // for /series and /games. One component each, told which category.
       ...TITLE_CATEGORIES.flatMap((category) => [
         { path: category.path, element: <BrowsePage category={category} /> },
         { path: `${category.path}/:genreId`, element: <GenrePage category={category} /> },
