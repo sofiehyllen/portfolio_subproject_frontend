@@ -1,8 +1,10 @@
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Container, Nav, Navbar } from "react-bootstrap";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
 
 export default function Layout() {
+  const { pathname } = useLocation();
+
   return (
     <>
       <Navbar>
@@ -30,7 +32,10 @@ export default function Layout() {
       </Navbar>
 
       <Container as="main">
-        <Outlet />
+        {/* Keyed by path so each new URL mounts a fresh page. Otherwise React
+            reuses e.g. BrowsePage between /movies and /tvseries, and its DOM
+            (such as a CardRow's scroll position) carries over. */}
+        <Outlet key={pathname} />
       </Container>
     </>
   );
