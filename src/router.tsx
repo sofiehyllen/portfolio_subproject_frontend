@@ -1,5 +1,5 @@
 import { createBrowserRouter } from "react-router";
-import Layout from "./components/Layout";
+import Layout from "./components/layout/Layout";
 import RequireAuth from "./components/RequireAuth";
 import { TITLE_CATEGORIES } from "./domain/titleCategories";
 import HomePage from "./pages/HomePage";
