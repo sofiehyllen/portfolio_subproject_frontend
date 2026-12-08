@@ -1,6 +1,6 @@
 import BsPagination from "react-bootstrap/Pagination";
 import type { Page } from "../../domain/models";
-import { pageCount, pageNumber, pageWindow } from "../../domain/paging";
+import { pageCount, pageNumber } from "../../domain/paging";
 import "./Pagination.css";
 
 interface PaginationProps {
@@ -8,17 +8,15 @@ interface PaginationProps {
   page: Page<unknown>;
   /** Called with the 1-based page number the user picked. */
   onPageChange: (page: number) => void;
-  /** How many neighbours to show on each side of the current page. */
-  span?: number;
 }
 
 /**
- * First/previous/next/last buttons with numbered pages in between, e.g.
- * `« ‹ 1 … 4 [5] 6 … 40 › »`, styled with React Bootstrap. Display only: it
- * does not fetch, and it does not know what the list contains. Renders nothing
- * when there is only one page.
+ * The first page, previous arrow, current page, next arrow and last page, e.g.
+ * `1 ‹ [5] › 40`, styled with React Bootstrap. The first/last button is left
+ * out when it is the current page. Display only: it does not fetch, and it does
+ * not know what the list contains. Renders nothing when there is only one page.
  */
-function Pagination({ page, onPageChange, span = 1 }: PaginationProps) {
+function Pagination({ page, onPageChange }: PaginationProps) {
   const current = pageNumber(page);
   const count = pageCount(page);
 
@@ -27,26 +25,18 @@ function Pagination({ page, onPageChange, span = 1 }: PaginationProps) {
   return (
     <nav aria-label="Pagination">
       <BsPagination className="fixed-width-pagination">
-        <BsPagination.First className="pagination-arrow" disabled={!page.hasPrevious} onClick={() => onPageChange(1)} />
+        {current !== 1 && <BsPagination.Item onClick={() => onPageChange(1)}>{1}</BsPagination.Item>}
+
         <BsPagination.Prev className="pagination-arrow" disabled={!page.hasPrevious} onClick={() => onPageChange(current - 1)} />
 
-        {pageWindow(current, count, span).map((n, i) =>
-          n === "gap" ? (
-            <BsPagination.Ellipsis key={`gap-${i}`} disabled />
-          ) : (
-            <BsPagination.Item key={n} active={n === current} onClick={() => onPageChange(n)}>
-              {n}
-            </BsPagination.Item>
-          ),
-        )}
+        <BsPagination.Item active>{current}</BsPagination.Item>
 
         <BsPagination.Next className="pagination-arrow" disabled={!page.hasNext} onClick={() => onPageChange(current + 1)} />
-        <BsPagination.Last className="pagination-arrow" disabled={!page.hasNext} onClick={() => onPageChange(count)} />
+
+        {current !== count && <BsPagination.Item onClick={() => onPageChange(count)}>{count}</BsPagination.Item>}
       </BsPagination>
     </nav>
   );
 }
 
 export default Pagination;
-
-
