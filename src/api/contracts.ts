@@ -304,9 +304,13 @@ export interface TitleBrowseParams extends PageRequest {
   titleType?: string;  // e.g. "movie", "tvSeries"
 }
 
-/** Search parameters for `GET /api/titles`. One mode per request. */
-export type TitleSearchParams = PageRequest & (
+export type KeywordMatch = "all" | "any" | "weighted";
+
+/** One search in one of the three modes, without paging. */
+export type TitleSearch =
   | { mode: "text"; text: string }
-  | { mode: "keywords"; keywords: string[]; match?: "all" | "any" | "weighted" }
-  | { mode: "advanced"; title?: string; plot?: string; character?: string; person?: string }
-);
+  | { mode: "keywords"; keywords: string[]; match: KeywordMatch }
+  | { mode: "advanced"; title?: string; plot?: string; character?: string; person?: string };
+
+export type SearchMode = TitleSearch["mode"];
+export type TitleSearchParams = PageRequest & TitleSearch;
