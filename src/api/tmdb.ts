@@ -1,9 +1,11 @@
 /**
- * TMDB: access to The Movie Database, used for pictures of persons.
+ * TMDB: access to The Movie Database, used for pictures of persons and for
+ * title posters the backend does not have (or whose URL no longer works).
  *
  * The backend has no pictures of persons, so the frontend fetches them from
  * TMDB directly. A person is looked up by its IMDb id (nconst), which gives the
- * TMDB id; the TMDB id gives the person's profile images.
+ * TMDB id; the TMDB id gives the person's profile images. A title is looked up
+ * by its IMDb id (tconst), and `/find` already includes its poster path.
  *
  */
 import { ApiError } from "./http";
@@ -15,7 +17,17 @@ const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 /** The result of `/find/{imdbId}?external_source=imdb_id`. */
 export interface TmdbFindDto {
   person_results: TmdbFindPersonDto[];
+  movie_results: TmdbFindTitleDto[];
+  tv_results: TmdbFindTitleDto[];
 }
+
+/** A title in the result of `/find`. Only the fields the app uses. */
+export interface TmdbFindTitleDto {
+  poster_path: string | null;
+}
+
+/** Poster sizes, from images.poster_sizes in TMDB's GET /configuration. */
+export type PosterSize ="w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
 
 /** A person in the result of `/find`. Only the fields the app uses. */
 export interface TmdbFindPersonDto {
@@ -58,10 +70,10 @@ async function tmdbRequest<T>(path: string, params: Record<string, string> = {})
 
 /**
  * Finds the TMDB entries that match an IMDb id.
- * @param nconst - The person's IMDb id, e.g. `nm0000229`.
+ * @param imdbId - A person's (nconst, e.g. `nm0000229`) or title's (tconst, e.g. `tt0111161`) IMDb id.
  */
-export function findByImdbId(nconst: string): Promise<TmdbFindDto> {
-  return tmdbRequest(`/find/${encodeURIComponent(nconst)}`, { external_source: "imdb_id" });
+export function findByImdbId(imdbId: string): Promise<TmdbFindDto> {
+  return tmdbRequest(`/find/${encodeURIComponent(imdbId)}`, { external_source: "imdb_id" });
 }
 
 /**
@@ -72,7 +84,7 @@ export function getPersonImages(tmdbId: number): Promise<TmdbPersonImagesDto> {
   return tmdbRequest(`/person/${tmdbId}/images`);
 }
 
-/** Builds the full URL of an image from its `file_path`. */
-export function imageUrl(filePath: string, size: ProfileSize = "w185"): string {
+/** Builds the full URL of an image (profile or poster) from its `file_path`. */
+export function imageUrl(filePath: string, size: ProfileSize | PosterSize = "w185"): string {
   return `${IMAGE_URL}/${size}${filePath}`;
 }
