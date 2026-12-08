@@ -1,0 +1,17 @@
+/* Hide the caret on the profile dropdown */
+.nav-actions .dropdown-toggle::after {
+  display: none;
+}
+
+/* Below the expand breakpoint, Bootstrap renders navbar dropdowns in the
+   normal flow (position: static), which would push the navbar open.
+   Keep this one floating over the page instead. */
+.nav-actions .dropdown-menu {
+  position: absolute;
+}
+
+/* Underline the category of the current page */
+.nav-categories .nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
