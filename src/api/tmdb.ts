@@ -20,8 +20,6 @@ export interface TmdbFindDto {
 /** A person in the result of `/find`. Only the fields the app uses. */
 export interface TmdbFindPersonDto {
   id: number;
-  name: string;
-  profile_path: string | null;
 }
 
 /** The result of `/person/{id}/images`. */
@@ -33,9 +31,6 @@ export interface TmdbPersonImagesDto {
 /** One profile image of a person. */
 export interface TmdbImageDto {
   file_path: string;
-  width: number;
-  height: number;
-  vote_average: number;
 }
 
 /** Profile image sizes, from images.profile_sizes in TMDB's GET /configuration. */
