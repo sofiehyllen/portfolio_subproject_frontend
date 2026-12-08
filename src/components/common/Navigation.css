@@ -9,3 +9,9 @@
 .nav-actions .dropdown-menu {
   position: absolute;
 }
+
+/* Underline the category of the current page */
+.nav-categories .nav-link.active {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
