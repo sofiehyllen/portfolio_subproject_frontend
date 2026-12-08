@@ -303,14 +303,3 @@ export interface TitleBrowseParams extends PageRequest {
   genre?: string;      // case-insensitive; unknown gives an empty list
   titleType?: string;  // e.g. "movie", "tvSeries"
 }
-
-export type KeywordMatch = "all" | "any" | "weighted";
-
-/** One search in one of the three modes, without paging. */
-export type TitleSearch =
-  | { mode: "text"; text: string }
-  | { mode: "keywords"; keywords: string[]; match: KeywordMatch }
-  | { mode: "advanced"; title?: string; plot?: string; character?: string; person?: string };
-
-export type SearchMode = TitleSearch["mode"];
-export type TitleSearchParams = PageRequest & TitleSearch;
