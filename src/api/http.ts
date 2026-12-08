@@ -89,3 +89,15 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 
   return res.json() as Promise<T>;
 }
+
+/**
+ * Builds a query string from an object, skipping `undefined` and `null` values.
+ * @param params - E.g. `{ limit: 20, offset: 40, genre: undefined }`.
+ * @returns E.g. `"?limit=20&offset=40"`, or `""` when nothing is left.
+ */
+export function toQueryString(params: object): string {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) qs.set(k, String(v));
+  const s = qs.toString();
+  return s ? `?${s}` : "";
+}
