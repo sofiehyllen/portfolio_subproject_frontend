@@ -46,12 +46,6 @@
   scroll-snap-align: start;
 }
 
-.CardRow-skeleton {
-  aspect-ratio: 2 / 3;
-  border-radius: 8px;
-  background: var(--border);
-}
-
 .CardRow-arrow {
   position: absolute;
   /* Centred on the cards: half of the track's 0.5rem bottom padding is left out. */

@@ -24,16 +24,13 @@ interface CardRowProps<T> {
   renderItem: (item: T) => ReactNode;
   /** Optional "See all" link next to the heading, e.g. `/movies/Comedy`. */
   seeAllTo?: string;
-  /** Shows placeholder cards instead of the items. */
+  /** Leaves the row empty while the items are on their way. */
   loading?: boolean;
   /** Shows this message instead of the items. */
   error?: string | null;
   /** Shown when there are no items. */
   emptyText?: string;
 }
-
-/** Number of grey placeholder cards shown while loading. */
-const SKELETON_COUNT = 6;
 
 function CardRow<T>({
   heading, items, getKey, renderItem, seeAllTo,
@@ -68,21 +65,19 @@ function CardRow<T>({
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" });
   }
 
-  let content: ReactNode;
+  let content: ReactNode = null;
   if (error) {
     content = <p className="CardRow-message">{error}</p>;
-  } else if (!loading && items.length === 0) {
+  } else if (loading) {
+    // Nothing to show yet; the row stays empty until the items arrive.
+  } else if (items.length === 0) {
     content = <p className="CardRow-message">{emptyText}</p>;
   } else {
     content = (
       <ul className="CardRow-track" ref={trackRef} onScroll={updateArrows}>
-        {loading
-          ? Array.from({ length: SKELETON_COUNT }, (_, i) => (
-              <li key={i} className="CardRow-item"><div className="CardRow-skeleton" /></li>
-            ))
-          : items.map(item => (
-              <li key={getKey(item)} className="CardRow-item">{renderItem(item)}</li>
-            ))}
+        {items.map(item => (
+          <li key={getKey(item)} className="CardRow-item">{renderItem(item)}</li>
+        ))}
       </ul>
     );
   }
