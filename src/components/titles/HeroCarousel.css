@@ -1,0 +1,19 @@
+.hero .carousel {
+    position: relative;
+    width: 100dvw;
+    left: 0;
+}
+
+.carousel-caption {
+    top: 40%;
+    right: 50%;
+    color: white;
+}
+
+.carousel-indicators [data-bs-target] {
+    background-color: white;
+}
+
+.carousel-control-next, .carousel-control-prev {
+    filter: unset;
+}
