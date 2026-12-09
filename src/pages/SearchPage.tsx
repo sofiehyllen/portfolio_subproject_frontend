@@ -11,8 +11,9 @@ function isKeywordMatch(value: string | null): value is KeywordMatch {
 }
 
 /**
- * Simple search over titles. The search text lives in the URL
- * (`/search?q=alien`) with the q parameter.
+ * Search over titles, by text or by keywords. The search lives in the URL:
+ * `/search?q=alien` for a text search, `/search?keywords=space,war&match=all`
+ * for a keyword search. A new search replaces the other, so only one is active.
  */
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();

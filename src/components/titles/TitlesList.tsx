@@ -1,5 +1,6 @@
 /**
- * TitlesList: shows titles one page at a time, either browsed or searched.
+ * TitlesList: shows titles one page at a time, either browsed or searched 
+ * by text or keywords.
  *
  * Part of the presentation layer. Fetching titles is a plain read with no
  * rules, so the component calls `api/titles.ts` directly, without a service
@@ -16,7 +17,7 @@ import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
 
 interface TitlesListProps {
-  text?: string; /** Search text. When set, the list shows search results and the filters below are ignored. */
+  text?: string;
   keywords?: string[];
   match?: KeywordMatch;
   genre?: TitleBrowseParams["genre"];
