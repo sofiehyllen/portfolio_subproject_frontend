@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
+import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
@@ -18,12 +19,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [validated, setValidated] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Already logged in, or login just succeeded: go back where they came from
   if (user) return <Navigate to={from} replace />;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Turn on the red/green styling and the feedback messages
+    setValidated(true);
+    if (!e.currentTarget.checkValidity()) return;
+
     setError(null);
     setSubmitting(true);
     try {
@@ -45,7 +52,8 @@ export default function LoginPage() {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Form onSubmit={handleSubmit}>
+      {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
+      <Form noValidate validated={validated} onSubmit={handleSubmit}>
         <Form.Group className="Form-field" controlId="loginUsername">
           <Form.Label className="Form-label">Username</Form.Label>
           <Form.Control
@@ -57,18 +65,31 @@ export default function LoginPage() {
             required
             autoFocus
           />
+          <Form.Control.Feedback type="invalid">Please enter your username.</Form.Control.Feedback>
         </Form.Group>
 
         <Form.Group className="Form-field" controlId="loginPassword">
           <Form.Label className="Form-label">Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          {/* hasValidation keeps the rounded corners right when the feedback below is shown */}
+          <InputGroup hasValidation>
+            <Form.Control
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+            <Button
+              variant="outline-secondary"
+              onClick={() => setShowPassword((s) => !s)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </Button>
+            {/* Must be the last child of the InputGroup */}
+            <Form.Control.Feedback type="invalid">Please enter your password.</Form.Control.Feedback>
+          </InputGroup>
         </Form.Group>
 
         <Button variant="primary" type="submit" className="Form-submit" disabled={submitting}>
