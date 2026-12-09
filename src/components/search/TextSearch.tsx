@@ -1,18 +1,28 @@
 import type { SubmitEvent } from "react";
 import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
 
+/** Same limit as the backend's `text` parameter. */
+const MAX_LENGTH = 100;
+
 interface TextSearchProps {
-  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
   q: string;
+  onSearch: (text: string) => void;
 }
-export default function TextSearch({onSubmit, q}: TextSearchProps) {
-  /** Same limit as the backend's `text` parameter. */
-  const MAX_LENGTH = 100;
+
+/**
+ * The search field for text search.
+ */
+export default function TextSearch({q, onSearch}: TextSearchProps) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const text = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    if (text !== "") onSearch(text);
+  }
 
   return (
     <Row className="mb-4">
       <Col md={8} lg={7}>
-        <Form role="search" onSubmit={onSubmit} className="mb-4">
+        <Form aria-label="Text search" onSubmit={handleSubmit}>
           <Form.Label htmlFor="search-q" visuallyHidden>Search titles</Form.Label>
           <InputGroup>
             <Form.Control

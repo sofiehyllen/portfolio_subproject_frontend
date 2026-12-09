@@ -1,4 +1,3 @@
-import { type SubmitEvent } from "react";
 import { useSearchParams } from "react-router";
 import TitlesList from "../components/titles/TitlesList";
 import TextSearch from "../components/search/TextSearch";
@@ -25,10 +24,8 @@ export default function SearchPage() {
   const rawMatch = searchParams.get("match");
   const match: KeywordMatch = isKeywordMatch(rawMatch) ? rawMatch : "weighted";
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const text = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-    if (text !== "") setSearchParams({ q: text }); // replaces all params, so a new search starts on page 1
+  function handleTextSearch(text: string) {
+    setSearchParams({ q: text }); // replaces all params, so a new search starts on page 1
   }
 
   function handleKeywordSearch(words: string[], mode: KeywordMatch) {
@@ -38,7 +35,7 @@ export default function SearchPage() {
   return (
     <div>
       <h1 className="my-4">Search</h1>
-      <TextSearch onSubmit={handleSubmit} q={q} />
+      <TextSearch onSearch={handleTextSearch} q={q} />
       <KeywordSearch keywords={keywords} match={match} onSearch={handleKeywordSearch} />
 
       {/* key starts the list over for each new search, so old results never show under a new one */}
