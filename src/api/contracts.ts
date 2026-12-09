@@ -308,3 +308,12 @@ export interface TitleBrowseParams extends PageRequest {
 export interface TitleSearchParams extends PageRequest {
   text: string;
 }
+
+/** How keywords are combined in `GET /api/titles?keywords=...`. */
+export type KeywordMatch = "all" | "any" | "weighted";
+
+/** Parameters for the keyword search `GET /api/titles?keywords=...`. */
+export interface TitleKeywordSearchParams extends PageRequest {
+  keywords: string;      // comma separated: 1-10 words, each 1-50 characters
+  match?: KeywordMatch;  // the backend defaults to "weighted"
+}
