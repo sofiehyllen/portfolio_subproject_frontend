@@ -79,11 +79,11 @@ function TitlesList({ text, keywords, match, genre, titleType, sort, order, limi
   if (page.items.length === 0) return <p>No titles found.</p>;
 
   return (
-    <>
+    <div>
       {/* Only a search shows the count; browsing lists everything anyway */}
       {searchLabel !== undefined && (
         <p className="text-muted">
-          {page.total.toLocaleString("en")} {page.total === 1 ? "result" : "results"} for "{text}"
+          {page.total.toLocaleString("en")} {page.total === 1 ? "result" : "results"} for "{searchLabel}"
         </p>
       )}
       <ul>
@@ -95,7 +95,7 @@ function TitlesList({ text, keywords, match, genre, titleType, sort, order, limi
         ))}
       </ul>
       <Pagination page={page} onPageChange={setPage} />
-    </>
+    </div>
   );
 }
 
