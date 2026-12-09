@@ -70,9 +70,8 @@ export interface User {
 }
 
 /**
- * A title in a search result: just enough to list it and link to it.
- * @property id        - The tconst, used in routes like `/titles/:id`.
- * @property startYear - Release year, or `null`.
+ * A title in a search result: only what a result list needs.
+ * @property id - The tconst, used in routes like `/titles/:id`.
  */
 export interface TitleSummary {
   id: string;

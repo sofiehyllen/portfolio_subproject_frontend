@@ -303,3 +303,8 @@ export interface TitleBrowseParams extends PageRequest {
   genre?: string;      // case-insensitive; unknown gives an empty list
   titleType?: string;  // e.g. "movie", "tvSeries"
 }
+
+/** Parameters for the substring search `GET /api/titles?text=...`. */
+export interface TitleSearchParams extends PageRequest {
+  text: string; // 1-100 characters; matched against title, original title and plot
+}
