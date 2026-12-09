@@ -12,5 +12,5 @@
 
 .genre-card:hover,
 .genre-card:focus-visible {
-  border: 1px solid black;
+  border: 1px solid white;
 }

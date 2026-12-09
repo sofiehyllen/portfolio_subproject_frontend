@@ -14,7 +14,7 @@ export const MOVIES: TitleCategory = {
   path: "movies", label: "Movies", titleType: "movie",
   genres: [
     "Action", "Adventure", "Animation", "Biography", "Comedy", "Crime",
-    "Documentary", "Drama", "Family", "Fantasy", "Film-Noir", "History",
+    "Documentary", "Drama", "Family", "Fantasy", "History",
     "Horror", "Music", "Musical", "Mystery", "Romance", "Sci-Fi", "Sport",
     "Thriller", "War", "Western",
   ],
@@ -32,7 +32,7 @@ export const TV_SERIES: TitleCategory = {
 export const VIDEO_GAMES: TitleCategory = {
   path: "games", label: "Games", titleType: "videoGame",
   genres: [
-    "Action", "Adventure", "Comedy", "Crime", "Family", "Fantasy",
+    "Action", "Adventure", "Comedy", "Crime", "Drama", "Family", "Fantasy",
     "Horror", "Mystery", "Sci-Fi", "Sport", "Thriller",
   ],
 };

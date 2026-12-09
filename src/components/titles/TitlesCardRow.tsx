@@ -31,7 +31,6 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
     // Ignore a response that arrives after the filters changed (e.g. when
     // switching from /movies to /series), so old titles can't overwrite new ones.
     let stale = false;
-    setTitles(null);
     getTitles({ titleType, genre, sort, order, limit })
       .then(dto => { if (!stale) { setTitles(dto.items.map(toTitle)); setError(null); } })
       .catch(err => { if (!stale) setError(err.message); });

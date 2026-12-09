@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import CardRow from "../components/common/CardRow";
 import type { TitleCategory } from "../domain/titleCategories";
@@ -7,11 +7,11 @@ import "./BrowsePage.css";
 
 /** Shared by /movies, /series and /games. */
 export default function BrowsePage({ category }: { category: TitleCategory }) {
-  // Pick one random genre per category, so the heading, the titles and the
-  // "see all" link agree, and it stays the same across re-renders.
-  const randomGenre = useMemo(
+  // Pick one random genre when the page mounts, so the heading, the titles and
+  // the "see all" link agree, and it stays the same across re-renders. Layout
+  // keys pages by URL, so each category gets a fresh pick.
+  const [randomGenre] = useState(
     () => category.genres[Math.floor(Math.random() * category.genres.length)],
-    [category],
   );
 
   return (
@@ -30,14 +30,14 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
       />
     {/* Titles with most votes */}
       <TitlesCardRow
-      heading={`Most popular`}
+      heading={"Most popular"}
       titleType={category.titleType}
       sort="votes"
       order="desc"
     />
     {/* Titles with newest releases */}
     <TitlesCardRow
-      heading={`New Releases`}
+      heading={"New Releases"}
       titleType={category.titleType}
       sort="year"
       order="desc"
@@ -45,14 +45,14 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
     />
     {/* Titles with highest ratings */}
         <TitlesCardRow
-      heading={`Best rated ${category.label.toLowerCase()} of all time`}
+      heading={"Best rated " + category.label.toLowerCase() + " of all time"}
       titleType={category.titleType}
       sort="rating"
       order="desc"
     />
     {/* A random genre is picked for this row, so the heading, the titles and the "see all" link agree, and it stays the same across re-renders. */}
         <TitlesCardRow
-      heading={`Dive into ${randomGenre} ${category.label.toLowerCase()}`}
+      heading={"Dive into " + randomGenre + " " + category.label.toLowerCase()}
       titleType={category.titleType}
       genre={randomGenre}
       sort="rating"
