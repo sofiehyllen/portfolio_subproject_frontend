@@ -40,21 +40,13 @@ function TitlesList({ text, genre, titleType, sort, order, limit: pageSize = 20 
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // A plain read with no rules: straight to api/, then mapped (lesson 7-2).
-    // The backend rejects a search combined with filters or sort, so a search
-    // sends only the text. A full Title has every field a TitleSummary has,
-    // so both results fit the same page type.
     const load: Promise<Page<TitleSummary>> = text !== undefined
       ? searchTitles({ text, offset, limit }).then(dto => toPage(dto, toTitleSummary))
       : getTitles({ offset, limit, genre, titleType, sort, order }).then(dto => toPage(dto, toTitle));
 
-    // If the page, search or filters change before this request finishes,
-    // ignore its response so an older page can't overwrite a newer one.
-    let stale = false;
     load
-      .then(p => { if (!stale) { setPageData(p); setError(null); } })
-      .catch(err => { if (!stale) setError(err.message); });
-    return () => { stale = true; };
+      .then(p => { setPageData(p); setError(null); })
+      .catch(err => setError(err.message));
   }, [text, offset, limit, genre, titleType, sort, order]);
 
   if (error) return <p>{error}</p>;
@@ -63,6 +55,12 @@ function TitlesList({ text, genre, titleType, sort, order, limit: pageSize = 20 
 
   return (
     <>
+      {/* Only a search shows the count; browsing lists everything anyway */}
+      {text !== undefined && (
+        <p className="text-muted">
+          {page.total.toLocaleString("en")} {page.total === 1 ? "result" : "results"} for "{text}"
+        </p>
+      )}
       <ul>
         {page.items.map(t => (
           <li key={t.id}>
