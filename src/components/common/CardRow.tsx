@@ -24,13 +24,16 @@ interface CardRowProps<T> {
   renderItem: (item: T) => ReactNode;
   /** Optional "See all" link next to the heading, e.g. `/movies/Comedy`. */
   seeAllTo?: string;
-  /** Leaves the row empty while the items are on their way. */
+  /** Shows grey placeholder cards while the items are on their way. */
   loading?: boolean;
   /** Shows this message instead of the items. */
   error?: string | null;
   /** Shown when there are no items. */
   emptyText?: string;
 }
+
+/** Number of grey placeholder cards shown while loading. */
+const SKELETON_COUNT = 6;
 
 function CardRow<T>({
   heading, items, getKey, renderItem, seeAllTo,
@@ -65,22 +68,8 @@ function CardRow<T>({
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" });
   }
 
-  let content: ReactNode = null;
-  if (error) {
-    content = <p className="CardRow-message">{error}</p>;
-  } else if (loading) {
-    // Nothing to show yet; the row stays empty until the items arrive.
-  } else if (items.length === 0) {
-    content = <p className="CardRow-message">{emptyText}</p>;
-  } else {
-    content = (
-      <ul className="CardRow-track" ref={trackRef} onScroll={updateArrows}>
-        {items.map(item => (
-          <li key={getKey(item)} className="CardRow-item">{renderItem(item)}</li>
-        ))}
-      </ul>
-    );
-  }
+  // An error, or the empty text once loading is done.
+  const message = error || (!loading && items.length === 0 ? emptyText : null);
 
   return (
     <section className="CardRow" aria-label={heading}>
@@ -94,7 +83,18 @@ function CardRow<T>({
           <button type="button" className="CardRow-arrow CardRow-arrow-left"
                   aria-label={`Scroll ${heading} left`} onClick={() => scroll(-1)}>‹</button>
         )}
-        {content}
+        {message && <p className="CardRow-message">{message}</p>}
+        {!message && (
+          <ul className="CardRow-track" ref={trackRef} onScroll={updateArrows}>
+            {loading
+              ? Array.from({ length: SKELETON_COUNT }, (_, i) => (
+                  <li key={i} className="CardRow-item"><div className="CardRow-skeleton" /></li>
+                ))
+              : items.map(item => (
+                  <li key={getKey(item)} className="CardRow-item">{renderItem(item)}</li>
+                ))}
+          </ul>
+        )}
         {canScrollRight && (
           <button type="button" className="CardRow-arrow CardRow-arrow-right"
                   aria-label={`Scroll ${heading} right`} onClick={() => scroll(1)}>›</button>

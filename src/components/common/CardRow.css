@@ -46,6 +46,13 @@
   scroll-snap-align: start;
 }
 
+/* Grey placeholder shaped like a title card, shown while loading. */
+.CardRow-skeleton {
+  aspect-ratio: 2 / 3.5;
+  border-radius: 8px;
+  background: var(--bs-secondary-bg); /* Bootstrap's grey, as on TitleCard */
+}
+
 .CardRow-arrow {
   position: absolute;
   /* Centred on the cards: half of the track's 0.5rem bottom padding is left out. */
