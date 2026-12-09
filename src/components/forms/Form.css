@@ -1,0 +1,34 @@
+/*
+ * Shared form styles for the login, signup and profile forms.
+ * Import this file in a page and use the classes below.
+ */
+
+/* The narrow centred column that holds the whole form */
+.Form {
+  max-width: 400px;
+  margin: 3rem auto 0;
+}
+
+.Form-title {
+  margin-bottom: 1.5rem;
+}
+
+/* One label + input pair */
+.Form-field {
+  margin-bottom: 1rem;
+}
+
+.Form-label {
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.Form-submit {
+  width: 100%;
+}
+
+/* The line under the form, e.g. "No account? Sign up" */
+.Form-footer {
+  margin-top: 1rem;
+  text-align: center;
+}
