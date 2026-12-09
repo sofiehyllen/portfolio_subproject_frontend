@@ -306,5 +306,5 @@ export interface TitleBrowseParams extends PageRequest {
 
 /** Parameters for the substring search `GET /api/titles?text=...`. */
 export interface TitleSearchParams extends PageRequest {
-  text: string; // 1-100 characters; matched against title, original title and plot
+  text: string;
 }

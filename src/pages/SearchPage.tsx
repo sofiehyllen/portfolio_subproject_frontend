@@ -8,8 +8,8 @@ import { Button, Col, InputGroup, Row } from "react-bootstrap";
 const MAX_LENGTH = 100;
 
 /**
- * Simple substring search over titles. The search text lives in the URL
- * (`/search?q=alien`), the page number too (`&page=2`).
+ * Simple search over titles. The search text lives in the URL
+ * (`/search?q=alien`) with the q parameter.
  */
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,10 +27,8 @@ export default function SearchPage() {
       <Row className="mb-4">
         <Col md={8} lg={6}>
           <Form role="search" onSubmit={handleSubmit} className="mb-4">
-            {/* Hidden label: read by screen readers, the placeholder shows the purpose */}
             <Form.Label htmlFor="search-q" visuallyHidden>Search titles</Form.Label>
             <InputGroup>
-              {/* key resets the field when q changes from outside, e.g. the back button */}
               <Form.Control
                 key={q}
                 id="search-q"
@@ -45,7 +43,6 @@ export default function SearchPage() {
           </Form>
         </Col>
       </Row>
-      {/* key starts the list over for each new search, so old results never show under a new q */}
       {q !== "" && <TitlesList key={q} text={q} />}
     </div>
   );

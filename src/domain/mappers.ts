@@ -39,6 +39,19 @@ export function toTitle(dto: TitleDto): Title {
 }
 
 /**
+ * Converts a title in a search result from the backend into a `TitleSummary`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id.
+ */
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    startYear: dto.startYear,
+  };
+}
+
+/**
  * Converts a page from the backend into a `Page`. Works for any list, given a
  * mapper for one item.
  * @template D - The item type sent by the backend.
@@ -72,18 +85,5 @@ export function toUser(dto: UserDto): User {
     lastName: dto.lastName,
     email: dto.email,
     createdAt: new Date(dto.createdAt),
-  };
-}
-
-/**
- * Converts a title in a search result from the backend into a `TitleSummary`.
- * @param dto - The title as sent by the backend.
- * @returns The title, with a plain id.
- */
-export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
-  return {
-    id: idFromUri(dto.url),
-    primaryTitle: dto.primaryTitle,
-    startYear: dto.startYear,
   };
 }
