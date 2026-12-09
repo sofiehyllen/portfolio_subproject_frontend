@@ -4,7 +4,7 @@
  * Part of the presentation layer. Fetching titles is a plain read with no
  * rules, so the component calls `api/titles.ts` directly, without a service
  * in between.
- *
+ * 
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -16,15 +16,11 @@ import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
 
 interface TitlesListProps {
-  /** Search text. When set, the list shows search results and the filters below are ignored. */
-  text?: string;
-  /** Only titles with this genre, e.g. `Horror`. */
+  text?: string; /** Search text. When set, the list shows search results and the filters below are ignored. */
   genre?: TitleBrowseParams["genre"];
-  /** Only titles of this type, e.g. `movie` or `tvSeries`. */
   titleType?: TitleBrowseParams["titleType"];
   sort?: TitleBrowseParams["sort"];
   order?: TitleBrowseParams["order"];
-  /** Titles per page. */
   limit?: number;
 }
 
@@ -39,6 +35,7 @@ function TitlesList({ text, genre, titleType, sort, order, limit: pageSize = 20 
   const [page, setPageData] = useState<Page<TitleSummary> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Fetches again whenever the search, the page or a filter changes.
   useEffect(() => {
     const load: Promise<Page<TitleSummary>> = text !== undefined
       ? searchTitles({ text, offset, limit }).then(dto => toPage(dto, toTitleSummary))
