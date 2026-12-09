@@ -15,7 +15,11 @@ const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 /** The result of `/find/{imdbId}?external_source=imdb_id`. */
 export interface TmdbFindDto {
   person_results: TmdbFindPersonDto[];
+  movie_results: { id: number; backdrop_path: string | null }[];
 }
+
+export type BackdropSize = "w780" | "w1280" | "original";
+// and let imageUrl accept ProfileSize | BackdropSize
 
 /** A person in the result of `/find`. Only the fields the app uses. */
 export interface TmdbFindPersonDto {
