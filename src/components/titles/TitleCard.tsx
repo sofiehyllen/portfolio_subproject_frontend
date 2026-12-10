@@ -12,6 +12,7 @@ import { Link } from "react-router";
 import type { Title } from "../../domain/models";
 import { getTitlePosterUrl } from "../../domain/services/titles";
 import "./TitleCard.css";
+import { FaStar } from "react-icons/fa";
 
 function TitleCard({ title }: { title: Title }) {
   // Set when the backend's poster URL turns out to be dead.
@@ -28,22 +29,21 @@ function TitleCard({ title }: { title: Title }) {
     let ignore = false; // set when the title changes or the card unmounts
     getTitlePosterUrl(title.id, title.titleType)
       .then(url => { if (!ignore) setTmdbUrl(url); })
-      .catch(() => { if (!ignore) setTmdbUrl(null); });
+      .catch(console.error);
     return () => { ignore = true; };
   }, [backendPoster, title.id, title.titleType]);
-
 
   return (
     <Card as={Link} to={`/titles/${title.id}`} className="title-card h-100 text-decoration-none">
       {posterSrc
         ? <Card.Img variant="top" src={posterSrc} alt="" loading="lazy" className="title-card-poster"
-                onError={() => (backendPoster ? setBackendFailed(true) : setTmdbUrl(null))} />:
-         <div className="title-card-poster title-card-no-poster">{title.primaryTitle}</div>}
+                onError={() => (backendPoster ? setBackendFailed(true) : setTmdbUrl(null))} />
+        : <div className="title-card-poster title-card-no-poster">{title.primaryTitle}</div>}
       <Card.Body className="p-2">
         <Card.Title as="h3" className="fs-6 mb-1 text-truncate">{title.primaryTitle}</Card.Title>
         <Card.Text className="small text-body-secondary">
           {title.startYear ?? "–"}
-          {title.rating !== null && <> · ★ {title.rating.toFixed(1)}</>}
+          {title.rating !== null && <> · <FaStar size={15} className="pb-1"/> {title.rating.toFixed(1)}</>}
         </Card.Text>
       </Card.Body>
     </Card>

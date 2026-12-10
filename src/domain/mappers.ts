@@ -38,7 +38,6 @@ export function toTitle(dto: TitleDto): Title {
   };
 }
 
-
 /**
  * Converts a page from the backend into a `Page`. Works for any list, given a
  * mapper for one item.

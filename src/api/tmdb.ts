@@ -27,7 +27,7 @@ export interface TmdbFindTitleDto {
 }
 
 /** Poster sizes, from images.poster_sizes in TMDB's GET /configuration. */
-export type PosterSize ="w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
+export type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
 
 /** A person in the result of `/find`. Only the fields the app uses. */
 export interface TmdbFindPersonDto {
