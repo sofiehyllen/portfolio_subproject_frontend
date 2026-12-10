@@ -37,8 +37,7 @@ function keywordError(words: string[]): string | null {
  */
 export default function KeywordSearch({ keywords, match, onSearch }: KeywordSearchProps) {
   const [error, setError] = useState<string | null>(null);
-  // Identifies the search shown, so the fields reset when it changes from outside (e.g. the back button).
-  const shown = `${keywords.join(",")}|${match}`;
+
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,7 +57,7 @@ export default function KeywordSearch({ keywords, match, onSearch }: KeywordSear
       <Col md={10} lg={7}>
         <Form aria-label="Keyword search" onSubmit={handleSubmit}>
           <Form.Label htmlFor="search-keywords" visuallyHidden>Search by keywords</Form.Label>
-          <InputGroup key={shown} hasValidation>
+          <InputGroup hasValidation>
             <Form.Control
               id="search-keywords"
               name="keywords"
@@ -73,7 +72,7 @@ export default function KeywordSearch({ keywords, match, onSearch }: KeywordSear
               ))}
             </Form.Select>
             <Button type="submit" variant="primary">Search</Button>
-            <Form.Control.Feedback type="invalid">{error}</Form.Control.Feedback>
+            {error !== null && <Form.Control.Feedback type="invalid" className="d-block">{error}</Form.Control.Feedback>}
           </InputGroup>
         </Form>
       </Col>

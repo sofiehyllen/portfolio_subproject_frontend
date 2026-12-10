@@ -36,7 +36,8 @@ export default function SearchPage() {
     <div>
       <h1 className="my-4">Search</h1>
       <TextSearch onSearch={handleTextSearch} q={q} />
-      <KeywordSearch keywords={keywords} match={match} onSearch={handleKeywordSearch} />
+      {/* key starts the form over whenever the URL changes, so fields and error message follow the current search */}
+      <KeywordSearch key={searchParams.toString()} keywords={keywords} match={match} onSearch={handleKeywordSearch} />
 
       {/* key starts the list over for each new search, so old results never show under a new one */}
       {keywords.length > 0
