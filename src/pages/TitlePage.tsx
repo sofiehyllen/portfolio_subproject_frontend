@@ -1,17 +1,36 @@
-import { Link, useParams } from "react-router";
+/**
+ * TitlePage: the single view of a movie, TV series or video game: /titles/:id
+ *
+ * Fetching one title is a plain read with no rules, so like TitlesCardRow it
+ * calls api/titles.ts directly and maps the result to a domain model.
+ */
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import { getTitle } from "@api/titles";
+import { toTitle } from "../domain/mappers";
+import type { Title } from "../domain/models";
 
-/** The single view of a movie, TV series or video game: /titles/:id */
 export default function TitlePage() {
-  const { id } = useParams();   // tconst, e.g. tt0068646
+  const { id } = useParams();
+  const [title, setTitle] = useState<Title | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // later: GET /api/titles/${id}, /api/titles/${id}/actors and /api/titles/${id}/similar
+  useEffect(() => {
+    if (!id) return;
+    getTitle(id)
+      .then(dto => { setTitle(toTitle(dto)); setError(null); })
+      .catch(err => setError(err.message));
+  }, [id]);
+
+  if (error) return <p>{error}</p>;
+  if (!title) return <p>Loading…</p>;
 
   return (
-    <>
-      <h1>Title {id}</h1>
-      {/* Placeholder links, to show navigation from the title page */}
-      <p>Similar title: <Link to="/titles/tt0071562">The Godfather Part II</Link></p>
-      <p>Actor: <Link to="/persons/nm0000008">Marlon Brando</Link></p>
-    </>
+    <div>
+      <h1>{title.primaryTitle}</h1>
+      <p>{title.titleType} · {title.startYear ?? "Unknown year"}</p>
+      {title.rating !== null && <p>Rating: {title.rating} ({title.votes} votes)</p>}
+      {title.plot && <p>{title.plot}</p>}
+    </div>
   );
 }
