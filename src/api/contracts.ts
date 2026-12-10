@@ -303,3 +303,19 @@ export interface TitleBrowseParams extends PageRequest {
   genre?: string;      // case-insensitive; unknown gives an empty list
   titleType?: string;  // e.g. "movie", "tvSeries"
 }
+
+/** Parameters for the substring search `GET /api/titles?text=...`. */
+export interface TitleSearchParams extends PageRequest {
+  text: string;
+}
+
+/** The keyword match modes of `GET /api/titles?keywords=...`. Also used at runtime, e.g. to check a value from the URL. */
+export const KEYWORD_MATCHES = ["all", "any", "weighted"] as const;
+/** How keywords are combined: `all`, `any` or `weighted`. */
+export type KeywordMatch = typeof KEYWORD_MATCHES[number];
+
+/** Parameters for the keyword search `GET /api/titles?keywords=...`. */
+export interface TitleKeywordSearchParams extends PageRequest {
+  keywords: string;      // comma separated: 1-10 words, each 1-50 characters
+  match?: KeywordMatch;  // the backend defaults to "weighted"
+}

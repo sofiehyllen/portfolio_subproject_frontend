@@ -68,3 +68,13 @@ export interface User {
   email: string;
   createdAt: Date;
 }
+
+/**
+ * A title in a search result: only what a result list needs.
+ * @property id - The tconst, used in routes like `/titles/:id`.
+ */
+export interface TitleSummary {
+  id: string;
+  primaryTitle: string;
+  startYear: number | null;
+}

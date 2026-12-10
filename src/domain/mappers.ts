@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, TitleDto, UserDto } from "@api/contracts";
-import type { Page, Title, User } from "./models";
+import type { Paged, TitleDto, TitleSummaryDto, UserDto } from "@api/contracts";
+import type { Page, Title, TitleSummary, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -35,6 +35,19 @@ export function toTitle(dto: TitleDto): Title {
     posterUrl: dto.posterUrl,
     rating: dto.rating?.average ?? null,
     votes: dto.rating?.votes ?? 0,
+  };
+}
+
+/**
+ * Converts a title in a search result from the backend into a `TitleSummary`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id.
+ */
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    startYear: dto.startYear,
   };
 }
 
