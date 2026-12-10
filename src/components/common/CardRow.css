@@ -1,0 +1,92 @@
+
+.CardRow {
+  margin-block: 2rem;
+}
+
+.CardRow-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.CardRow-heading {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.CardRow-see-all {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.CardRow-body {
+  position: relative;
+}
+
+.CardRow-track {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* the arrows replace the scrollbar */
+}
+
+.CardRow-track::-webkit-scrollbar {
+  display: none;
+}
+
+.CardRow-item {
+  flex: 0 0 auto;
+  width: 200px; /* card width; the row shows as many as fit */
+  scroll-snap-align: start;
+}
+
+/* Grey placeholder shaped like a title card, shown while loading. */
+.CardRow-skeleton {
+  aspect-ratio: 2 / 3.5;
+  border-radius: 8px;
+  background: var(--bs-secondary-bg); /* Bootstrap's grey, as on TitleCard */
+}
+
+.CardRow-arrow {
+  position: absolute;
+  /* Centred on the cards: half of the track's 0.5rem bottom padding is left out. */
+  top: calc(50% - 0.25rem);
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 2.5rem;
+  border: none;
+  font-size: 2rem;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  /* Hidden until the row is hovered (or focused with the keyboard). */
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.CardRow:hover .CardRow-arrow,
+.CardRow:focus-within .CardRow-arrow {
+  opacity: 1;
+}
+
+.CardRow-arrow:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.CardRow-arrow-left  { left: 0;  border-radius: 8px; }
+.CardRow-arrow-right { right: 0; border-radius: 8px; }
+
+.CardRow-message {
+  margin: 0;
+}
+
+/* Touch screens scroll by swiping, so the arrows are only in the way there. */
+@media (hover: none) {
+  .CardRow-arrow { display: none; }
+}

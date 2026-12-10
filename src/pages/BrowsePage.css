@@ -1,0 +1,16 @@
+/* One genre link inside the genre row. */
+.genre-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  border-radius: 8px;
+  color: var(--text-h);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.genre-card:hover,
+.genre-card:focus-visible {
+  border: 1px solid white;
+}
