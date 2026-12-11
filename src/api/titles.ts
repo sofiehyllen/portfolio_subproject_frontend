@@ -1,5 +1,5 @@
 import { request, toQueryString } from "./http";
-import type { Paged, TitleBrowseParams, TitleDto } from "./contracts";
+import type { Paged, TitleBrowseParams, TitleDetailDto, TitleDto } from "./contracts";
 
 /**
  * Fetches one page of titles.
@@ -9,4 +9,14 @@ import type { Paged, TitleBrowseParams, TitleDto } from "./contracts";
  */
 export function getTitles(params: TitleBrowseParams = {}): Promise<Paged<TitleDto>> {
   return request(`/api/titles${toQueryString(params)}`);
+}
+
+/**
+ * Fetches one title with its genres and credits.
+ * @param id - The title's tconst, e.g. `tt0068646`.
+ * @returns The title as sent by the backend.
+ * @throws {ApiError} When the request fails, e.g. `404` for an unknown title.
+ */
+export function getTitle(id: string): Promise<TitleDetailDto> {
+  return request(`/api/titles/${encodeURIComponent(id)}`);
 }

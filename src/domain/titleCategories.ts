@@ -6,12 +6,13 @@
 export interface TitleCategory {
   path:      string            // URL segment, e.g. "movies"
   label:     string            // shown in the UI, e.g. "Movies"
+  itemLabel: string            // shown in the UI for a single title
   titleType: string            // API value, e.g. "movie"
   genres:    readonly string[] // genre names exactly as in the database
 }
 
 export const MOVIES: TitleCategory = {
-  path: "movies", label: "Movies", titleType: "movie",
+  path: "movies", label: "Movies", itemLabel: "Movie", titleType: "movie",
   genres: [
     "Action", "Adventure", "Animation", "Biography", "Comedy", "Crime",
     "Documentary", "Drama", "Family", "Fantasy", "History",
@@ -21,7 +22,7 @@ export const MOVIES: TitleCategory = {
 };
 
 export const TV_SERIES: TitleCategory = {
-  path: "series", label: "Series", titleType: "tvSeries",
+  path: "series", label: "Series", itemLabel: "TV Series", titleType: "tvSeries",
   genres: [
     "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary",
     "Drama", "Family", "Fantasy", "Game-Show", "History", "Horror", "Mystery",
@@ -30,7 +31,7 @@ export const TV_SERIES: TitleCategory = {
 };
 
 export const VIDEO_GAMES: TitleCategory = {
-  path: "games", label: "Games", titleType: "videoGame",
+  path: "games", label: "Games", itemLabel: "Video Game", titleType: "videoGame",
   genres: [
     "Action", "Adventure", "Comedy", "Crime", "Drama", "Family", "Fantasy",
     "Horror", "Mystery", "Sci-Fi", "Sport", "Thriller",

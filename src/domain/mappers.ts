@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, TitleDto, UserDto } from "@api/contracts";
-import type { Page, Title, User } from "./models";
+import type { Paged, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
+import type { Page, Title, TitleDetail, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -35,6 +35,27 @@ export function toTitle(dto: TitleDto): Title {
     posterUrl: dto.posterUrl,
     rating: dto.rating?.average ?? null,
     votes: dto.rating?.votes ?? 0,
+  };
+}
+
+
+/**
+ * Converts a full title from the backend into a `TitleDetail`.
+ * @param dto - The title with genres and credits, as sent by the backend.
+ * @returns The title, with plain ids for the title and every credited person.
+ */
+export function toTitleDetail(dto: TitleDetailDto): TitleDetail {
+  return {
+    ...toTitle(dto),
+    awards: dto.awards,
+    genres: dto.genres,
+    credits: dto.credits.map(credit => ({
+      personId: idFromUri(credit.person.url),
+      name: credit.person.name,
+      category: credit.category,
+      job: credit.job,
+      characters: credit.characters,
+    })),
   };
 }
 

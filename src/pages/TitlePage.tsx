@@ -1,17 +1,149 @@
+/**
+ * TitlePage: the single view of a movie, TV series or video game: /titles/:id
+ *
+ * Fetching one title is a plain read with no rules, so like TitlesCardRow it
+ * calls api/titles.ts directly and maps the result to a domain model.
+ */
+import { useEffect, useState } from "react";
+import { Badge, Col, Image, Row, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router";
+import { getTitle } from "@api/titles";
+import { toTitleDetail } from "../domain/mappers";
+import type { Credit, TitleDetail } from "../domain/models";
+import { TITLE_CATEGORIES } from "../domain/titleCategories";
+import "./SinglePage.css";
+import { FaStar } from "react-icons/fa";
 
-/** The single view of a movie, TV series or video game: /titles/:id */
+/** Credit categories shown under "Cast"; every other category is crew. */
+const CAST_CATEGORIES = ["actor", "actress", "self"];
+
+/** Formats minutes as e.g. `2h 55m`. */
+function formatRuntime(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** Formats the years as e.g. `1972` or `2008–2013`. */
+function formatYears(start: number | null, end: number | null): string | null {
+  if (end) return `${start ?? "?"}–${end}`;
+  return start ? String(start) : null;
+}
+
+/** Turns a category like `production_designer` into `Production designer`. */
+function formatCategory(category: string): string {
+  const text = category.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Groups crew credits by category, keeping billing order inside each group. */
+function groupByCategory(credits: Credit[]): [string, Credit[]][] {
+  const groups = new Map<string, Credit[]>();
+  for (const credit of credits) {
+    groups.set(credit.category, [...(groups.get(credit.category) ?? []), credit]);
+  }
+  return [...groups];
+}
+
 export default function TitlePage() {
-  const { id } = useParams();   // tconst, e.g. tt0068646
+  const { id } = useParams(); // tconst, e.g. tt0068646
+  const [title, setTitle] = useState<TitleDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // later: GET /api/titles/${id}, /api/titles/${id}/actors and /api/titles/${id}/similar
+  useEffect(() => {
+    if (!id) return;
+    getTitle(id)
+      .then(dto => { setTitle(toTitleDetail(dto)); setError(null); })
+      .catch(err => setError(err.message));
+  }, [id]);
+
+  if (error) return <p className="mt-4">{error}</p>;
+  if (!title) return <Spinner animation="border" role="status" className="mt-4" />;
+
+  // Genres link to the genre page of the matching category, if the title has one.
+  const category = TITLE_CATEGORIES.find(c => c.titleType === title.titleType);
+  const cast = title.credits.filter(c => CAST_CATEGORIES.includes(c.category));
+  const crew = groupByCategory(title.credits.filter(c => !CAST_CATEGORIES.includes(c.category)));
+
+  const facts = [
+    formatYears(title.startYear, title.endYear),
+    category?.itemLabel ?? title.titleType,
+    title.runtimeMinutes && formatRuntime(title.runtimeMinutes),
+  ].filter(Boolean);
 
   return (
-    <>
-      <h1>Title {id}</h1>
-      {/* Placeholder links, to show navigation from the title page */}
-      <p>Similar title: <Link to="/titles/tt0071562">The Godfather Part II</Link></p>
-      <p>Actor: <Link to="/persons/nm0000008">Marlon Brando</Link></p>
-    </>
+    <article className="title-page text-start py-4">
+      <Row className="g-4">
+        <Col xs={8} sm={5} md={4} lg={3} className="mx-auto mx-sm-0">
+          {title.posterUrl
+            ? <Image src={title.posterUrl} alt={`Poster for ${title.primaryTitle}`} rounded className="title-page-poster" />
+            : <div className="title-page-poster title-page-no-poster rounded">No poster</div>}
+        </Col>
+
+        <Col sm={7} md={8} lg={9}>
+          <h1 className="mb-1">{title.primaryTitle}</h1>
+          {title.originalTitle && title.originalTitle !== title.primaryTitle && (
+            <p className="text-body-secondary mb-1">Original title: {title.originalTitle}</p>
+          )}
+          <p className="text-body-secondary">{facts.join(" · ")}</p>
+
+          {title.rating !== null && (
+            <p className="fs-5">
+              <span className="text-warning"><FaStar size={32} className="pb-2"/></span>
+              <strong> {title.rating.toFixed(1)}</strong>
+              <span className="text-body-secondary">/10 · {title.votes.toLocaleString("en")} votes</span>
+            </p>
+          )}
+
+          {title.genres.length > 0 && (
+            <div className="d-flex flex-wrap gap-2 mb-3">
+              {title.genres.map(genre => category?.genres.includes(genre)
+                ? <Badge key={genre} as={Link} to={`/${category.path}/${genre}`} pill bg="secondary" className="text-decoration-none">{genre}</Badge>
+                : <Badge key={genre} pill bg="secondary">{genre}</Badge>)}
+            </div>
+          )}
+
+          {title.plot && <p className="lead">{title.plot}</p>}
+          {title.awards && <p className="small text-body-secondary">🏆 {title.awards}</p>}
+
+          {crew.length > 0 && (
+            <dl className="title-page-crew mt-4">
+              {crew.map(([crewCategory, credits]) => (
+                <div key={crewCategory} className="d-flex gap-3 py-2 border-top">
+                  <dt className="title-page-crew-label">{formatCategory(crewCategory)}</dt>
+                  <dd className="mb-0">
+                    {credits.map((credit, i) => (
+                      <span key={`${credit.personId}-${credit.job ?? ""}`}>
+                        {i > 0 && ", "}
+                        <Link to={`/persons/${credit.personId}`}>{credit.name}</Link>
+                        {credit.job && <span className="text-body-secondary"> ({credit.job})</span>}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Col>
+      </Row>
+
+      {cast.length > 0 && (
+        <section className="mt-5">
+          <h2 className="fs-4 mb-3">Cast</h2>
+          <Row xs={1} sm={2} lg={3} className="g-2">
+            {cast.map(credit => (
+              <Col key={`${credit.personId}-${credit.category}`}>
+                <div className="border rounded p-2 h-100">
+                  <Link to={`/persons/${credit.personId}`} className="fw-semibold">{credit.name}</Link>
+                  {credit.characters.length > 0 && (
+                    <div className="small text-body-secondary">{credit.characters.join(", ")}</div>
+                  )}
+                </div>
+              </Col>
+            ))}
+          </Row>
+        </section>
+      )}
+    </article>
   );
 }

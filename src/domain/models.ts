@@ -33,6 +33,34 @@ export interface Title {
 }
 
 /**
+ * One credit of a title: a person and what they did on it.
+ * @property personId   - The nconst, used in routes like `/persons/:id`.
+ * @property name       - The person's name.
+ * @property category   - Credit category, e.g. `actor` or `director`.
+ * @property job        - Job description, or `null`.
+ * @property characters - Characters played; empty when none.
+ */
+export interface Credit {
+  personId: string;
+  name: string;
+  category: string;
+  job: string | null;
+  characters: string[];
+}
+
+/**
+ * One title in full, as shown on its title page.
+ * @property awards  - Awards text from OMDb, or `null`.
+ * @property genres  - Genre names, alphabetical.
+ * @property credits - Credits in billing order.
+ */
+export interface TitleDetail extends Title {
+  awards: string | null;
+  genres: string[];
+  credits: Credit[];
+}
+
+/**
  * One page of a list, in the form the UI needs for pagination.
  * @template T - The item type.
  * @property items       - The items on this page.

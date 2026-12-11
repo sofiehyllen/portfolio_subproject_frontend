@@ -1,0 +1,5 @@
+/* Always reserve room for the vertical scrollbar, so pages with and
+   without a scrollbar get the same width and the content doesn't shift. */
+html {
+  scrollbar-gutter: stable;
+}
