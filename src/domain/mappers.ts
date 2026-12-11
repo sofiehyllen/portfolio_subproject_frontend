@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, TitleDto, UserDto } from "@api/contracts";
-import type { Page, Title, User } from "./models";
+import type { Paged, TitleDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto } from "@api/contracts";
+import type { Bookmark, Page, Title, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -71,6 +71,34 @@ export function toUser(dto: UserDto): User {
     firstName: dto.firstName,
     lastName: dto.lastName,
     email: dto.email,
+    createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts a title bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the title's plain id and `createdAt` as a `Date`.
+ */
+export function toTitleBookmark(dto: UserBookmarkTitleDto): Bookmark {
+  return {
+    kind: "title",
+    id: idFromUri(dto.title),
+    name: dto.primaryTitle,
+    createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts a person bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the person's plain id and `createdAt` as a `Date`.
+ */
+export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
+  return {
+    kind: "person",
+    id: idFromUri(dto.person),
+    name: dto.primaryName,
     createdAt: new Date(dto.createdAt),
   };
 }
