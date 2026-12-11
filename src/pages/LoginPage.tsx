@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
@@ -7,7 +7,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
-import "../components/forms/Form.css";
+import FormLayout from "../components/forms/FormLayout";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -25,7 +25,7 @@ export default function LoginPage() {
   // Already logged in, or login just succeeded: go back where they came from
   if (user) return <Navigate to={from} replace />;
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     // Turn on the red/green styling and the feedback messages
     setValidated(true);
@@ -47,15 +47,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="Form">
-      <h1 className="Form-title">Log in</h1>
-
+    <FormLayout 
+      title="Log in"
+      footer={<>No account? <Link to="/signup">Sign up</Link></>}
+    >
       {error && <Alert variant="danger">{error}</Alert>}
 
       {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
       <Form noValidate validated={validated} onSubmit={handleSubmit}>
         <Form.Group className="Form-field" controlId="loginUsername">
-          <Form.Label className="Form-label">Username</Form.Label>
+          <Form.Label>Username</Form.Label>
           <Form.Control
             type="text"
             placeholder="Enter username"
@@ -69,7 +70,7 @@ export default function LoginPage() {
         </Form.Group>
 
         <Form.Group className="Form-field" controlId="loginPassword">
-          <Form.Label className="Form-label">Password</Form.Label>
+          <Form.Label>Password</Form.Label>
           {/* hasValidation keeps the rounded corners right when the feedback below is shown */}
           <InputGroup hasValidation>
             <Form.Control
@@ -96,10 +97,6 @@ export default function LoginPage() {
           {submitting ? <Spinner size="sm" animation="border" /> : "Log in"}
         </Button>
       </Form>
-
-      <p className="Form-footer">
-        No account? <Link to="/signup">Sign up</Link>
-      </p>
-    </div>
+    </FormLayout>
   );
 }
