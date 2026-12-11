@@ -1,0 +1,13 @@
+/*
+ * Shared form styles for the login, signup and profile forms.
+ */
+
+/* The narrow centred column that holds the whole form */
+.FormLayout {
+  max-width: 400px;
+  margin: 3rem auto 0;
+
+  label {
+    font-weight: 500;
+  }
+}
