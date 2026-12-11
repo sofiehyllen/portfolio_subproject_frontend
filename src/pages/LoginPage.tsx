@@ -55,7 +55,7 @@ export default function LoginPage() {
 
       {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
       <Form noValidate validated={validated} onSubmit={handleSubmit}>
-        <Form.Group className="Form-field" controlId="loginUsername">
+        <Form.Group className="mb-3" controlId="loginUsername">
           <Form.Label>Username</Form.Label>
           <Form.Control
             type="text"
@@ -69,7 +69,7 @@ export default function LoginPage() {
           <Form.Control.Feedback type="invalid">Please enter your username.</Form.Control.Feedback>
         </Form.Group>
 
-        <Form.Group className="Form-field" controlId="loginPassword">
+        <Form.Group className="mb-3" controlId="loginPassword">
           <Form.Label>Password</Form.Label>
           {/* hasValidation keeps the rounded corners right when the feedback below is shown */}
           <InputGroup hasValidation>
@@ -93,7 +93,7 @@ export default function LoginPage() {
           </InputGroup>
         </Form.Group>
 
-        <Button variant="primary" type="submit" className="Form-submit" disabled={submitting}>
+        <Button variant="primary" type="submit" className="w-100" disabled={submitting}>
           {submitting ? <Spinner size="sm" animation="border" /> : "Log in"}
         </Button>
       </Form>

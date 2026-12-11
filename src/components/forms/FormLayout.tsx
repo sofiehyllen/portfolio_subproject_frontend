@@ -7,12 +7,12 @@ interface FormLayoutProps {
   footer?: ReactNode;
 }
 
-export default function FormLayout({title, children, footer}: FormLayoutProps) {
+export default function FormLayout({ title, children, footer }: FormLayoutProps) {
   return (
-    <div className="Form">
+    <div className="FormLayout">
       <h1 className="mb-4">{title}</h1>
       {children}
       {footer && <p className="mt-3 text-center">{footer}</p>}
     </div>
-  )
+  );
 }

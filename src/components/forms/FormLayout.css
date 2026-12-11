@@ -1,23 +1,13 @@
 /*
  * Shared form styles for the login, signup and profile forms.
- * Import this file in a page and use the classes below.
  */
 
 /* The narrow centred column that holds the whole form */
-.Form {
+.FormLayout {
   max-width: 400px;
   margin: 3rem auto 0;
 
   label {
     font-weight: 500;
   }
-}
-
-/* One label + input pair */
-.Form-field {
-  margin-bottom: 1rem;
-}
-
-.Form-submit {
-  width: 100%;
 }
