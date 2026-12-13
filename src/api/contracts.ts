@@ -177,6 +177,18 @@ export interface UserDto {
 }
 
 /**
+ * The request body of `POST /api/users` (registration).
+ * @property password - In plain text; the backend hashes it and never stores it.
+ */
+export interface NewUserDto {
+  firstName: string;
+  lastName:  string;
+  username:  string;
+  email:     string;
+  password:  string;
+}
+
+/**
  * The body of a successful login. The token itself is not here: it travels
  * in an HttpOnly cookie that scripts cannot read.
  * @property user - URL of the logged-in user.

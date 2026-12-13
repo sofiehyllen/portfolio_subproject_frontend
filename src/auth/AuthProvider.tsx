@@ -16,7 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
 import { setUnauthorizedHandler } from "@api/http";
 import { toUser } from "../domain/mappers";
-import type { User } from "../domain/models";
+import type { NewUser, User } from "../domain/models";
 import * as authService from "../domain/services/auth";
 import { AuthContext } from "./AuthContext";
 
@@ -38,10 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authService.login(username, password)); // throws ApiError on 401
   }
 
+  async function signup(newUser: NewUser) {
+    // throws ApiError on 400/409, AccountCreatedError if only the login failed
+    setUser(await authService.signup(newUser));
+  }
+
   async function logout() {
     await authApi.logout();
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>;
 }

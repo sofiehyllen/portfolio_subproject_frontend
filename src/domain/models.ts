@@ -68,3 +68,15 @@ export interface User {
   email: string;
   createdAt: Date;
 }
+
+/**
+ * What it takes to create an account: the sign-up form's fields.
+ * @property password - In plain text; only ever sent to the backend.
+ */
+export interface NewUser {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  password: string;
+}
