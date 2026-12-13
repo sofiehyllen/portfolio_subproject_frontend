@@ -11,3 +11,13 @@
     font-weight: 500;
   }
 }
+
+/* Two forms side by side on large screens; each column stays about as wide
+   as the narrow layout */
+.FormLayout--wide {
+  max-width: 400px;
+
+  @media (min-width: 992px) {
+    max-width: 880px;
+  }
+}

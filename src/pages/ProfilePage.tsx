@@ -24,9 +24,16 @@ export default function ProfilePage() {
   if (!user) return null;
 
   return (
-    <FormLayout title="Profile">
-      <DetailsForm user={user} />
-      <PasswordForm username={user.username} />
+    <FormLayout title="Profile" wide>
+      {/* Side by side from lg up; stacked on smaller screens */}
+      <Row className="gx-5">
+        <Col lg={6}>
+          <DetailsForm user={user} />
+        </Col>
+        <Col lg={6}>
+          <PasswordForm username={user.username} />
+        </Col>
+      </Row>
     </FormLayout>
   );
 }
@@ -107,6 +114,8 @@ function DetailsForm({ user }: { user: User }) {
 
   return (
     <>
+      <h2 className="h4 mb-3">Your details</h2>
+
       {saved && <Alert variant="success">Your profile was updated.</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
 

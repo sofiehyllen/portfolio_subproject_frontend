@@ -72,7 +72,8 @@ export default function PasswordForm({ username }: { username: string }) {
 
   return (
     <>
-      <h2 className="h4 mt-5 mb-3">Change password</h2>
+      {/* Space above when stacked under the details form; none when side by side */}
+      <h2 className="h4 mt-5 mt-lg-0 mb-3">Change password</h2>
 
       {saved && <Alert variant="success">Your password was changed.</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
