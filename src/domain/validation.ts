@@ -35,9 +35,10 @@ export const PASSWORD_MAX = 128;
  * Checks a password against the backend's password rules.
  * @param password - The password typed so far.
  * @param username - The username typed so far; the password may not equal it.
+ * @param currentPassword - When changing the password: the new one may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
-export function passwordProblems(password: string, username: string): string[] {
+export function passwordProblems(password: string, username: string, currentPassword?: string): string[] {
   const problems: string[] = [];
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)
     problems.push(`${PASSWORD_MIN}–${PASSWORD_MAX} characters`);
@@ -50,5 +51,8 @@ export function passwordProblems(password: string, username: string): string[] {
   const name = username.trim();
   if (name && password.toLowerCase() === name.toLowerCase())
     problems.push("not the same as the username");
+  // Compared exactly, as the backend does
+  if (currentPassword && password === currentPassword)
+    problems.push("not the same as the current password");
   return problems;
 }

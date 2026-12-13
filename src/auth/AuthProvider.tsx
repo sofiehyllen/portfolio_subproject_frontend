@@ -15,8 +15,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
 import { setUnauthorizedHandler } from "@api/http";
-import { toUser } from "../domain/mappers";
-import type { NewUser, User } from "../domain/models";
+import * as usersApi from "@api/users";
+import { toPasswordUpdateDto, toUser, toUserUpdateDto } from "../domain/mappers";
+import type { NewUser, PasswordChange, User, UserUpdate } from "../domain/models";
 import * as authService from "../domain/services/auth";
 import { AuthContext } from "./AuthContext";
 
@@ -48,5 +49,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>;
+  function requireUser(): User {
+    if (!user) throw new Error("Not logged in");
+    return user;
+  }
+
+  async function updateProfile(changes: UserUpdate): Promise<User> {
+    // throws ApiError on 400/409
+    const updated = toUser(await usersApi.updateUser(requireUser().id, toUserUpdateDto(changes)));
+    setUser(updated); // the navbar and other pages see the new name/email at once
+    return updated;
+  }
+
+  async function changePassword(change: PasswordChange) {
+    // throws ApiError on 400, or 403 when the current password is wrong
+    await usersApi.changePassword(requireUser().id, toPasswordUpdateDto(change));
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, login, signup, logout, updateProfile, changePassword }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

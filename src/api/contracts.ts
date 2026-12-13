@@ -189,6 +189,26 @@ export interface NewUserDto {
 }
 
 /**
+ * The request body of `PATCH /api/users/{uconst}`: only the fields to change,
+ * at least one. The username cannot be changed, and the password has its own endpoint.
+ */
+export interface UserUpdateDto {
+  firstName?: string;
+  lastName?:  string;
+  email?:     string;
+}
+
+/**
+ * The request body of `PUT /api/users/{uconst}/password`.
+ * @property currentPassword - Checked by the backend; wrong gives 403.
+ * @property newPassword     - In plain text; must follow the password rules.
+ */
+export interface PasswordUpdateDto {
+  currentPassword: string;
+  newPassword:     string;
+}
+
+/**
  * The body of a successful login. The token itself is not here: it travels
  * in an HttpOnly cookie that scripts cannot read.
  * @property user - URL of the logged-in user.

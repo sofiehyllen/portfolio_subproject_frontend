@@ -14,8 +14,8 @@
  * 
  */
 
-import type { NewUserDto, Paged, TitleDto, UserDto } from "@api/contracts";
-import type { NewUser, Page, Title, User } from "./models";
+import type { NewUserDto, Paged, PasswordUpdateDto, TitleDto, UserDto, UserUpdateDto } from "@api/contracts";
+import type { NewUser, Page, PasswordChange, Title, User, UserUpdate } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -87,5 +87,25 @@ export function toNewUserDto(user: NewUser): NewUserDto {
     username: user.username,
     email: user.email,
     password: user.password,
+  };
+}
+
+/**
+ * Turns profile changes into the body of `PATCH /api/users/{uconst}`.
+ * Fields left out of `changes` stay out of the body, so the backend keeps them.
+ */
+export function toUserUpdateDto(changes: UserUpdate): UserUpdateDto {
+  const dto: UserUpdateDto = {};
+  if (changes.firstName !== undefined) dto.firstName = changes.firstName;
+  if (changes.lastName !== undefined) dto.lastName = changes.lastName;
+  if (changes.email !== undefined) dto.email = changes.email;
+  return dto;
+}
+
+/** Turns a password change into the body of `PUT /api/users/{uconst}/password`. */
+export function toPasswordUpdateDto(change: PasswordChange): PasswordUpdateDto {
+  return {
+    currentPassword: change.currentPassword,
+    newPassword: change.newPassword,
   };
 }
