@@ -75,15 +75,11 @@ export interface ActorDto {
 }
 
 /**
- * A similar movie as sent to clients.
- * @property url             - URL of the movie.
- * @property primaryTitle    - Name of the movie.
+ * A similar movie as sent to clients: the TitleDto fields plus the match.
  * @property similarityScore - Higher means more shared genres.
  * @property commonGenres    - The shared genre names.
  */
-export interface SimilarMovieDto {
-  url:             string;
-  primaryTitle:    string;
+export interface SimilarMovieDto extends TitleDto {
   similarityScore: number;
   commonGenres:    string[];
 }

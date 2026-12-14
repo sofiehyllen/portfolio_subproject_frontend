@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
-import type { Page, Title, TitleDetail, User } from "./models";
+import type { Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
+import type { Page, SimilarTitle, Title, TitleDetail, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -93,5 +93,18 @@ export function toUser(dto: UserDto): User {
     lastName: dto.lastName,
     email: dto.email,
     createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts a similar movie from the backend into a `SimilarTitle`.
+ * @param dto - The similar movie as sent by the backend.
+ * @returns The title with its plain id, plus the similarity fields.
+ */
+export function toSimilarTitle(dto: SimilarMovieDto): SimilarTitle {
+  return {
+    ...toTitle(dto),
+    similarityScore: dto.similarityScore,
+    commonGenres: dto.commonGenres,
   };
 }

@@ -1,5 +1,5 @@
 import { request, toQueryString } from "./http";
-import type { Paged, TitleBrowseParams, TitleDetailDto, TitleDto } from "./contracts";
+import type { Paged, SimilarMovieDto, TitleBrowseParams, TitleDetailDto, TitleDto } from "./contracts";
 
 /**
  * Fetches one page of titles.
@@ -19,4 +19,18 @@ export function getTitles(params: TitleBrowseParams = {}): Promise<Paged<TitleDt
  */
 export function getTitle(id: string): Promise<TitleDetailDto> {
   return request(`/api/titles/${encodeURIComponent(id)}`);
+}
+
+/**
+ * Fetches one page of movies sharing genres with a title.
+ * @param id     - The title's tconst.
+ * @param params - Paging (`limit`, `offset`).
+ * @returns The similar movies as sent by the backend.
+ * @throws {ApiError} When the request fails.
+ */
+export function getSimilarTitles(
+  id: string,
+  params: { limit?: number; offset?: number } = {},
+): Promise<Paged<SimilarMovieDto>> {
+  return request(`/api/titles/${id}/similar${toQueryString(params)}`);
 }

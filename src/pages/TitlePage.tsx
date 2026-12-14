@@ -13,6 +13,7 @@ import type { Credit, TitleDetail } from "../domain/models";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
 import "./SinglePage.css";
 import { FaStar } from "react-icons/fa";
+import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -144,6 +145,8 @@ export default function TitlePage() {
           </Row>
         </section>
       )}
+
+      {id && <SimilarTitlesCardRow key={id} titleId={id} />}
     </article>
   );
 }
