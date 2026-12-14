@@ -77,4 +77,11 @@ export interface TitleSummary {
   id: string;
   primaryTitle: string;
   startYear: number | null;
+}  
+
+export interface Bookmark {
+  kind: "title" | "person";
+  id: string;
+  name: string;
+  createdAt: Date;
 }

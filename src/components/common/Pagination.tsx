@@ -24,7 +24,7 @@ function Pagination({ page, onPageChange }: PaginationProps) {
 
   return (
     <nav aria-label="Pagination">
-      <BsPagination className="fixed-width-pagination">
+      <BsPagination className="fixed-width-pagination justify-content-center">
         {current !== 1 && <BsPagination.Item onClick={() => onPageChange(1)}>{1}</BsPagination.Item>}
 
         <BsPagination.Prev className="pagination-arrow" disabled={!page.hasPrevious} onClick={() => onPageChange(current - 1)} />
