@@ -11,24 +11,26 @@ import { offsetOf } from "../domain/paging";
  * filters, are kept when the page changes.
  *
  * @param limit - Page size to request.
+ * @param param - Name of the query parameter. Give each list its own name when
+ *                one page shows several paged lists, defaults to "page".
  * @returns The current page, the `offset`/`limit` to pass to a service, and `setPage`.
  */
-export function usePageParam(limit = 20) {
+export function usePageParam(limit = 20, param = "page") {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const raw = Number(searchParams.get("page"));
+  const raw = Number(searchParams.get(param));
   const page = Number.isInteger(raw) && raw >= 1 ? raw : 1;
 
   const setPage = useCallback(
     (n: number) => {
       setSearchParams(prev => {
         const next = new URLSearchParams(prev);
-        if (n <= 1) next.delete("page");
-        else next.set("page", String(n));
+        if (n <= 1) next.delete(param);
+        else next.set(param, String(n));
         return next;
       });
     },
-    [setSearchParams],
+    [setSearchParams, param],
   );
 
   return { page, limit, offset: offsetOf(page, limit), setPage };
