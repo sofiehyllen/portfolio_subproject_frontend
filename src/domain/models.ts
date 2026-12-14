@@ -118,7 +118,15 @@ export interface Actor {
   nameRating: number | null;
 }
   
-
+/**
+ * A user's bookmark of a title or a person. Both kinds share this one shape,
+ * so the UI can list them the same way.
+ * @property kind      - What is bookmarked: `title` or `person`.
+ * @property id        - The tconst or nconst of the bookmarked title or person,
+ *                       used in routes like `/titles/:id` and to remove the bookmark.
+ * @property name      - The title's primary title or the person's name.
+ * @property createdAt - When the bookmark was created.
+ */
 export interface Bookmark {
   kind: "title" | "person";
   id: string;
