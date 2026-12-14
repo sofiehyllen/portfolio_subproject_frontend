@@ -8,7 +8,7 @@ export default function GenrePage({ category }: { category: TitleCategory }) {
   return (
     <>
       <h1>{category.label}</h1>
-      <h2>{genreId}</h2>
+      <h2 className="py-4" style={{ fontSize: "1.4rem" }}>{genreId}</h2>
       <TitlesGrid titleType={category.titleType} genre={genreId} />
     </>
   );
