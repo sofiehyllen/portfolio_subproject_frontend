@@ -1,5 +1,5 @@
 import { request, toQueryString } from "./http";
-import type { Paged, TitleBrowseParams, TitleDto, TitleKeywordSearchParams, TitleSearchParams, TitleSummaryDto } from "./contracts";
+import type { Paged, TitleBrowseParams, TitleDto, TitleKeywordSearchParams, TitleSearchParams, TitleStructuredSearchParams, TitleSummaryDto } from "./contracts";
 
 /**
  * Fetches one page of titles.
@@ -31,5 +31,17 @@ export function searchTitles(params: TitleSearchParams): Promise<Paged<TitleSumm
  * @throws {ApiError} When the request fails, e.g. 400 for too many keywords.
  */
 export function searchTitlesByKeywords(params: TitleKeywordSearchParams): Promise<Paged<TitleSummaryDto>> {
+  return request(`/api/titles${toQueryString(params)}`);
+}
+
+/**
+ * Structured search: titles matching every filled-in field (title, plot,
+ * character and person). Blank fields are ignored.
+ * The backend logs the search for a logged-in user (first page only).
+ * @param params - The search fields plus paging.
+ * @returns The matching titles as sent by the backend, ordered by id.
+ * @throws {ApiError} When the request fails, e.g. 400 when every field is blank.
+ */
+export function searchTitlesStructured(params: TitleStructuredSearchParams): Promise<Paged<TitleSummaryDto>> {
   return request(`/api/titles${toQueryString(params)}`);
 }

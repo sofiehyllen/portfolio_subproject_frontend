@@ -267,7 +267,7 @@ export interface UserSearchHistoryDto {
   createdAt:    string;
 }
 
-// ── Paging ────────────────────────────────────────────────────────────
+// ── Paging ────────────────────────────────────────────────────────────────────
 
 /**
  * The response body of every list endpoint.
@@ -296,6 +296,8 @@ export interface PageRequest {
   offset?: number;
 }
 
+// ── Sorting and filtering ─────────────────────────────────────────────────────
+
 /** Browsing parameters for `GET /api/titles` (no search). */
 export interface TitleBrowseParams extends PageRequest {
   sort?: "title" | "year" | "rating" | "votes" | "runtime";
@@ -304,12 +306,16 @@ export interface TitleBrowseParams extends PageRequest {
   titleType?: string;  // e.g. "movie", "tvSeries"
 }
 
+
+// ── Search ────────────────────────────────────────────────────────────────────
+
 /** Parameters for the substring search `GET /api/titles?text=...`. */
 export interface TitleSearchParams extends PageRequest {
   text: string;
 }
 
-/** The keyword match modes of `GET /api/titles?keywords=...`. Also used at runtime, e.g. to check a value from the URL. */
+/** The keyword match modes of `GET /api/titles?keywords=...`. 
+ * Also used at runtime, e.g. to check a value from the URL. */
 export const KEYWORD_MATCHES = ["all", "any", "weighted"] as const;
 /** How keywords are combined: `all`, `any` or `weighted`. */
 export type KeywordMatch = typeof KEYWORD_MATCHES[number];
@@ -319,3 +325,15 @@ export interface TitleKeywordSearchParams extends PageRequest {
   keywords: string;      // comma separated: 1-10 words, each 1-50 characters
   match?: KeywordMatch;  // the backend defaults to "weighted"
 }
+
+/** The fields of the structured search `GET /api/titles?title=...&plot=...&character=...&person=...`.
+ * Also used at runtime, e.g. to read them from the URL. */
+export const STRUCTURED_FIELDS = ["title", "plot", "character", "person"] as const;
+/** One field of the structured search. */
+export type StructuredField = typeof STRUCTURED_FIELDS[number];
+/** The text of each structured-search field; `""` means the field is not used. */
+export type StructuredSearchFields = Record<StructuredField, string>;
+
+/** Parameters for the structured search. At least one field must have text, each at most 100 characters.
+ * Blank fields are ignored by the backend. */
+export interface TitleStructuredSearchParams extends PageRequest, Partial<StructuredSearchFields> {}
