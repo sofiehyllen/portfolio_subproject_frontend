@@ -28,3 +28,23 @@ export function getTitleBookmarks(userId: string, params: PageRequest = {}): Pro
 export function getPersonBookmarks(userId: string, params: PageRequest = {}): Promise<Paged<UserBookmarkPersonDto>> {
   return request(`/api/users/${userId}/bookmarks/persons${toQueryString(params)}`);
 }
+
+/**
+ * Removes one of the user's title bookmarks.
+ * @param userId  - The user's uconst.
+ * @param titleId - The tconst of the bookmarked title.
+ * @throws {ApiError} 404 when the user has not bookmarked the title.
+ */
+export function removeTitleBookmark(userId: string, titleId: string): Promise<void> {
+  return request<void>(`/api/users/${userId}/bookmarks/titles/${titleId}`, { method: "DELETE" });
+}
+
+/**
+ * Removes one of the user's person bookmarks.
+ * @param userId   - The user's uconst.
+ * @param personId - The nconst of the bookmarked person.
+ * @throws {ApiError} 404 when the user has not bookmarked the person.
+ */
+export function removePersonBookmark(userId: string, personId: string): Promise<void> {
+  return request<void>(`/api/users/${userId}/bookmarks/persons/${personId}`, { method: "DELETE" });
+}
