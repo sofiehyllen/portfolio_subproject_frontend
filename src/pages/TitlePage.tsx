@@ -80,7 +80,7 @@ export default function TitlePage() {
   const facts = [
     formatYears(title.startYear, title.endYear),
     category?.itemLabel ?? title.titleType,
-    title.runtimeMinutes && formatRuntime(title.runtimeMinutes),
+    title.titleType === "movie" && title.runtimeMinutes && formatRuntime(title.runtimeMinutes),
   ].filter(Boolean);
 
   return (
