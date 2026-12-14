@@ -28,6 +28,8 @@ export interface AuthState {
   updateProfile: (changes: UserUpdate) => Promise<User>;
   /** Changes the logged-in user's password. */
   changePassword: (change: PasswordChange) => Promise<void>;
+  /** Deletes the logged-in user's account and logs out. */
+  deleteAccount: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthState | undefined>(undefined);

@@ -66,8 +66,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await usersApi.changePassword(requireUser().id, toPasswordUpdateDto(change));
   }
 
+  async function deleteAccount() {
+    await usersApi.deleteUser(requireUser().id); // the backend clears the login cookie
+    setUser(null); // RequireAuth then sends the user from /profile to /login
+  }
+
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, updateProfile, changePassword }}>
+    <AuthContext.Provider value={{ user, login, signup, logout, updateProfile, changePassword, deleteAccount }}>
       {children}
     </AuthContext.Provider>
   );

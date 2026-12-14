@@ -41,3 +41,13 @@ export function changePassword(uconst: string, body: PasswordUpdateDto): Promise
     body: JSON.stringify(body),
   });
 }
+
+/**
+ * Deletes the user's own account, with its ratings, bookmarks and search history.
+ * The backend also clears the login cookie.
+ * @param uconst - The logged-in user's id.
+ * @throws {ApiError} 401 when not logged in, 403 for another user's account.
+ */
+export function deleteUser(uconst: string): Promise<void> {
+  return request<void>(`/api/users/${encodeURIComponent(uconst)}`, { method: "DELETE" });
+}

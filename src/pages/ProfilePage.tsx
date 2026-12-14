@@ -8,6 +8,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
+import DeleteAccount from "../components/profile/DeleteAccount";
 import PasswordForm from "../components/profile/PasswordForm";
 import type { User, UserUpdate } from "../domain/models";
 import { EMAIL_MAX, EMAIL_PATTERN, NAME_MAX, NOT_BLANK_PATTERN } from "../domain/validation";
@@ -34,6 +35,7 @@ export default function ProfilePage() {
           <PasswordForm username={user.username} />
         </Col>
       </Row>
+      <DeleteAccount username={user.username} />
     </FormLayout>
   );
 }
