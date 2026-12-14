@@ -12,9 +12,8 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
-
-import type { ActorDto, Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
-import type { Actor, Page, SimilarTitle, Title, TitleDetail, User } from "./models";
+import type { ActorDto, Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto, UserBookmarkPersonDto, UserBookmarkTitleDto } from "@api/contracts";
+import type { Actor, Page, SimilarTitle, Title, TitleDetail, User, Bookmark } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -112,4 +111,32 @@ export function toSimilarTitle(dto: SimilarMovieDto): SimilarTitle {
 /** Converts an actor from the backend into an `Actor`. */
 export function toActor(dto: ActorDto): Actor {
   return { id: idFromUri(dto.url), name: dto.name, nameRating: dto.nameRating };
+}
+
+/**
+ * Converts a title bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the title's plain id and `createdAt` as a `Date`.
+ */
+export function toTitleBookmark(dto: UserBookmarkTitleDto): Bookmark {
+  return {
+    kind: "title",
+    id: idFromUri(dto.title),
+    name: dto.primaryTitle,
+    createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts a person bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the person's plain id and `createdAt` as a `Date`.
+ */
+export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
+  return {
+    kind: "person",
+    id: idFromUri(dto.person),
+    name: dto.primaryName,
+    createdAt: new Date(dto.createdAt),
+  };
 }

@@ -117,3 +117,11 @@ export interface Actor {
   name: string;
   nameRating: number | null;
 }
+  
+
+export interface Bookmark {
+  kind: "title" | "person";
+  id: string;
+  name: string;
+  createdAt: Date;
+}
