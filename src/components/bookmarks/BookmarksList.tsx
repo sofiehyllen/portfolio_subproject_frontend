@@ -42,7 +42,7 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
   const userId = user?.id;
 
   useEffect(() => {
-    if (!userId) return; // RequireAuth normally makes sure someone is logged in
+    if (!userId) return;
     loadBookmarks(kind, userId, offset, limit)
       .then(p => { setPageData(p); setError(null); })
       .catch(err => setError(err.message));
