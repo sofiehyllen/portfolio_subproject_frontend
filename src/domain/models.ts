@@ -68,3 +68,10 @@ export interface User {
   email: string;
   createdAt: Date;
 }
+
+export interface Bookmark {
+  kind: "title" | "person";
+  id: string;
+  name: string;
+  createdAt: Date;
+}
