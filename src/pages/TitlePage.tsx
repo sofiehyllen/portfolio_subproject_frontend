@@ -15,6 +15,7 @@ import "./SinglePage.css";
 import { FaStar } from "react-icons/fa";
 import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 import CastCardRow from "../components/titles/CastCardRow";
+import { FaTrophy } from "react-icons/fa";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -117,7 +118,7 @@ export default function TitlePage() {
           )}
 
           {title.plot && <p className="lead">{title.plot}</p>}
-          {title.awards && <p className="small text-body-secondary">🏆 {title.awards}</p>}
+          {title.awards && <p className="small text-body-secondary"><FaTrophy size={22} className="text-warning pb-1"/> {title.awards}</p>}
 
           {/* Crew grouped by category, e.g. "Director: …", each name linking to the person */}
           {crew.length > 0 && (
