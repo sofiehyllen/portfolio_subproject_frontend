@@ -5,7 +5,7 @@
  * calls api/titles.ts directly and maps the result to a domain model.
  */
 import { useEffect, useState } from "react";
-import { Badge, Col, Image, Row, Spinner } from "react-bootstrap";
+import { Badge, Col, Row, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router";
 import { getTitle } from "@api/titles";
 import { toTitleDetail } from "../domain/mappers";
@@ -16,6 +16,7 @@ import { FaStar } from "react-icons/fa";
 import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 import CastCardRow from "../components/titles/CastCardRow";
 import { FaTrophy } from "react-icons/fa";
+import TitlePoster from "../components/titles/TitlePoster";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -87,9 +88,7 @@ export default function TitlePage() {
       <Row className="g-4">
         {/* Poster, or a placeholder when the title has none */}
         <Col xs={8} sm={5} md={4} lg={3} className="mx-auto mx-sm-0">
-          {title.posterUrl
-            ? <Image src={title.posterUrl} alt={`Poster for ${title.primaryTitle}`} rounded className="title-page-poster" />
-            : <div className="title-page-poster title-page-no-poster rounded">No poster</div>}
+          <TitlePoster key={title.id} title={title} className="rounded" />
         </Col>
 
         <Col sm={7} md={8} lg={9}>
