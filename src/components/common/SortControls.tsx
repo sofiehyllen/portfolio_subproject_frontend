@@ -4,9 +4,9 @@ import { TITLE_SORTS, type SortOrder, type TitleSort } from "../../hooks/useSort
 
 const SORT_LABELS: Record<TitleSort, string> = {
   title: "Title",
-  year: "Year",
+  year: "Release year",
   rating: "Rating",
-  votes: "Votes",
+  votes: "Number of votes",
   runtime: "Runtime",
 };
 
