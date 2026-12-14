@@ -7,7 +7,7 @@ export default function Layout() {
   return (
     <>
       <Navigation />
-      <Container as="main">
+      <Container as="main" className="py-4">
         {/* Keyed by path so each new URL mounts a fresh page. Otherwise React
             reuses e.g. BrowsePage between /movies and /tvseries, and its DOM
             (such as a CardRow's scroll position) carries over. */}

@@ -7,7 +7,8 @@ export default function GenrePage({ category }: { category: TitleCategory }) {
   const { genreId } = useParams();
   return (
     <>
-      <h1>{category.label} - {genreId}</h1>
+      <h1>{category.label}</h1>
+      <h2>{genreId}</h2>
       <TitlesGrid titleType={category.titleType} genre={genreId} />
     </>
   );
