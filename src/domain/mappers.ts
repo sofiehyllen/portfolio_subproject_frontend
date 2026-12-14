@@ -87,8 +87,10 @@ export function toNewUserDto(user: NewUser): NewUserDto {
     username: user.username,
     email: user.email,
     password: user.password,
-   };
+  };
 }
+
+/**
  * Converts a title bookmark from the backend into a `Bookmark`.
  * @param dto - The bookmark as sent by the backend.
  * @returns The bookmark, with the title's plain id and `createdAt` as a `Date`.
