@@ -108,7 +108,11 @@ export function toSimilarTitle(dto: SimilarMovieDto): SimilarTitle {
   };
 }
 
-/** Converts an actor from the backend into an `Actor`. */
+/**
+ * Converts an actor from the backend into an `Actor`.
+ * @param dto - The actor as sent by the backend.
+ * @returns The actor, with the person's plain id (nconst) in place of the URL.
+ */
 export function toActor(dto: ActorDto): Actor {
   return { id: idFromUri(dto.url), name: dto.name, nameRating: dto.nameRating };
 }

@@ -6,7 +6,7 @@
  * placeholder while it loads or when TMDB has no picture.
  */
 import { Link } from "react-router";
-import { PersonPhoto } from "./PersonPhoto";
+import PersonPhoto from "./PersonPhoto";
 
 interface PersonCardProps {
   personId: string;

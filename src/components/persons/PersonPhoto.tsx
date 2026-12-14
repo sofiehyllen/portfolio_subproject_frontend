@@ -1,3 +1,13 @@
+/**
+ * PersonPhoto: a person's picture as a circle, or a grey placeholder with a
+ * person icon while it loads or when there is no picture.
+ *
+ * The backend has no pictures of persons, so the photo comes from TMDB. The
+ * component gets the URL from `domain/services/persons.ts`, which does the
+ * TMDB lookup and caches it per person, so the same person shown in several
+ * places costs only one lookup.
+ *
+ */
 import { useEffect, useState } from "react";
 import { Image } from "react-bootstrap";
 import { getPersonPhotoUrl } from "../../domain/services/persons";
@@ -10,7 +20,7 @@ interface PersonPhotoProps {
 }
 
 /** Shows a person's picture from TMDB, or a placeholder when there is none. */
-export function PersonPhoto({ personId, name }: PersonPhotoProps) {
+export default function PersonPhoto({ personId, name }: PersonPhotoProps) {
   // URL of the picture; null while loading or when TMDB has none.
   const [url, setUrl] = useState<string | null>(null);
 

@@ -1,5 +1,5 @@
 import { request, toQueryString } from "./http";
-import type { ActorDto, Paged, SimilarMovieDto, TitleBrowseParams, TitleDetailDto, TitleDto } from "./contracts";
+import type { ActorDto, Paged, PageRequest, SimilarMovieDto, TitleBrowseParams, TitleDetailDto, TitleDto } from "./contracts";
 
 /**
  * Fetches one page of titles.
@@ -30,9 +30,9 @@ export function getTitle(id: string): Promise<TitleDetailDto> {
  */
 export function getSimilarTitles(
   id: string,
-  params: { limit?: number; offset?: number } = {},
+  params: PageRequest = {},
 ): Promise<Paged<SimilarMovieDto>> {
-  return request(`/api/titles/${id}/similar${toQueryString(params)}`);
+  return request(`/api/titles/${encodeURIComponent(id)}/similar${toQueryString(params)}`);
 }
 
 /**
@@ -44,7 +44,7 @@ export function getSimilarTitles(
  */
 export function getTitleActors(
   id: string,
-  params: { limit?: number; offset?: number } = {},
+  params: PageRequest = {},
 ): Promise<Paged<ActorDto>> {
   return request(`/api/titles/${encodeURIComponent(id)}/actors${toQueryString(params)}`);
 }
