@@ -12,10 +12,9 @@ import { toTitleDetail } from "../domain/mappers";
 import type { Credit, TitleDetail } from "../domain/models";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
 import "./SinglePage.css";
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaTrophy } from "react-icons/fa";
 import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 import CastCardRow from "../components/titles/CastCardRow";
-import { FaTrophy } from "react-icons/fa";
 import TitlePoster from "../components/titles/TitlePoster";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
