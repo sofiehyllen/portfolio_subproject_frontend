@@ -96,3 +96,10 @@ export interface PasswordChange {
   currentPassword: string;
   newPassword: string;
 }
+
+export interface Bookmark {
+  kind: "title" | "person";
+  id: string;
+  name: string;
+  createdAt: Date;
+}

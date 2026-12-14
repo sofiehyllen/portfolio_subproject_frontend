@@ -14,8 +14,8 @@
  * 
  */
 
-import type { NewUserDto, Paged, PasswordUpdateDto, TitleDto, UserDto, UserUpdateDto } from "@api/contracts";
-import type { NewUser, Page, PasswordChange, Title, User, UserUpdate } from "./models";
+import type { NewUserDto, Paged, TitleDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto } from "@api/contracts";
+import type { NewUser, Bookmark, Page, Title, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -91,21 +91,29 @@ export function toNewUserDto(user: NewUser): NewUserDto {
 }
 
 /**
- * Turns profile changes into the body of `PATCH /api/users/{uconst}`.
- * Fields left out of `changes` stay out of the body, so the backend keeps them.
+ * Converts a title bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the title's plain id and `createdAt` as a `Date`.
  */
-export function toUserUpdateDto(changes: UserUpdate): UserUpdateDto {
-  const dto: UserUpdateDto = {};
-  if (changes.firstName !== undefined) dto.firstName = changes.firstName;
-  if (changes.lastName !== undefined) dto.lastName = changes.lastName;
-  if (changes.email !== undefined) dto.email = changes.email;
-  return dto;
+export function toTitleBookmark(dto: UserBookmarkTitleDto): Bookmark {
+  return {
+    kind: "title",
+    id: idFromUri(dto.title),
+    name: dto.primaryTitle,
+    createdAt: new Date(dto.createdAt),
+  };
 }
 
-/** Turns a password change into the body of `PUT /api/users/{uconst}/password`. */
-export function toPasswordUpdateDto(change: PasswordChange): PasswordUpdateDto {
+/**
+ * Converts a person bookmark from the backend into a `Bookmark`.
+ * @param dto - The bookmark as sent by the backend.
+ * @returns The bookmark, with the person's plain id and `createdAt` as a `Date`.
+ */
+export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
   return {
-    currentPassword: change.currentPassword,
-    newPassword: change.newPassword,
+    kind: "person",
+    id: idFromUri(dto.person),
+    name: dto.primaryName,
+    createdAt: new Date(dto.createdAt),
   };
 }
