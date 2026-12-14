@@ -14,6 +14,7 @@ import { TITLE_CATEGORIES } from "../domain/titleCategories";
 import "./SinglePage.css";
 import { FaStar } from "react-icons/fa";
 import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
+import CastCardRow from "../components/titles/CastCardRow";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -46,11 +47,18 @@ function groupByCategory(credits: Credit[]): [string, Credit[]][] {
   return [...groups];
 }
 
+/**
+ * Shows one title: poster, facts, rating, genres, plot, awards and crew, with
+ * the cast and similar titles in card rows below. Shows a spinner while
+ * loading and the error message instead if loading fails.
+ */
 export default function TitlePage() {
   const { id } = useParams(); // tconst, e.g. tt0068646
   const [title, setTitle] = useState<TitleDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Fetch the title again whenever the id in the URL changes, e.g. after
+  // clicking a similar title.
   useEffect(() => {
     if (!id) return;
     getTitle(id)
@@ -66,6 +74,7 @@ export default function TitlePage() {
   const cast = title.credits.filter(c => CAST_CATEGORIES.includes(c.category));
   const crew = groupByCategory(title.credits.filter(c => !CAST_CATEGORIES.includes(c.category)));
 
+  // The line under the heading, e.g. `1972 · Movie · 2h 55m`; missing facts are left out.
   const facts = [
     formatYears(title.startYear, title.endYear),
     category?.itemLabel ?? title.titleType,
@@ -75,6 +84,7 @@ export default function TitlePage() {
   return (
     <article className="title-page text-start py-4">
       <Row className="g-4">
+        {/* Poster, or a placeholder when the title has none */}
         <Col xs={8} sm={5} md={4} lg={3} className="mx-auto mx-sm-0">
           {title.posterUrl
             ? <Image src={title.posterUrl} alt={`Poster for ${title.primaryTitle}`} rounded className="title-page-poster" />
@@ -82,6 +92,7 @@ export default function TitlePage() {
         </Col>
 
         <Col sm={7} md={8} lg={9}>
+          {/* The original title is shown only when it differs from the main one */}
           <h1 className="mb-1">{title.primaryTitle}</h1>
           {title.originalTitle && title.originalTitle !== title.primaryTitle && (
             <p className="text-body-secondary mb-1">Original title: {title.originalTitle}</p>
@@ -96,6 +107,7 @@ export default function TitlePage() {
             </p>
           )}
 
+          {/* Genres link to their genre page only if the category lists that genre */}
           {title.genres.length > 0 && (
             <div className="d-flex flex-wrap gap-2 mb-3">
               {title.genres.map(genre => category?.genres.includes(genre)
@@ -107,6 +119,7 @@ export default function TitlePage() {
           {title.plot && <p className="lead">{title.plot}</p>}
           {title.awards && <p className="small text-body-secondary">🏆 {title.awards}</p>}
 
+          {/* Crew grouped by category, e.g. "Director: …", each name linking to the person */}
           {crew.length > 0 && (
             <dl className="title-page-crew mt-4">
               {crew.map(([crewCategory, credits]) => (
@@ -127,25 +140,8 @@ export default function TitlePage() {
           )}
         </Col>
       </Row>
-
-      {cast.length > 0 && (
-        <section className="mt-5">
-          <h2 className="fs-4 mb-3">Cast</h2>
-          <Row xs={1} sm={2} lg={3} className="g-2">
-            {cast.map(credit => (
-              <Col key={`${credit.personId}-${credit.category}`}>
-                <div className="border rounded p-2 h-100">
-                  <Link to={`/persons/${credit.personId}`} className="fw-semibold">{credit.name}</Link>
-                  {credit.characters.length > 0 && (
-                    <div className="small text-body-secondary">{credit.characters.join(", ")}</div>
-                  )}
-                </div>
-              </Col>
-            ))}
-          </Row>
-        </section>
-      )}
-
+      {/* `key={id}` remounts the rows on a new title, so they start from a clean state */}
+      {id && <CastCardRow key={id} titleId={id} credits={cast} />}
       {id && <SimilarTitlesCardRow key={id} titleId={id} />}
     </article>
   );

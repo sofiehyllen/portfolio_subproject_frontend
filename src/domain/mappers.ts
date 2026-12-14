@@ -13,8 +13,8 @@
  * 
  */
 
-import type { Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
-import type { Page, SimilarTitle, Title, TitleDetail, User } from "./models";
+import type { ActorDto, Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto } from "@api/contracts";
+import type { Actor, Page, SimilarTitle, Title, TitleDetail, User } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -107,4 +107,9 @@ export function toSimilarTitle(dto: SimilarMovieDto): SimilarTitle {
     similarityScore: dto.similarityScore,
     commonGenres: dto.commonGenres,
   };
+}
+
+/** Converts an actor from the backend into an `Actor`. */
+export function toActor(dto: ActorDto): Actor {
+  return { id: idFromUri(dto.url), name: dto.name, nameRating: dto.nameRating };
 }

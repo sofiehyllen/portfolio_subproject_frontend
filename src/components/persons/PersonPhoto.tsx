@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Image } from "react-bootstrap";
 import { getPersonPhotoUrl } from "../../domain/services/persons";
+import "./PersonPhoto.css"
+import { GoPerson } from "react-icons/go";
 
 interface PersonPhotoProps {
   personId: string;
@@ -9,25 +11,33 @@ interface PersonPhotoProps {
 
 /** Shows a person's picture from TMDB, or a placeholder when there is none. */
 export function PersonPhoto({ personId, name }: PersonPhotoProps) {
+  // URL of the picture; null while loading or when TMDB has none.
   const [url, setUrl] = useState<string | null>(null);
 
+  // Look up the picture once per person. The service caches the result, so a
+  // person shown in several places only costs one round of TMDB requests.
   useEffect(() => {
-    let ignore = false; // set when personId changes or the component unmounts
-
-    async function load() {
-      try {
-        const photo = await getPersonPhotoUrl(personId);
-        if (!ignore) setUrl(photo);
-      } catch (err) {
+    getPersonPhotoUrl(personId)
+      .then(setUrl)
+      .catch(err => {
+        // A failed lookup only means no picture: log it and keep the placeholder.
         console.error(err);
-        if (!ignore) setUrl(null);
-      }
-    }
-    load();
-
-    return () => { ignore = true; };
+        setUrl(null);
+      });
   }, [personId]);
 
-  if (!url) return <div className="person-photo-placeholder" aria-label={`No picture of ${name}`} />;
-  return <Image src={url} alt={name} rounded fluid />;
+  // A circle needs a square box (ratio-1x1); the 2:3 portrait would otherwise be an ellipse.
+  return (
+    <div className="ratio ratio-1x1">
+      {url ? (
+        <Image src={url} alt={name} fluid loading="lazy" roundedCircle
+               className="object-fit-cover person-photo-crop-top" />
+      ) : (
+        <div className="person-photo-placeholder rounded-circle d-flex align-items-center justify-content-center"
+             role="img" aria-label={`No picture of ${name}`}>
+          <GoPerson className="person-photo-icon" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
 }

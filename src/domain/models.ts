@@ -106,3 +106,14 @@ export interface SimilarTitle extends Title {
   similarityScore: number;
   commonGenres: string[];
 }
+
+/**
+ * An actor of a title, ranked by name rating.
+ * @property id         - The nconst, used in routes like `/persons/:id`.
+ * @property nameRating - The actor's name rating (1-D.7), or `null`.
+ */
+export interface Actor {
+  id: string;
+  name: string;
+  nameRating: number | null;
+}
