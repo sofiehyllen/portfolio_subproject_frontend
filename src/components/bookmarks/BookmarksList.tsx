@@ -18,6 +18,10 @@ import { Button, Table } from "react-bootstrap";
 import { pageNumber } from "../../domain/paging";
 import { FaRegTrashAlt } from "react-icons/fa";
 
+/**
+ * @property kind  - Which bookmarks to list: `title` or `person`.
+ * @property limit - Bookmarks per page; defaults to 10.
+ */
 interface BookmarksListProps {
   kind: Bookmark["kind"];
   limit?: number;
@@ -50,11 +54,13 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
   const [reloads, setReloads] = useState(0);
   /** The bookmark being removed right now, so its button can be disabled. */
   const [removingId, setRemovingId] = useState<string | null>(null);
+  /** Shown above the table when a removal fails; the list itself stays. */
   const [removeError, setRemoveError] = useState<string | null>(null);
-
 
   const userId = user?.id;
 
+  // Fetch the page whenever the kind, user or page changes, or after a removal.
+  // Nothing is fetched until the user is known.
   useEffect(() => {
     if (!userId) return;
     loadBookmarks(kind, userId, offset, limit)
@@ -66,9 +72,14 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
   if (!page) return <p>Loading…</p>;
   if (page.items.length === 0) return <p>No bookmarks yet.</p>;
 
+  /** The frontend route of the bookmarked title or person. */
   const pathOf = (b: Bookmark) => (b.kind === "title" ? `/titles/${b.id}` : `/persons/${b.id}`);
 
-   function handleRemove(b: Bookmark) {
+  /**
+   * Removes a bookmark and updates the list. The button is disabled while the
+   * request runs; if it fails, the error is shown and the list is left as is.
+   */
+  function handleRemove(b: Bookmark) {
     if (!userId || !page) return;
     setRemovingId(b.id);
     removeBookmark(b, userId)
