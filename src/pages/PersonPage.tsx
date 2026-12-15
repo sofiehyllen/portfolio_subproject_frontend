@@ -14,6 +14,13 @@ import CoPlayersCardRow from "../components/persons/CoPlayersCardRow";
 import CardRow from "../components/common/CardRow";
 import TitleCard from "../components/titles/TitleCard";
 import PersonWords from "../components/persons/PersonWords";
+import { formatCategory } from "../domain/formatting";
+
+/** Formats the life span as e.g. `1940–2024` or `Born 1940`. */
+function formatLifeSpan(birth: number | null, death: number | null): string | null {
+  if (death) return `${birth ?? "?"}–${death}`;
+  return birth ? `Born ${birth}` : null;
+}
 
 /**
  * Shows one person. Shows a spinner while loading and the error message
@@ -38,6 +45,12 @@ export default function PersonPage() {
   if (error) return <p className="mt-4">{error}</p>;
   if (!person) return <Spinner animation="border" role="status" className="mt-4" />;
 
+  // The line under the heading, e.g. `1940–2024 · Actor, Producer`; missing facts are left out.
+  const facts = [
+    formatLifeSpan(person.birthYear, person.deathYear),
+    person.professions.map(formatCategory).join(", "),
+  ].filter(Boolean);
+
   return (
     <article className="person-page text-start py-4">
       <Row className="g-4">
@@ -48,6 +61,7 @@ export default function PersonPage() {
 
         <Col sm={8} md={9}>
           <h1 className="mb-1">{person.name}</h1>
+          {facts.length > 0 && <p className="text-body-secondary">{facts.join(" · ")}</p>}
 
           {person.nameRating !== null && (
             <p className="fs-5">
