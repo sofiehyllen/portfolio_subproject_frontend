@@ -14,7 +14,7 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleDetailDto, SimilarMovieDto, UserBookmarkPersonDto, UserBookmarkTitleDto} from "@api/contracts";
+import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto} from "@api/contracts";
 import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleDetail, SimilarTitle, Bookmark, Actor} from "./models";
 import { idFromUri } from "./uri";
 

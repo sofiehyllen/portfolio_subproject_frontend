@@ -17,22 +17,32 @@ export const PASSWORD_MIN = 8;
 /** Maximum password length. */
 export const PASSWORD_MAX = 128;
 
-/** Allowed usernames: 3–50 letters, digits, `_`, `.` or `-`. Same as the backend. */
-const USERNAME = /^[A-Za-z0-9_.-]{3,50}$/;
+/**
+ * Not blank: at least one character that is not a space. The backend trims names.
+ * A string for an input's `pattern` attribute, which must match the whole value.
+ */
+export const NOT_BLANK_PATTERN = ".*\\S.*";
 /**
  * The backend's loose email check: something@something.something.
  * Stricter than `type="email"`, which also accepts `a@b`, and unlike it
  * accepts non-ASCII like `søren@post.dk`.
+ * A string for an input's `pattern` attribute, which must match the whole value.
  */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
+
+/** Allowed usernames: 3–50 letters, digits, `_`, `.` or `-`. Same as the backend. */
+const USERNAME = /^[A-Za-z0-9_.-]{3,50}$/;
+/** `EMAIL_PATTERN` as a RegExp, anchored like the `pattern` attribute. */
+const EMAIL = new RegExp(`^(?:${EMAIL_PATTERN})$`);
 
 /**
  * Checks a password against the backend's password rules.
  * @param password - The password typed so far.
  * @param username - The username typed so far; the password may not equal it.
+ * @param currentPassword - When changing the password: the new one may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
-export function validatePassword(password: string, username: string): string[] {
+export function validatePassword(password: string, username: string, currentPassword?: string): string[] {
   const problems: string[] = [];
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)
     problems.push(`${PASSWORD_MIN}–${PASSWORD_MAX} characters`);
@@ -45,6 +55,9 @@ export function validatePassword(password: string, username: string): string[] {
   const name = username.trim();
   if (name && password.toLowerCase() === name.toLowerCase())
     problems.push("not the same as the username");
+  // Compared exactly, as the backend does
+  if (currentPassword && password === currentPassword)
+    problems.push("not the same as the current password");
   return problems;
 }
 

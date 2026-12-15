@@ -6,7 +6,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
-import { PASSWORD_MAX, PASSWORD_MIN, passwordProblems } from "../../domain/validation";
+import { PASSWORD_MAX, PASSWORD_MIN, validatePassword } from "../../domain/validation";
 
 /** Current password, new password and a repeat of it. */
 export default function PasswordForm({ username }: { username: string }) {
@@ -26,7 +26,7 @@ export default function PasswordForm({ username }: { username: string }) {
   const currentRef = useRef<HTMLInputElement>(null);
   const newRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
-  const problems = passwordProblems(newPassword, username, currentPassword);
+  const problems = validatePassword(newPassword, username, currentPassword);
   const passwordsMatch = newPassword === confirmPassword;
 
   // These rules can't be written as HTML attributes, so mark the inputs invalid
