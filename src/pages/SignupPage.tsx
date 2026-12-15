@@ -7,11 +7,10 @@ import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
-import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
 import type { NewUser } from "../domain/models";
-import { AccountCreatedError } from "../domain/services/auth";
+import { AccountCreatedError, SignupError } from "../domain/services/auth";
 import { PASSWORD_MAX, PASSWORD_MIN, newUserProblems } from "../domain/validation";
 
 const EMPTY_FORM: NewUser = { firstName: "", lastName: "", username: "", email: "", password: "" };
@@ -27,7 +26,7 @@ export default function SignupPage() {
   // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // Set when the backend answers 409; cleared as soon as that field is edited
+  // Set when signup says the username or email is taken; cleared as soon as that field is edited
   const [taken, setTaken] = useState<"username" | "email" | null>(null);
 
   // Only used to put the cursor in the field the backend says is taken
@@ -63,21 +62,15 @@ export default function SignupPage() {
         navigate("/login", { state: { message: err.message } });
         return;
       }
-      // 409: "Username already taken" or "Email already taken". Show it under that
-      // field and put the cursor there, so the user changes just that one value.
-      if (err instanceof ApiError && err.status === 409) {
-        const field = /username/i.test(err.message) ? "username"
-          : /email/i.test(err.message) ? "email"
-          : null;
-        if (field) {
-          setTaken(field);
-          (field === "email" ? emailRef : usernameRef).current?.focus();
-          return;
-        }
+      // Username or email taken: show it under that field and put the cursor
+      // there, so the user changes just that one value
+      if (err instanceof SignupError && err.field) {
+        setTaken(err.field);
+        (err.field === "email" ? emailRef : usernameRef).current?.focus();
+        return;
       }
-      // 400: the backend's list of broken rules; an unknown 409 also lands here
       setError(
-        err instanceof ApiError && (err.status === 400 || err.status === 409)
+        err instanceof SignupError
           ? err.message
           : "Could not create your account. Please try again.",
       );
@@ -105,6 +98,7 @@ export default function SignupPage() {
               value={form.firstName}
               onChange={(e) => update("firstName", e.target.value)}
               isInvalid={validated && !!problems.firstName}
+              isValid={validated && !problems.firstName}
               required
               autoFocus
             />
@@ -119,6 +113,7 @@ export default function SignupPage() {
               value={form.lastName}
               onChange={(e) => update("lastName", e.target.value)}
               isInvalid={validated && !!problems.lastName}
+              isValid={validated && !problems.lastName}
               required
             />
             <Form.Control.Feedback type="invalid">{problems.lastName}</Form.Control.Feedback>
@@ -135,6 +130,7 @@ export default function SignupPage() {
             value={form.username}
             onChange={(e) => update("username", e.target.value)}
             isInvalid={validated && !!problems.username}
+            isValid={validated && !problems.username}
             required
           />
           <Form.Control.Feedback type="invalid">{problems.username}</Form.Control.Feedback>
@@ -153,6 +149,7 @@ export default function SignupPage() {
             value={form.email}
             onChange={(e) => update("email", e.target.value.trim())} // emails have no spaces; catches pasted ones
             isInvalid={validated && !!problems.email}
+            isValid={validated && !problems.email}
             required
           />
           <Form.Control.Feedback type="invalid">{problems.email}</Form.Control.Feedback>
@@ -169,6 +166,7 @@ export default function SignupPage() {
               value={form.password}
               onChange={(e) => update("password", e.target.value)}
               isInvalid={validated && !!problems.password}
+              isValid={validated && !problems.password}
               required
             />
             <Button
@@ -197,6 +195,7 @@ export default function SignupPage() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             isInvalid={validated && !!problems.confirmPassword}
+            isValid={validated && !problems.confirmPassword}
             required
           />
           <Form.Control.Feedback type="invalid">{problems.confirmPassword}</Form.Control.Feedback>

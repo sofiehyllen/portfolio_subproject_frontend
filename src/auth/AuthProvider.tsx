@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signup(newUser: NewUser) {
-    // throws ApiError on 400/409, AccountCreatedError if only the login failed
+    // throws SignupError if refused, AccountCreatedError if only the login failed
     setUser(await authService.signup(newUser));
   }
 

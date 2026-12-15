@@ -6,6 +6,7 @@
  * by the caller.
  */
 import * as authApi from "@api/auth";
+import { ApiError } from "@api/http";
 import * as usersApi from "@api/users";
 import { toNewUserDto, toUser } from "../mappers";
 import type { NewUser, User } from "../models";
@@ -19,6 +20,20 @@ export class AccountCreatedError extends Error {
   constructor() {
     super("Your account was created, but we could not log you in. Please log in.");
     this.name = "AccountCreatedError";
+  }
+}
+
+/**
+ * Thrown by `signup()` when the backend refuses the new account. The message
+ * can be shown to the user. `field` is set when the username or email is taken.
+ */
+export class SignupError extends Error {
+  field?: "username" | "email";
+
+  constructor(message: string, field?: "username" | "email") {
+    super(message);
+    this.name = "SignupError";
+    this.field = field;
   }
 }
 
@@ -40,11 +55,23 @@ export async function login(username: string, password: string): Promise<User> {
  * login cookie, so this logs in with the same username and password after.
  * @param newUser - The sign-up form's fields.
  * @returns The new, logged-in user.
- * @throws {ApiError} 400 on invalid fields, 409 when the username or email is taken.
+ * @throws {SignupError} When the fields are invalid or the username or email is taken.
  * @throws {AccountCreatedError} When the account was created but the login after it failed.
  */
 export async function signup(newUser: NewUser): Promise<User> {
-  await usersApi.register(toNewUserDto(newUser));
+  try {
+    await usersApi.register(toNewUserDto(newUser));
+  } catch (err) {
+    // 400: the broken field rules. 409: "Username already taken" or "Email already taken".
+    if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
+      const field = err.status !== 409 ? undefined
+        : /username/i.test(err.message) ? "username"
+        : /email/i.test(err.message) ? "email"
+        : undefined;
+      throw new SignupError(err.message, field);
+    }
+    throw err;
+  }
   try {
     return await login(newUser.username, newUser.password);
   } catch {
