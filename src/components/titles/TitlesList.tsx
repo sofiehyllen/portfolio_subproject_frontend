@@ -1,6 +1,6 @@
 /**
  * TitlesList: shows titles one page at a time, either browsed or searched 
- * by text or keywords.
+ * by text, keywords or fields (structured search).
  *
  * Part of the presentation layer. Fetching titles is a plain read with no
  * rules, so the component calls `api/titles.ts` directly, without a service
@@ -9,8 +9,8 @@
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { KeywordMatch, TitleBrowseParams } from "@api/contracts";
-import { getTitles, searchTitles, searchTitlesByKeywords } from "@api/titles";
+import type { KeywordMatch, StructuredSearchFields, TitleBrowseParams } from "@api/contracts";
+import { getTitles, searchTitles, searchTitlesByKeywords, searchTitlesStructured } from "@api/titles";
 import { toPage, toTitle, toTitleSummary } from "../../domain/mappers";
 import type { Page, TitleSummary } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
@@ -20,6 +20,7 @@ interface TitlesListProps {
   text?: string;
   keywords?: string[];
   match?: KeywordMatch;
+  structured?: StructuredSearchFields;
   genre?: TitleBrowseParams["genre"];
   titleType?: TitleBrowseParams["titleType"];
   sort?: TitleBrowseParams["sort"];
@@ -27,23 +28,29 @@ interface TitlesListProps {
   limit?: number;
 }
 
-/** Everything needed to fetch one page, in any of the three modes. */
+/** Used when there is no structured search, so the fields can always be read. */
+const NO_FIELDS: StructuredSearchFields = { title: "", plot: "", character: "", person: "" };
+
+/** Everything needed to fetch one page, in any of the four modes. */
 type TitleQuery = TitleBrowseParams & {
   text?: string;
   keywords?: string;
   match?: KeywordMatch;
+  structured?: StructuredSearchFields;
 };
 
 /**
- * Fetches one page in the mode the query selects: keyword search, substring
- * search, or browsing. Each search sends only its own parameters, because the
- * backend rejects a search combined with filters or sort. A full Title has
- * every field a TitleSummary has, so all three results fit the same page type.
+ * Fetches one page in the mode the query selects: keyword search, structured
+ * search, string search, or browsing. Each search sends only its own parameters. 
+ * A full Title has every field a TitleSummary has, so all results fit the same page type.
  */
 function loadPage(query: TitleQuery): Promise<Page<TitleSummary>> {
-  const { text, keywords, match, offset, limit, genre, titleType, sort, order } = query;
+  const { text, keywords, match, structured, offset, limit, genre, titleType, sort, order } = query;
   if (keywords !== undefined) {
     return searchTitlesByKeywords({ keywords, match, offset, limit }).then(dto => toPage(dto, toTitleSummary));
+  }
+  if (structured !== undefined) {
+    return searchTitlesStructured({ ...structured, offset, limit }).then(dto => toPage(dto, toTitleSummary));
   }
   if (text !== undefined) {
     return searchTitles({ text, offset, limit }).then(dto => toPage(dto, toTitleSummary));
@@ -58,22 +65,31 @@ function loadPage(query: TitleQuery): Promise<Page<TitleSummary>> {
  * and sorted. The current page is kept in the URL (`?page=3`). Shows the error
  * message instead if loading fails.
  */
-function TitlesList({ text, keywords, match, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
+function TitlesList({ text, keywords, match, structured, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);
   const [page, setPageData] = useState<Page<TitleSummary> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Keywords joined into one string
   const keywordList = keywords !== undefined && keywords.length > 0 ? keywords.join(",") : undefined;
+  // The structured fields as plain strings, like keywordList: the effect depends on
+  // these instead of the object, which may be a new object on every render.
+  const isStructured = structured !== undefined;
+  const { title, plot, character, person } = structured ?? NO_FIELDS;
   // What the result count says was searched for, or undefined when browsing.
-  const searchLabel = keywordList !== undefined ? keywordList.split(",").join(", ") : text;
+  const searchLabel = keywordList !== undefined
+    ? keywordList.split(",").join(", ")
+    : isStructured
+      ? Object.entries({ title, plot, character, person }).filter(([, value]) => value !== "").map(([field, value]) => `${field}: ${value}`).join(", ")
+      : text;
 
   // Fetches again whenever the search, the page or a filter changes.
   useEffect(() => {
-    loadPage({ text, keywords: keywordList, match, offset, limit, genre, titleType, sort, order })
+    const structuredQuery = isStructured ? { title, plot, character, person } : undefined;
+    loadPage({ text, keywords: keywordList, match, structured: structuredQuery, offset, limit, genre, titleType, sort, order })
       .then(p => { setPageData(p); setError(null); })
       .catch(err => setError(err.message));
-  }, [text, keywordList, match, offset, limit, genre, titleType, sort, order]);
+  }, [text, keywordList, match, isStructured, title, plot, character, person, offset, limit, genre, titleType, sort, order]);
 
   if (error) return <p>{error}</p>;
   if (!page) return <p>Loading…</p>;
