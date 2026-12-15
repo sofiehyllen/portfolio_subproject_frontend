@@ -30,6 +30,50 @@ export function getPersonBookmarks(userId: string, params: PageRequest = {}): Pr
 }
 
 /**
+ * Fetches the user's bookmark of one title.
+ * @param userId  - The user's uconst.
+ * @param titleId - The tconst of the title.
+ * @returns The bookmark as sent by the backend.
+ * @throws {ApiError} 404 when the user has not bookmarked the title.
+ */
+export function getTitleBookmark(userId: string, titleId: string): Promise<UserBookmarkTitleDto> {
+  return request(`/api/users/${userId}/bookmarks/titles/${titleId}`);
+}
+
+/**
+ * Fetches the user's bookmark of one person.
+ * @param userId   - The user's uconst.
+ * @param personId - The nconst of the person.
+ * @returns The bookmark as sent by the backend.
+ * @throws {ApiError} 404 when the user has not bookmarked the person.
+ */
+export function getPersonBookmark(userId: string, personId: string): Promise<UserBookmarkPersonDto> {
+  return request(`/api/users/${userId}/bookmarks/persons/${personId}`);
+}
+
+/**
+ * Bookmarks a title for the user. PUT is idempotent: bookmarking the same
+ * title again changes nothing and also answers 204.
+ * @param userId  - The user's uconst.
+ * @param titleId - The tconst of the title.
+ * @throws {ApiError} 404 when no title with this tconst exists.
+ */
+export function addTitleBookmark(userId: string, titleId: string): Promise<void> {
+  return request<void>(`/api/users/${userId}/bookmarks/titles/${titleId}`, { method: "PUT" });
+}
+
+/**
+ * Bookmarks a person for the user. PUT is idempotent: bookmarking the same
+ * person again changes nothing and also answers 204.
+ * @param userId   - The user's uconst.
+ * @param personId - The nconst of the person.
+ * @throws {ApiError} 404 when no person with this nconst exists.
+ */
+export function addPersonBookmark(userId: string, personId: string): Promise<void> {
+  return request<void>(`/api/users/${userId}/bookmarks/persons/${personId}`, { method: "PUT" });
+}
+
+/**
  * Removes one of the user's title bookmarks.
  * @param userId  - The user's uconst.
  * @param titleId - The tconst of the bookmarked title.

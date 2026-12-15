@@ -15,6 +15,7 @@ import CardRow from "../components/common/CardRow";
 import TitleCard from "../components/titles/TitleCard";
 import PersonWords from "../components/persons/PersonWords";
 import { formatCategory } from "../domain/formatting";
+import BookmarkButton from "../components/bookmarks/BookmarkButton";
 
 /** Formats the life span as e.g. `1940–2024` or `Born 1940`. */
 function formatLifeSpan(birth: number | null, death: number | null): string | null {
@@ -70,6 +71,8 @@ export default function PersonPage() {
               <span className="text-body-secondary">/10</span>
             </p>
           )}
+          
+          <BookmarkButton key={id} kind="person" id={id} />
 
           {/* The credit categories the person appears under, e.g. Actor, Director */}
           {person.roles.length > 0 && (
