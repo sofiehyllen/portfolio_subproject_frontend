@@ -11,7 +11,7 @@ import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
 import type { NewUser } from "../domain/models";
 import { AccountCreatedError, SignupError } from "../domain/services/auth";
-import { PASSWORD_MAX, PASSWORD_MIN, newUserProblems } from "../domain/validation";
+import { PASSWORD_MAX, PASSWORD_MIN, validateNewUser } from "../domain/validation";
 
 const EMPTY_FORM: NewUser = { firstName: "", lastName: "", username: "", email: "", password: "" };
 
@@ -34,7 +34,7 @@ export default function SignupPage() {
   const emailRef = useRef<HTMLInputElement>(null);
 
   // Derived from state on every render: one message per invalid field
-  const problems = newUserProblems(form, confirmPassword);
+  const problems = validateNewUser(form, confirmPassword);
   if (taken === "username") problems.username = "This username is already taken. Please choose another.";
   if (taken === "email") problems.email = "An account with this email already exists.";
 
@@ -86,7 +86,7 @@ export default function SignupPage() {
     >
       {error && <Alert variant="danger">{error}</Alert>}
 
-      {/* noValidate: the browser doesn't check anything; newUserProblems() does.
+      {/* noValidate: the browser doesn't check anything; validateNewUser() does.
           `required` stays on the inputs only so screen readers announce it. */}
       <Form noValidate onSubmit={handleSubmit}>
         <Row className="mb-3">

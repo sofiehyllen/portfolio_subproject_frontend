@@ -32,7 +32,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * @param username - The username typed so far; the password may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
-export function passwordProblems(password: string, username: string): string[] {
+export function validatePassword(password: string, username: string): string[] {
   const problems: string[] = [];
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)
     problems.push(`${PASSWORD_MIN}–${PASSWORD_MAX} characters`);
@@ -60,7 +60,7 @@ export type NewUserProblems = Partial<Record<NewUserField, string>>;
  * @param confirmPassword - The repeated password; must equal `form.password`.
  * @returns A message for each invalid field; empty when the form can be sent.
  */
-export function newUserProblems(form: NewUser, confirmPassword: string): NewUserProblems {
+export function validateNewUser(form: NewUser, confirmPassword: string): NewUserProblems {
   const problems: NewUserProblems = {};
 
   const firstName = form.firstName.trim();
@@ -79,7 +79,7 @@ export function newUserProblems(form: NewUser, confirmPassword: string): NewUser
   else if (email.length > EMAIL_MAX) problems.email = `At most ${EMAIL_MAX} characters.`;
   else if (!EMAIL.test(email)) problems.email = "Please enter a valid email.";
 
-  const password = passwordProblems(form.password, form.username);
+  const password = validatePassword(form.password, form.username);
   if (password.length) problems.password = `Password needs: ${password.join(", ")}.`;
 
   if (!confirmPassword) problems.confirmPassword = "Please repeat your password.";
