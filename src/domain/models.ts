@@ -33,6 +33,34 @@ export interface Title {
 }
 
 /**
+ * One credit of a title: a person and what they did on it.
+ * @property personId   - The nconst, used in routes like `/persons/:id`.
+ * @property name       - The person's name.
+ * @property category   - Credit category, e.g. `actor` or `director`.
+ * @property job        - Job description, or `null`.
+ * @property characters - Characters played; empty when none.
+ */
+export interface Credit {
+  personId: string;
+  name: string;
+  category: string;
+  job: string | null;
+  characters: string[];
+}
+
+/**
+ * One title in full, as shown on its title page.
+ * @property awards  - Awards text from OMDb, or `null`.
+ * @property genres  - Genre names, alphabetical.
+ * @property credits - Credits in billing order.
+ */
+export interface TitleDetail extends Title {
+  awards: string | null;
+  genres: string[];
+  credits: Credit[];
+}
+
+/**
  * One page of a list, in the form the UI needs for pagination.
  * @template T - The item type.
  * @property items       - The items on this page.
@@ -97,6 +125,35 @@ export interface PasswordChange {
   newPassword: string;
 }
 
+ * A movie that shares genres with another title: a `Title` plus the match.
+ * @property similarityScore - Number of shared genres; higher means more similar.
+ * @property commonGenres    - The shared genre names.
+ */
+export interface SimilarTitle extends Title {
+  similarityScore: number;
+  commonGenres: string[];
+}
+
+/**
+ * An actor of a title, ranked by name rating.
+ * @property id         - The nconst, used in routes like `/persons/:id`.
+ * @property nameRating - The actor's name rating (1-D.7), or `null`.
+ */
+export interface Actor {
+  id: string;
+  name: string;
+  nameRating: number | null;
+}
+  
+/**
+ * A user's bookmark of a title or a person. Both kinds share this one shape,
+ * so the UI can list them the same way.
+ * @property kind      - What is bookmarked: `title` or `person`.
+ * @property id        - The tconst or nconst of the bookmarked title or person,
+ *                       used in routes like `/titles/:id` and to remove the bookmark.
+ * @property name      - The title's primary title or the person's name.
+ * @property createdAt - When the bookmark was created.
+ */
 export interface Bookmark {
   kind: "title" | "person";
   id: string;

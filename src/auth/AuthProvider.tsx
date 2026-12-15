@@ -1,16 +1,20 @@
 /**
- * AuthProvider: finds out who is logged in and keeps the answer up to date.
+ * AuthProvider: finds out who is logged in and updates it on login, signup, logout and 401s.
  *
  * Part of the presentation layer. It wraps the whole app (in `main.tsx`) and
  * provides `AuthContext` to every page and component.
  *
  * The JWT lives in an HttpOnly cookie that scripts cannot read, so the
  * provider asks the backend instead:
- * - On start, `GET /api/auth/me` tells who the cookie belongs to.
+ * - On start, `GET /api/auth/me` tells who the cookie belongs to. Until it
+ *   answers, `user` is `undefined`; after that it is the user or `null`.
  * - `login()` goes through `domain/services/auth.ts`, which logs in and
  *   then fetches the user.
+ * - `signup()` also goes through `domain/services/auth.ts`, which creates
+ *   the account and then logs straight into it.
  * - `logout()` asks the backend to expire the cookie and clears the user.
- *
+ * - Any other 401 from the backend (not a failed login) also clears the user,
+ *   since it means the cookie is gone or expired.
  */
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
@@ -40,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signup(newUser: NewUser) {
-    // throws ApiError on 400/409, AccountCreatedError if only the login failed
+    // throws SignupError if refused, AccountCreatedError if only the login failed
     setUser(await authService.signup(newUser));
   }
 

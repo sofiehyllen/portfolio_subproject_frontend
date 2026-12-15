@@ -14,8 +14,8 @@
  * 
  */
 
-import type { NewUserDto, Paged, PasswordUpdateDto, TitleDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserUpdateDto } from "@api/contracts";
-import type { NewUser, Bookmark, Page, PasswordChange, Title, User, UserUpdate } from "./models";
+import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleDetailDto, SimilarMovieDto, UserBookmarkPersonDto, UserBookmarkTitleDto} from "@api/contracts";
+import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleDetail, SimilarTitle, Bookmark, Actor} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -36,6 +36,27 @@ export function toTitle(dto: TitleDto): Title {
     posterUrl: dto.posterUrl,
     rating: dto.rating?.average ?? null,
     votes: dto.rating?.votes ?? 0,
+  };
+}
+
+
+/**
+ * Converts a full title from the backend into a `TitleDetail`.
+ * @param dto - The title with genres and credits, as sent by the backend.
+ * @returns The title, with plain ids for the title and every credited person.
+ */
+export function toTitleDetail(dto: TitleDetailDto): TitleDetail {
+  return {
+    ...toTitle(dto),
+    awards: dto.awards,
+    genres: dto.genres,
+    credits: dto.credits.map(credit => ({
+      personId: idFromUri(credit.person.url),
+      name: credit.person.name,
+      category: credit.category,
+      job: credit.job,
+      characters: credit.characters,
+    })),
   };
 }
 
@@ -108,6 +129,28 @@ export function toPasswordUpdateDto(change: PasswordChange): PasswordUpdateDto {
     currentPassword: change.currentPassword,
     newPassword: change.newPassword,
   };
+}
+
+/**
+ * Converts a similar movie from the backend into a `SimilarTitle`.
+ * @param dto - The similar movie as sent by the backend.
+ * @returns The title with its plain id, plus the similarity fields.
+ */
+export function toSimilarTitle(dto: SimilarMovieDto): SimilarTitle {
+  return {
+    ...toTitle(dto),
+    similarityScore: dto.similarityScore,
+    commonGenres: dto.commonGenres,
+  };
+}
+
+/**
+ * Converts an actor from the backend into an `Actor`.
+ * @param dto - The actor as sent by the backend.
+ * @returns The actor, with the person's plain id (nconst) in place of the URL.
+ */
+export function toActor(dto: ActorDto): Actor {
+  return { id: idFromUri(dto.url), name: dto.name, nameRating: dto.nameRating };
 }
 
 /**

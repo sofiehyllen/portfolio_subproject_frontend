@@ -5,40 +5,34 @@
  * is submitted. The backend checks every request again, so if these rules
  * drift from the backend's, the user just gets the backend's 400 instead.
  * Keep them in step with the backend when its rules change.
- *
- * The `*_PATTERN` strings are for an input's `pattern` attribute, which must
- * match the whole value (no `^`/`$` needed).
  */
+import type { NewUser } from "./models";
 
 /** Maximum length of a first or last name. */
 export const NAME_MAX = 50;
-/** Not blank: at least one character that is not a space. The backend trims names. */
-export const NOT_BLANK_PATTERN = ".*\\S.*";
-
-/** Allowed usernames: 3–50 letters, digits, `_`, `.` or `-`. */
-export const USERNAME_PATTERN = "[A-Za-z0-9_.\\-]{3,50}";
-
 /** Maximum length of an email. */
 export const EMAIL_MAX = 256;
-/**
- * The backend's loose email check: something@something.something.
- * Stricter than `type="email"`, which also accepts `a@b`.
- */
-export const EMAIL_PATTERN = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+";
-
 /** Minimum password length. */
 export const PASSWORD_MIN = 8;
 /** Maximum password length. */
 export const PASSWORD_MAX = 128;
 
+/** Allowed usernames: 3–50 letters, digits, `_`, `.` or `-`. Same as the backend. */
+const USERNAME = /^[A-Za-z0-9_.-]{3,50}$/;
+/**
+ * The backend's loose email check: something@something.something.
+ * Stricter than `type="email"`, which also accepts `a@b`, and unlike it
+ * accepts non-ASCII like `søren@post.dk`.
+ */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Checks a password against the backend's password rules.
  * @param password - The password typed so far.
  * @param username - The username typed so far; the password may not equal it.
- * @param currentPassword - When changing the password: the new one may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
-export function passwordProblems(password: string, username: string, currentPassword?: string): string[] {
+export function validatePassword(password: string, username: string): string[] {
   const problems: string[] = [];
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)
     problems.push(`${PASSWORD_MIN}–${PASSWORD_MAX} characters`);
@@ -51,8 +45,45 @@ export function passwordProblems(password: string, username: string, currentPass
   const name = username.trim();
   if (name && password.toLowerCase() === name.toLowerCase())
     problems.push("not the same as the username");
-  // Compared exactly, as the backend does
-  if (currentPassword && password === currentPassword)
-    problems.push("not the same as the current password");
+  return problems;
+}
+
+/** A field of the sign-up form. */
+export type NewUserField = keyof NewUser | "confirmPassword";
+/** One message per invalid field; a field that is missing is valid. */
+export type NewUserProblems = Partial<Record<NewUserField, string>>;
+
+/**
+ * Checks the sign-up form against the backend's rules for `POST /api/users`.
+ * Like the backend, it trims names, username and email before checking them.
+ * @param form - The values typed so far.
+ * @param confirmPassword - The repeated password; must equal `form.password`.
+ * @returns A message for each invalid field; empty when the form can be sent.
+ */
+export function validateNewUser(form: NewUser, confirmPassword: string): NewUserProblems {
+  const problems: NewUserProblems = {};
+
+  const firstName = form.firstName.trim();
+  if (!firstName) problems.firstName = "Please enter your first name.";
+  else if (firstName.length > NAME_MAX) problems.firstName = `At most ${NAME_MAX} characters.`;
+
+  const lastName = form.lastName.trim();
+  if (!lastName) problems.lastName = "Please enter your last name.";
+  else if (lastName.length > NAME_MAX) problems.lastName = `At most ${NAME_MAX} characters.`;
+
+  if (!USERNAME.test(form.username.trim()))
+    problems.username = "3–50 characters: letters, digits, _ . or -";
+
+  const email = form.email.trim();
+  if (!email) problems.email = "Please enter your email.";
+  else if (email.length > EMAIL_MAX) problems.email = `At most ${EMAIL_MAX} characters.`;
+  else if (!EMAIL.test(email)) problems.email = "Please enter a valid email.";
+
+  const password = validatePassword(form.password, form.username);
+  if (password.length) problems.password = `Password needs: ${password.join(", ")}.`;
+
+  if (!confirmPassword) problems.confirmPassword = "Please repeat your password.";
+  else if (confirmPassword !== form.password) problems.confirmPassword = "Passwords do not match.";
+
   return problems;
 }

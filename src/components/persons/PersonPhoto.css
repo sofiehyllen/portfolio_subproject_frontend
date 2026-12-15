@@ -1,0 +1,16 @@
+/* Grey circle with a person icon, shown while the photo loads or when TMDB has no picture. */
+.person-photo-placeholder {
+  background: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* The icon scales with the circle, so it fits both the cast row and the person page. */
+.person-photo-icon {
+  width: 50%;
+  height: 50%;
+}
+
+/* Portraits are 2:3, so keep the top (the face) in the square crop. */
+.person-photo-crop-top {
+  object-position: top;
+}
