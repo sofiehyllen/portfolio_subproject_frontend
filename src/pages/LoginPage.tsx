@@ -14,6 +14,8 @@ export default function LoginPage() {
   const location = useLocation();
   // RequireAuth puts the page the user tried to open in state.from
   const from = location.state?.from ?? "/";
+  // SignupPage puts a message in state.message when the account was created but not logged in
+  const message: string | undefined = location.state?.message;
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -51,6 +53,7 @@ export default function LoginPage() {
       title="Log in"
       footer={<>No account? <Link to="/signup">Sign up</Link></>}
     >
+      {message && !error && <Alert variant="info">{message}</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
 
       {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
