@@ -13,6 +13,7 @@ import "./SinglePage.css";
 import CoPlayersCardRow from "../components/persons/CoPlayersCardRow";
 import CardRow from "../components/common/CardRow";
 import TitleCard from "../components/titles/TitleCard";
+import PersonWords from "../components/persons/PersonWords";
 
 /**
  * Shows one person. Shows a spinner while loading and the error message
@@ -55,6 +56,7 @@ export default function PersonPage() {
               <span className="text-body-secondary">/10</span>
             </p>
           )}
+          <PersonWords key={`words-${person.id}`} personId={person.id} />
         </Col>
       </Row>
       <CardRow
