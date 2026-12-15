@@ -4,8 +4,8 @@ import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
-import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
+import { PasswordChangeError } from "../../domain/services/auth";
 import { PASSWORD_MAX, PASSWORD_MIN, validatePasswordChange } from "../../domain/validation";
 
 /** Current password, new password and a repeat of it. */
@@ -21,15 +21,15 @@ export default function PasswordForm({ username }: { username: string }) {
   // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  // Set when the backend answers 403; cleared as soon as the current password is edited
-  const [wrongCurrent, setWrongCurrent] = useState(false);
+  // Set when the backend says the current password is wrong; cleared as soon as it is edited
+  const [wrongCurrent, setWrongCurrent] = useState<string | null>(null);
 
   // Only used to put the cursor in the current password when the backend says it is wrong
   const currentRef = useRef<HTMLInputElement>(null);
 
   // Derived from state on every render: one message per invalid field
   const problems = validatePasswordChange({ currentPassword, newPassword }, confirmPassword, username);
-  if (wrongCurrent) problems.currentPassword = "This is not your current password.";
+  if (wrongCurrent) problems.currentPassword = wrongCurrent;
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,15 +47,14 @@ export default function PasswordForm({ username }: { username: string }) {
       setValidated(false);
       setSaved(true);
     } catch (err) {
-      // 403: the current password is wrong. Show it under that field.
-      if (err instanceof ApiError && err.status === 403) {
-        setWrongCurrent(true);
+      // Wrong current password: show it under that field and put the cursor there
+      if (err instanceof PasswordChangeError && err.field === "currentPassword") {
+        setWrongCurrent(err.message);
         currentRef.current?.focus();
         return;
       }
-      // 400: the backend's list of broken rules
       setError(
-        err instanceof ApiError && err.status === 400
+        err instanceof PasswordChangeError
           ? err.message
           : "Could not change your password. Please try again.",
       );
@@ -89,7 +88,7 @@ export default function PasswordForm({ username }: { username: string }) {
               value={currentPassword}
               onChange={(e) => {
                 setCurrentPassword(e.target.value);
-                setWrongCurrent(false);
+                setWrongCurrent(null);
                 setSaved(false);
               }}
               isInvalid={validated && !!problems.currentPassword}

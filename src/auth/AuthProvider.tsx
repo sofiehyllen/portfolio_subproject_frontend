@@ -12,6 +12,8 @@
  *   then fetches the user.
  * - `signup()` also goes through `domain/services/auth.ts`, which creates
  *   the account and then logs straight into it.
+ * - `updateProfile()` and `changePassword()` go through the same services,
+ *   which turn the backend's error responses into errors the pages can show.
  * - `logout()` asks the backend to expire the cookie and clears the user.
  * - Any other 401 from the backend (not a failed login) also clears the user,
  *   since it means the cookie is gone or expired.
@@ -20,7 +22,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
 import { setUnauthorizedHandler } from "@api/http";
 import * as usersApi from "@api/users";
-import { toPasswordUpdateDto, toUser, toUserUpdateDto } from "../domain/mappers";
+import { toUser } from "../domain/mappers";
 import type { NewUser, PasswordChange, User, UserUpdate } from "../domain/models";
 import * as authService from "../domain/services/auth";
 import { AuthContext } from "./AuthContext";
@@ -40,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(username: string, password: string) {
-    setUser(await authService.login(username, password)); // throws ApiError on 401
+    setUser(await authService.login(username, password)); // throws LoginError on a wrong password
   }
 
   async function signup(newUser: NewUser) {
@@ -59,15 +61,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function updateProfile(changes: UserUpdate): Promise<User> {
-    // throws ApiError on 400/409
-    const updated = toUser(await usersApi.updateUser(requireUser().id, toUserUpdateDto(changes)));
+    // throws ProfileError if refused
+    const updated = await authService.updateProfile(requireUser().id, changes);
     setUser(updated); // the navbar and other pages see the new name/email at once
     return updated;
   }
 
   async function changePassword(change: PasswordChange) {
-    // throws ApiError on 400, or 403 when the current password is wrong
-    await usersApi.changePassword(requireUser().id, toPasswordUpdateDto(change));
+    // throws PasswordChangeError if refused
+    await authService.changePassword(requireUser().id, change);
   }
 
   async function deleteAccount() {

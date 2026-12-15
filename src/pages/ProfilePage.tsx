@@ -5,12 +5,12 @@ import Col from "react-bootstrap/Col";
 import Form from "react-bootstrap/Form";
 import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
-import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
 import DeleteAccount from "../components/profile/DeleteAccount";
 import PasswordForm from "../components/profile/PasswordForm";
 import type { User, UserUpdate } from "../domain/models";
+import { ProfileError } from "../domain/services/auth";
 import { validateUserUpdate } from "../domain/validation";
 
 /**
@@ -52,15 +52,15 @@ function DetailsForm({ user }: { user: User }) {
   const [submitting, setSubmitting] = useState(false);
   // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
-  // Set when the backend answers 409; cleared as soon as the email is edited
-  const [emailTaken, setEmailTaken] = useState(false);
+  // Set when the backend says the email is taken; cleared as soon as the email is edited
+  const [emailTaken, setEmailTaken] = useState<string | null>(null);
 
   // Only used to put the cursor in the email field when the backend says it is taken
   const emailRef = useRef<HTMLInputElement>(null);
 
   // Derived from state on every render: one message per invalid field
   const problems = validateUserUpdate({ firstName, lastName, email });
-  if (emailTaken) problems.email = "Another account already uses this email.";
+  if (emailTaken) problems.email = emailTaken;
 
   // Compare the way the backend stores the values: names trimmed, email lowercased
   const changes: UserUpdate = {};
@@ -78,7 +78,7 @@ function DetailsForm({ user }: { user: User }) {
     setFirstName(user.firstName);
     setLastName(user.lastName);
     setEmail(user.email);
-    setEmailTaken(false);
+    setEmailTaken(null);
     setValidated(false);
     setError(null);
   }
@@ -99,15 +99,14 @@ function DetailsForm({ user }: { user: User }) {
       setValidated(false);
       setSaved(true);
     } catch (err) {
-      // 409: "Email already taken". Show it under the email field.
-      if (err instanceof ApiError && err.status === 409) {
-        setEmailTaken(true);
+      // Email taken: show it under the email field and put the cursor there
+      if (err instanceof ProfileError && err.field === "email") {
+        setEmailTaken(err.message);
         emailRef.current?.focus();
         return;
       }
-      // 400: the backend's list of broken rules
       setError(
-        err instanceof ApiError && err.status === 400
+        err instanceof ProfileError
           ? err.message
           : "Could not save your profile. Please try again.",
       );
@@ -179,7 +178,7 @@ function DetailsForm({ user }: { user: User }) {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value.trim()); // emails have no spaces; catches pasted ones
-              setEmailTaken(false); // the new email may be free
+              setEmailTaken(null); // the new email may be free
               edited();
             }}
             isInvalid={validated && !!problems.email}
