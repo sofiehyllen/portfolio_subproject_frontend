@@ -109,6 +109,7 @@ export interface NewUser {
   password: string;
 }
 
+/**
  * A movie that shares genres with another title: a `Title` plus the match.
  * @property similarityScore - Number of shared genres; higher means more similar.
  * @property commonGenres    - The shared genre names.
