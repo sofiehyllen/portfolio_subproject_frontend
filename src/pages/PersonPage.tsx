@@ -1,10 +1,5 @@
 /**
  * PersonPage: the single view of a person: /persons/:id
- *
- * Fetching one person is a plain read with no rules, so like TitlePage it
- * calls api/persons.ts directly and maps the result to a domain model. The
- * sections below the header fetch their own data (words, known-for titles,
- * co-players and filmography), so each can load and fail on its own.
  */
 import { useEffect, useState } from "react";
 import { Col, Row, Spinner } from "react-bootstrap";
@@ -15,11 +10,10 @@ import { toPersonDetail } from "../domain/mappers";
 import type { PersonDetail } from "../domain/models";
 import PersonPhoto from "../components/persons/PersonPhoto";
 import "./SinglePage.css";
+import CoPlayersCardRow from "../components/persons/CoPlayersCardRow";
 
 /**
- * Shows one person: photo, life span, professions, name rating, credited
- * roles and associated words, with known-for titles, co-players and the
- * filmography below. Shows a spinner while loading and the error message
+ * Shows one person. Shows a spinner while loading and the error message
  * instead if loading fails.
  */
 export default function PersonPage() {
@@ -61,6 +55,7 @@ export default function PersonPage() {
           )}
         </Col>
       </Row>
+      <CoPlayersCardRow personId={person.id}/>
     </article>
   );
 }
