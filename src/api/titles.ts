@@ -44,7 +44,8 @@ export function searchTitlesByKeywords(params: TitleKeywordSearchParams): Promis
  */
 export function searchTitlesStructured(params: TitleStructuredSearchParams): Promise<Paged<TitleSummaryDto>> {
   return request(`/api/titles${toQueryString(params)}`);
- 
+}
+
 /**
  * Fetches one title with its genres and credits.
  * @param id - The title's tconst, e.g. `tt0068646`.
