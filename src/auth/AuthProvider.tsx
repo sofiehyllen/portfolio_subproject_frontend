@@ -1,5 +1,6 @@
 /**
- * AuthProvider: finds out who is logged in and updates it on login, signup, logout and 401s. *
+ * AuthProvider: finds out who is logged in and updates it on login, signup, logout and 401s.
+ *
  * Part of the presentation layer. It wraps the whole app (in `main.tsx`) and
  * provides `AuthContext` to every page and component.
  *
@@ -12,8 +13,8 @@
  * - `signup()` also goes through `domain/services/auth.ts`, which creates
  *   the account and then logs straight into it.
  * - `logout()` asks the backend to expire the cookie and clears the user.
- * - Any 401 from the backend later on also clears the user, since it means
- *   the cookie is gone or expired.
+ * - Any other 401 from the backend (not a failed login) also clears the user,
+ *   since it means the cookie is gone or expired.
  */
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
