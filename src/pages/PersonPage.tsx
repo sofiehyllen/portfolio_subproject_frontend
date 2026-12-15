@@ -72,7 +72,7 @@ export default function PersonPage() {
             </p>
           )}
           
-          <BookmarkButton key={id} kind="person" id={id} />
+          <BookmarkButton key={`bookmark-${person.id}`} kind="person" id={person.id} />
 
           {/* The credit categories the person appears under, e.g. Actor, Director */}
           {person.roles.length > 0 && (
