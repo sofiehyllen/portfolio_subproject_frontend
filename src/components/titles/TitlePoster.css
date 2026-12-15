@@ -1,0 +1,5 @@
+/* Posters are 2:3; the image is cropped to fit, so every poster has the same shape. */
+.title-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
