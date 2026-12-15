@@ -149,11 +149,11 @@ export interface Person {
 /**
  * One person in full, as shown on their person page.
  * @property roles    - Distinct credit categories, alphabetical.
- * @property knownFor - Titles the person is known for, each with its tconst and name.
+ * @property knownFor - Titles the person is known for, alphabetical.
  */
 export interface PersonDetail extends Person {
   roles: string[];
-  knownFor: { id: string; primaryTitle: string }[];
+  knownFor: Title[];
 }
 
 /**

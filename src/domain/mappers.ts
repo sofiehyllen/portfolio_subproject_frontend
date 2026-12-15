@@ -161,7 +161,6 @@ export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
   };
 }
 
-
 /**
  * Converts a person from the backend into a `Person`.
  * @param dto - The person as sent by the backend.
@@ -181,13 +180,13 @@ export function toPerson(dto: PersonDto): Person {
 /**
  * Converts a full person from the backend into a `PersonDetail`.
  * @param dto - The person with roles and known-for titles, as sent by the backend.
- * @returns The person, with plain ids for the person and every known-for title.
+ * @returns The person, with the known-for titles mapped like any other title.
  */
 export function toPersonDetail(dto: PersonDetailDto): PersonDetail {
   return {
     ...toPerson(dto),
     roles: dto.roles,
-    knownFor: dto.knownFor.map(t => ({ id: idFromUri(t.url), primaryTitle: t.primaryTitle })),
+    knownFor: dto.knownFor.map(toTitle),
   };
 }
 

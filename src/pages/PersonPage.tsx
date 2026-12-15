@@ -11,6 +11,8 @@ import type { PersonDetail } from "../domain/models";
 import PersonPhoto from "../components/persons/PersonPhoto";
 import "./SinglePage.css";
 import CoPlayersCardRow from "../components/persons/CoPlayersCardRow";
+import CardRow from "../components/common/CardRow";
+import TitleCard from "../components/titles/TitleCard";
 
 /**
  * Shows one person. Shows a spinner while loading and the error message
@@ -55,7 +57,15 @@ export default function PersonPage() {
           )}
         </Col>
       </Row>
-      <CoPlayersCardRow personId={person.id}/>
+      <CardRow
+        key={`known-${person.id}`}
+        heading="Known for"
+        items={person.knownFor}
+        emptyText="No known-for titles."
+        getKey={t => t.id}
+        renderItem={t => <TitleCard title={t} />}
+      />
+      <CoPlayersCardRow key={`co-${person.id}`} personId={person.id}/>
     </article>
   );
 }
