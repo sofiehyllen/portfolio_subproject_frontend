@@ -32,7 +32,7 @@ export default function TextSearch({q, onSearch}: TextSearchProps) {
               type="search"
               defaultValue={q}
               maxLength={MAX_LENGTH}
-              placeholder="Search titles and plots"
+              placeholder="e.g. time travel"
             />
             <Button type="submit" variant="primary">Search</Button>
           </InputGroup>

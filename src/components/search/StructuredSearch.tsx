@@ -9,8 +9,8 @@ const MAX_LENGTH = 100;
 const FIELD_TEXT: Record<StructuredField, { label: string; placeholder: string }> = {
   title:     { label: "Title",     placeholder: "e.g. alien" },
   plot:      { label: "Plot",      placeholder: "e.g. spaceship" },
-  character: { label: "Character", placeholder: "e.g. ripley" },
-  person:    { label: "Person",    placeholder: "e.g. weaver" },
+  character: { label: "Character", placeholder: "e.g. harry" },
+  person:    { label: "Person",    placeholder: "e.g. depp" },
 };
 
 interface StructuredSearchProps {

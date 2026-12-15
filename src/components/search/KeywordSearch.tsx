@@ -64,7 +64,7 @@ export default function KeywordSearch({ keywords, match, onSearch }: KeywordSear
               type="search"
               defaultValue={keywords.join(" ")}
               isInvalid={error !== null}
-              placeholder="Keywords, e.g. space war"
+              placeholder="Keywords, e.g. space war alien"
             />
             <Form.Select name="match" defaultValue={match} aria-label="How to match the keywords" style={{ maxWidth: 170 }}>
               {MATCH_OPTIONS.map(option => (
