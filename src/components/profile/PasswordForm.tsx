@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
@@ -6,7 +6,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
-import { PASSWORD_MAX, PASSWORD_MIN, validatePassword } from "../../domain/validation";
+import { PASSWORD_MAX, PASSWORD_MIN, validatePasswordChange } from "../../domain/validation";
 
 /** Current password, new password and a repeat of it. */
 export default function PasswordForm({ username }: { username: string }) {
@@ -18,29 +18,23 @@ export default function PasswordForm({ username }: { username: string }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Set when the backend answers 403; cleared as soon as the current password is edited
   const [wrongCurrent, setWrongCurrent] = useState(false);
 
+  // Only used to put the cursor in the current password when the backend says it is wrong
   const currentRef = useRef<HTMLInputElement>(null);
-  const newRef = useRef<HTMLInputElement>(null);
-  const confirmRef = useRef<HTMLInputElement>(null);
-  const problems = validatePassword(newPassword, username, currentPassword);
-  const passwordsMatch = newPassword === confirmPassword;
 
-  // These rules can't be written as HTML attributes, so mark the inputs invalid
-  // by hand. checkValidity() and Bootstrap's styling then see them.
-  useEffect(() => {
-    currentRef.current?.setCustomValidity(wrongCurrent ? "Wrong password" : "");
-    newRef.current?.setCustomValidity(problems.length ? "Password breaks the rules" : "");
-    confirmRef.current?.setCustomValidity(passwordsMatch ? "" : "Passwords do not match");
-  }, [wrongCurrent, problems.length, passwordsMatch]);
+  // Derived from state on every render: one message per invalid field
+  const problems = validatePasswordChange({ currentPassword, newPassword }, confirmPassword, username);
+  if (wrongCurrent) problems.currentPassword = "This is not your current password.";
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setValidated(true);
-    if (!e.currentTarget.checkValidity()) return;
+    if (Object.keys(problems).length > 0) return;
 
     setError(null);
     setSubmitting(true);
@@ -78,7 +72,9 @@ export default function PasswordForm({ username }: { username: string }) {
       {saved && <Alert variant="success">Your password was changed.</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Form noValidate validated={validated} onSubmit={handleSubmit}>
+      {/* noValidate: the browser doesn't check anything; validatePasswordChange() does.
+          `required` stays on the inputs only so screen readers announce it. */}
+      <Form noValidate onSubmit={handleSubmit}>
         {/* Lets password managers know which account the new password belongs to */}
         <input type="text" autoComplete="username" value={username} readOnly hidden />
 
@@ -96,6 +92,8 @@ export default function PasswordForm({ username }: { username: string }) {
                 setWrongCurrent(false);
                 setSaved(false);
               }}
+              isInvalid={validated && !!problems.currentPassword}
+              isValid={validated && !problems.currentPassword}
               required
             />
             <Button
@@ -106,16 +104,13 @@ export default function PasswordForm({ username }: { username: string }) {
               {showPassword ? "Hide" : "Show"}
             </Button>
             {/* Must be the last child of the InputGroup */}
-            <Form.Control.Feedback type="invalid">
-              {wrongCurrent ? "This is not your current password." : "Please enter your current password."}
-            </Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">{problems.currentPassword}</Form.Control.Feedback>
           </InputGroup>
         </Form.Group>
 
         <Form.Group className="mb-3" controlId="profileNewPassword">
           <Form.Label>New password</Form.Label>
           <Form.Control
-            ref={newRef}
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             value={newPassword}
@@ -123,12 +118,12 @@ export default function PasswordForm({ username }: { username: string }) {
               setNewPassword(e.target.value);
               setSaved(false);
             }}
+            isInvalid={validated && !!problems.newPassword}
+            isValid={validated && !problems.newPassword}
             required
           />
-          <Form.Control.Feedback type="invalid">
-            Password needs: {problems.join(", ")}.
-          </Form.Control.Feedback>
-          {!validated && (
+          <Form.Control.Feedback type="invalid">{problems.newPassword}</Form.Control.Feedback>
+          {!(validated && problems.newPassword) && (
             <Form.Text muted>
               {PASSWORD_MIN}–{PASSWORD_MAX} characters with upper and lower case letters, a number and a special character.
             </Form.Text>
@@ -138,7 +133,6 @@ export default function PasswordForm({ username }: { username: string }) {
         <Form.Group className="mb-4" controlId="profileConfirmPassword">
           <Form.Label>Confirm new password</Form.Label>
           <Form.Control
-            ref={confirmRef}
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             value={confirmPassword}
@@ -146,11 +140,11 @@ export default function PasswordForm({ username }: { username: string }) {
               setConfirmPassword(e.target.value);
               setSaved(false);
             }}
+            isInvalid={validated && !!problems.confirmPassword}
+            isValid={validated && !problems.confirmPassword}
             required
           />
-          <Form.Control.Feedback type="invalid">
-            {confirmPassword ? "Passwords do not match." : "Please repeat your new password."}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{problems.confirmPassword}</Form.Control.Feedback>
         </Form.Group>
 
         <Button variant="primary" type="submit" className="w-100" disabled={submitting}>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useRef, useState, type SubmitEvent } from "react";
 import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Col from "react-bootstrap/Col";
@@ -11,7 +11,7 @@ import FormLayout from "../components/forms/FormLayout";
 import DeleteAccount from "../components/profile/DeleteAccount";
 import PasswordForm from "../components/profile/PasswordForm";
 import type { User, UserUpdate } from "../domain/models";
-import { EMAIL_MAX, EMAIL_PATTERN, NAME_MAX, NOT_BLANK_PATTERN } from "../domain/validation";
+import { validateUserUpdate } from "../domain/validation";
 
 /**
  * The logged-in user's profile. The API lets a user change their first name,
@@ -50,15 +50,17 @@ function DetailsForm({ user }: { user: User }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
   // Set when the backend answers 409; cleared as soon as the email is edited
   const [emailTaken, setEmailTaken] = useState(false);
 
+  // Only used to put the cursor in the email field when the backend says it is taken
   const emailRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    emailRef.current?.setCustomValidity(emailTaken ? "Email already taken" : "");
-  }, [emailTaken]);
+  // Derived from state on every render: one message per invalid field
+  const problems = validateUserUpdate({ firstName, lastName, email });
+  if (emailTaken) problems.email = "Another account already uses this email.";
 
   // Compare the way the backend stores the values: names trimmed, email lowercased
   const changes: UserUpdate = {};
@@ -84,7 +86,7 @@ function DetailsForm({ user }: { user: User }) {
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setValidated(true);
-    if (!e.currentTarget.checkValidity() || !dirty) return;
+    if (Object.keys(problems).length > 0 || !dirty) return;
 
     setError(null);
     setSubmitting(true);
@@ -121,8 +123,9 @@ function DetailsForm({ user }: { user: User }) {
       {saved && <Alert variant="success">Your profile was updated.</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
 
-      {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
-      <Form noValidate validated={validated} onSubmit={handleSubmit}>
+      {/* noValidate: the browser doesn't check anything; validateUserUpdate() does.
+          `required` stays on the inputs only so screen readers announce it. */}
+      <Form noValidate onSubmit={handleSubmit}>
         <Form.Group className="mb-3" controlId="profileUsername">
           <Form.Label>Username</Form.Label>
           <Form.Control type="text" value={user.username} readOnly disabled />
@@ -140,11 +143,11 @@ function DetailsForm({ user }: { user: User }) {
                 setFirstName(e.target.value);
                 edited();
               }}
-              maxLength={NAME_MAX}
-              pattern={NOT_BLANK_PATTERN}
+              isInvalid={validated && !!problems.firstName}
+              isValid={validated && !problems.firstName}
               required
             />
-            <Form.Control.Feedback type="invalid">Please enter your first name.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">{problems.firstName}</Form.Control.Feedback>
           </Form.Group>
 
           <Form.Group as={Col} controlId="profileLastName">
@@ -157,11 +160,11 @@ function DetailsForm({ user }: { user: User }) {
                 setLastName(e.target.value);
                 edited();
               }}
-              maxLength={NAME_MAX}
-              pattern={NOT_BLANK_PATTERN}
+              isInvalid={validated && !!problems.lastName}
+              isValid={validated && !problems.lastName}
               required
             />
-            <Form.Control.Feedback type="invalid">Please enter your last name.</Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">{problems.lastName}</Form.Control.Feedback>
           </Form.Group>
         </Row>
 
@@ -169,7 +172,7 @@ function DetailsForm({ user }: { user: User }) {
           <Form.Label>Email</Form.Label>
           <Form.Control
             ref={emailRef}
-            // Not type="email": see SignupPage; EMAIL_PATTERN is the backend's rule
+            // Not type="email": see SignupPage
             type="text"
             inputMode="email"
             autoComplete="email"
@@ -179,13 +182,11 @@ function DetailsForm({ user }: { user: User }) {
               setEmailTaken(false); // the new email may be free
               edited();
             }}
-            maxLength={EMAIL_MAX}
-            pattern={EMAIL_PATTERN}
+            isInvalid={validated && !!problems.email}
+            isValid={validated && !problems.email}
             required
           />
-          <Form.Control.Feedback type="invalid">
-            {emailTaken ? "Another account already uses this email." : "Please enter a valid email."}
-          </Form.Control.Feedback>
+          <Form.Control.Feedback type="invalid">{problems.email}</Form.Control.Feedback>
         </Form.Group>
 
         <Row className="g-2">
