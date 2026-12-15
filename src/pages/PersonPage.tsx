@@ -2,7 +2,7 @@
  * PersonPage: the single view of a person: /persons/:id
  */
 import { useEffect, useState } from "react";
-import { Col, Row, Spinner } from "react-bootstrap";
+import { Badge, Col, Row, Spinner } from "react-bootstrap";
 import { useParams } from "react-router";
 import { FaStar } from "react-icons/fa";
 import { getPerson } from "@api/persons";
@@ -70,6 +70,21 @@ export default function PersonPage() {
               <span className="text-body-secondary">/10</span>
             </p>
           )}
+
+          {/* The credit categories the person appears under, e.g. Actor, Director */}
+          {person.roles.length > 0 && (
+            <dl className="mt-4 mb-0">
+              <div className="d-flex gap-3 py-2 border-top align-items-center">
+                <dt className="single-page-label">Credited as</dt>
+                <dd className="d-flex flex-wrap gap-2 mb-0">
+                  {person.roles.map(role => (
+                    <Badge key={role} pill bg="secondary">{formatCategory(role)}</Badge>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          )}
+
           <PersonWords key={`words-${person.id}`} personId={person.id} />
         </Col>
       </Row>
