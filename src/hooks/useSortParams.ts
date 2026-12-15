@@ -39,7 +39,7 @@ export function useSortParams(defaultSort?: TitleSort, defaultOrder?: SortOrder)
         else next.delete("order");
         next.delete("page");
         return next;
-      });
+      }, { preventScrollReset: true }); // re-sorting keeps the scroll position
     },
     [setSearchParams],
   );
