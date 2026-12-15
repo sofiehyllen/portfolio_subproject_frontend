@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router";
-import { PersonPhoto } from "../components/persons/PersonPhoto";
+import PersonPhoto from "../components/persons/PersonPhoto";
 
 /** The single view of a person: /persons/:id */
 export default function PersonPage() {
