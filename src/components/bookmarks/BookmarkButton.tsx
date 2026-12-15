@@ -13,7 +13,7 @@
  */
 import { useEffect, useState } from "react";
 import { Button } from "react-bootstrap";
-import { Link, useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
 import {
   addPersonBookmark, addTitleBookmark, getPersonBookmark, getTitleBookmark,
@@ -61,14 +61,14 @@ function removeBookmark(kind: Bookmark["kind"], userId: string, id: string): Pro
 }
 
 /**
- * Shows a toggle button for a logged-in user ("Bookmark" / "Bookmarked"), and
- * a link to the login page for anyone else. The button is disabled until the
+ * Shows a toggle button: "Bookmark" or "Bookmarked". It is disabled until the
  * current state is known and while a request runs. If a request fails, the
  * error is shown below the button and the state is left as it was.
  */
 export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   /** `undefined` until the backend has answered. */
   const [bookmarked, setBookmarked] = useState<boolean | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -77,7 +77,6 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
   const userId = user?.id;
 
   // Ask whether this title or person is bookmarked once the user is known.
-  // Must run before the early returns below, since hooks cannot be conditional.
   useEffect(() => {
     if (!userId) return;
     loadBookmarked(kind, userId, id)
@@ -85,33 +84,25 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
       .catch(err => setError(err.message));
   }, [kind, userId, id]);
 
-  // Login state not checked yet: show nothing rather than the wrong button.
-  if (user === undefined) return null;
+  /** Logged out never counts as bookmarked, even if the state is left from before a logout. */
+  const isBookmarked = !!user && bookmarked === true;
+  /** Unknown until login is checked and, if logged in, the backend has answered. */
+  const loading = user === undefined || (!!user && bookmarked === undefined);
 
-  // Not logged in: send the user to the login page and back here afterwards.
-  // A Link styled as a button, since it navigates rather than acts.
-  if (user === null) {
-    return (
-      <div className="mb-3">
-        <Link
-          to="/login"
-          state={{ from: location, message: "Log in to bookmark titles and persons." }}
-          className="btn btn-outline-secondary"
-        >
-          <FaRegBookmark /> Log in to bookmark
-        </Link>
-      </div>
-    );
-  }
-
-  /** Adds the bookmark, or removes it if it exists, and shows the new state. */
+  /**
+   * Logged out: goes to the login page, which comes back here afterwards.
+   * Logged in: adds the bookmark, or removes it if it exists.
+   */
   function handleClick() {
-    if (!userId || bookmarked === undefined) return;
+    if (!userId) {
+      navigate("/login", { state: { from: location } });
+      return;
+    }
     setBusy(true);
     setError(null);
-    const change = bookmarked ? removeBookmark(kind, userId, id) : addBookmark(kind, userId, id);
+    const change = isBookmarked ? removeBookmark(kind, userId, id) : addBookmark(kind, userId, id);
     change
-      .then(() => setBookmarked(!bookmarked))
+      .then(() => setBookmarked(!isBookmarked))
       .catch(err => setError(err.message))
       .finally(() => setBusy(false));
   }
@@ -119,13 +110,13 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
   return (
     <div className="mb-3">
       <Button
-        variant={bookmarked ? "secondary" : "outline-secondary"}
+        variant={isBookmarked ? "secondary" : "outline-secondary"}
         onClick={handleClick}
-        disabled={busy || bookmarked === undefined}
-        aria-pressed={bookmarked ?? false}
-        title={bookmarked ? "Remove bookmark" : "Add bookmark"}
+        disabled={busy || loading}
+        aria-pressed={isBookmarked}
+        title={isBookmarked ? "Remove bookmark" : "Add bookmark"}
       >
-        {bookmarked ? <FaBookmark /> : <FaRegBookmark />} {bookmarked ? "Bookmarked" : "Bookmark"}
+        {isBookmarked ? <FaBookmark /> : <FaRegBookmark />} {isBookmarked ? "Bookmarked" : "Bookmark"}
       </Button>
       {error && <p className="text-danger small mt-1 mb-0">{error}</p>}
     </div>
