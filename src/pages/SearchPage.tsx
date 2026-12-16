@@ -1,10 +1,12 @@
-import { Tab, Tabs } from "react-bootstrap";
+import { Col, Row, Tab, Tabs } from "react-bootstrap";
 import { useSearchParams } from "react-router";
 import TitlesList from "../components/titles/TitlesList";
 import TextSearch from "../components/search/TextSearch";
 import { KEYWORD_MATCHES, STRUCTURED_FIELDS, type KeywordMatch, type StructuredSearchFields } from "@api/contracts";
 import KeywordSearch from "../components/search/KeywordSearch";
 import StructuredSearch from "../components/search/StructuredSearch";
+import SearchHistory from "../components/search/SearchHistory";
+import { useAuth } from "../auth/AuthContext";
 
 /** The tabs of the search page; "text" is the default and is left out of the URL. */
 const SEARCH_TABS = ["text", "keywords", "structured"] as const;
@@ -29,6 +31,7 @@ function isKeywordMatch(value: string | null): value is KeywordMatch {
  */
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
   const rawTab = searchParams.get("tab");
   const tab: SearchTab = isSearchTab(rawTab) ? rawTab : "text";
 
@@ -68,43 +71,50 @@ export default function SearchPage() {
   return (
     <div>
       <h1 className="my-4">Search</h1>
+      <Row>
+        <Col lg={user ? 8 : 12}>
+          <Tabs activeKey={tab} onSelect={selectTab} unmountOnExit className="mb-4">
+            <Tab eventKey="text" title="Text">
+              <p className="text-muted">
+                Finds titles whose title or plot contains the search text.
+              </p>
+              <TextSearch onSearch={handleTextSearch} q={q} />
+              {q !== "" && <TitlesList key={`text:${q}`} text={q} />}
+            </Tab>
+            <Tab eventKey="keywords" title="Keywords">
+              <p className="text-muted">
+                Finds titles by whole words from their title, plot, characters and people. Separate your words with spaces or commas.
+              </p>
+              <p>
+                Best match: <span className="text-muted">titles that match the most of your words come first. Among those, unusual words count more than common ones.</span> <br/> 
+                Any keyword: <span className="text-muted">titles that match at least one of your words, the most matches first.</span> <br/> 
+                All keywords: <span className="text-muted">titles that match every one of your words.</span>
+              </p>
+              <KeywordSearch key={searchParams.toString()} keywords={keywords} match={match} onSearch={handleKeywordSearch} />
+              {keywords.length > 0 && (
+                <TitlesList key={`keywords:${keywords.join(",")}:${match}`} keywords={keywords} match={match} />
+              )}
+            </Tab>
+            <Tab eventKey="structured" title="Structured">
+              <p className="text-muted">
+                Finds titles that match every field you fill in: title, plot, a character's name or a person in the
+                cast or crew. A field may match part of a word, and empty fields are ignored.
+              </p>
+              <StructuredSearch key={searchParams.toString()} fields={structured} onSearch={handleStructuredSearch} />
+              {hasStructured && (
+                <TitlesList key={`structured:${STRUCTURED_FIELDS.map(field => structured[field]).join("|")}`} structured={structured} />
+              )}
+            </Tab>
+          </Tabs>
+        </Col>
 
-      {/* unmountOnExit: only the open tab is rendered, so a hidden tab never fetches.
-          key on each form starts it over whenever the URL changes, so fields and error message follow the current search.
-          key on each list starts it over for each new search, so old results never show under a new one. */}
-      <Tabs activeKey={tab} onSelect={selectTab} unmountOnExit className="mb-4">
-        <Tab eventKey="text" title="Text">
-          <p className="text-muted">
-            Finds titles whose title or plot contains the search text.
-          </p>
-          <TextSearch onSearch={handleTextSearch} q={q} />
-          {q !== "" && <TitlesList key={`text:${q}`} text={q} />}
-        </Tab>
-        <Tab eventKey="keywords" title="Keywords">
-          <p className="text-muted">
-            Finds titles by whole words from their title, plot, characters and people. Separate your words with spaces or commas.
-          </p>
-          <p>
-            Best match: <span className="text-muted">titles that match the most of your words come first. Among those, unusual words count more than common ones.</span> <br/> 
-            Any keyword: <span className="text-muted">titles that match at least one of your words, the most matches first.</span> <br/> 
-            All keywords: <span className="text-muted">titles that match every one of your words.</span>
-          </p>
-          <KeywordSearch key={searchParams.toString()} keywords={keywords} match={match} onSearch={handleKeywordSearch} />
-          {keywords.length > 0 && (
-            <TitlesList key={`keywords:${keywords.join(",")}:${match}`} keywords={keywords} match={match} />
-          )}
-        </Tab>
-        <Tab eventKey="structured" title="Structured">
-          <p className="text-muted">
-            Finds titles that match every field you fill in: title, plot, a character's name or a person in the
-            cast or crew. A field may match part of a word, and empty fields are ignored.
-          </p>
-          <StructuredSearch key={searchParams.toString()} fields={structured} onSearch={handleStructuredSearch} />
-          {hasStructured && (
-            <TitlesList key={`structured:${STRUCTURED_FIELDS.map(field => structured[field]).join("|")}`} structured={structured} />
-          )}
-        </Tab>
-      </Tabs>
+        {/* Only for a logged-in user*/}
+        {user && (
+          <Col lg={4} className="mt-4 mt-lg-0">
+            <SearchHistory />
+          </Col>
+        )}
+      </Row>
     </div>
   );
 }

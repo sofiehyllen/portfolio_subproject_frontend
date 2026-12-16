@@ -46,7 +46,7 @@ export default function StructuredSearch({ fields, onSearch }: StructuredSearchP
     <Form aria-label="Structured search" onSubmit={handleSubmit} className="mb-4">
       <Row className="g-2 align-items-end">
         {STRUCTURED_FIELDS.map(field => (
-          <Col key={field} sm={6} lg={3}>
+          <Col key={field} sm={6}>
             <Form.Label htmlFor={`search-${field}`} className="small mb-1">{FIELD_TEXT[field].label}</Form.Label>
             <Form.Control
               id={`search-${field}`}

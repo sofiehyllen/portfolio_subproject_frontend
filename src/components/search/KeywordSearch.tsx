@@ -54,7 +54,7 @@ export default function KeywordSearch({ keywords, match, onSearch }: KeywordSear
 
   return (
     <Row className="mb-4">
-      <Col md={10} lg={7}>
+      <Col lg={10}>
         <Form aria-label="Keyword search" onSubmit={handleSubmit}>
           <Form.Label htmlFor="search-keywords" visuallyHidden>Search by keywords</Form.Label>
           <InputGroup hasValidation>

@@ -21,7 +21,7 @@ export default function TextSearch({q, onSearch}: TextSearchProps) {
 
   return (
     <Row className="mb-4">
-      <Col md={8} lg={7}>
+      <Col md={8} lg={10}>
         <Form aria-label="Text search" onSubmit={handleSubmit}>
           <Form.Label htmlFor="search-q" visuallyHidden>Search titles</Form.Label>
           <InputGroup>
