@@ -232,3 +232,15 @@ export interface Bookmark {
   name: string;
   createdAt: Date;
 }
+
+/**
+ * One search in a user's search history.
+ * @property id        - The sconst, used to delete the entry.
+ * @property search    - The search as the backend logged it.
+ * @property createdAt - When the search was made.
+ */
+export interface SearchHistoryEntry {
+  id: string;
+  search: string;
+  createdAt: Date;
+}

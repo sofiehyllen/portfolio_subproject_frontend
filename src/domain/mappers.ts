@@ -14,8 +14,8 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto} from "@api/contracts";
-import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord} from "./models";
+import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto, UserSearchHistoryDto} from "@api/contracts";
+import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord, SearchHistoryEntry} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -253,4 +253,17 @@ export function toCoPlayer(dto: CoPlayerDto): CoPlayer {
  */
 export function toPersonWord(dto: PersonWordDto): PersonWord {
   return { word: dto.word, frequency: dto.frequency };
+}
+
+/**
+ * Converts a search history entry from the backend into a `SearchHistoryEntry`.
+ * @param dto - The entry as sent by the backend.
+ * @returns The entry, with a plain id and `createdAt` as a `Date`.
+ */
+export function toSearchHistoryEntry(dto: UserSearchHistoryDto): SearchHistoryEntry {
+  return {
+    id: idFromUri(dto.url),
+    search: dto.searchString,
+    createdAt: new Date(dto.createdAt),
+  };
 }
