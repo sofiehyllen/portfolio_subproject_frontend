@@ -108,6 +108,18 @@ export interface TitleSummary {
 }  
 
 /**
+ * What it takes to create an account: the sign-up form's fields.
+ * @property password - In plain text; only ever sent to the backend.
+ */
+export interface NewUser {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
+/**
  * A movie that shares genres with another title: a `Title` plus the match.
  * @property similarityScore - Number of shared genres; higher means more similar.
  * @property commonGenres    - The shared genre names.

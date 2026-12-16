@@ -1,5 +1,6 @@
 /**
- * Mappers: convert DTOs from the backend into domain models.
+ * Mappers: convert DTOs from the backend into domain models, and domain
+ * models into request bodies for the backend.
  *
  * This is the only place where the backend's representation (`api/contracts.ts`)
  * and the frontend's representation (`domain/models.ts`) meet. If the backend
@@ -12,8 +13,8 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
-import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto } from "@api/contracts";
-import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail } from "./models";
+import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto, NewUserDto } from "@api/contracts";
+import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail, NewUser } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -105,6 +106,20 @@ export function toUser(dto: UserDto): User {
     lastName: dto.lastName,
     email: dto.email,
     createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * The other way round: turns a new user into the body of `POST /api/users`.
+ * The fields have the same names today, but the page should not rely on that.
+ */
+export function toNewUserDto(user: NewUser): NewUserDto {
+  return {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    username: user.username,
+    email: user.email,
+    password: user.password,
   };
 }
 

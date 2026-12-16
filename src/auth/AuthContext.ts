@@ -15,12 +15,14 @@
  *
  */
 import { createContext, useContext } from "react";
-import type { User } from "../domain/models";
+import type { NewUser, User } from "../domain/models";
 
 export interface AuthState {
   /** undefined = not checked yet, null = logged out. */
   user: User | null | undefined;
   login: (username: string, password: string) => Promise<void>;
+  /** Creates an account and logs into it. */
+  signup: (newUser: NewUser) => Promise<void>;
   logout: () => Promise<void>;
 }
 
