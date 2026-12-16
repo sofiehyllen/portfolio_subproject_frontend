@@ -1,8 +1,10 @@
 import { Tab, Tabs } from "react-bootstrap";
 import { useSearchParams } from "react-router";
 import TitlesList from "../components/titles/TitlesList";
+import PersonsList from "../components/persons/PersonsList";
 import TextSearch from "../components/search/TextSearch";
 import { KEYWORD_MATCHES, STRUCTURED_FIELDS, type KeywordMatch, type StructuredSearchFields } from "@api/contracts";
+import { SEARCH_TYPES, type SearchType } from "../components/search/searchTypes";
 import KeywordSearch from "../components/search/KeywordSearch";
 import StructuredSearch from "../components/search/StructuredSearch";
 
@@ -20,9 +22,16 @@ function isKeywordMatch(value: string | null): value is KeywordMatch {
   return KEYWORD_MATCHES.some(mode => mode === value);
 }
 
+/** Checks that a value from the URL is something the text search can look for. */
+function isSearchType(value: string | null): value is SearchType {
+  return SEARCH_TYPES.some(type => type === value);
+}
+
 /**
- * Search over titles, with one tab per kind of search. The tab and the search
- * live in the URL: `/search?q=alien` for a text search,
+ * Search with one tab per kind of search. The text search finds titles, persons
+ * or actors; the other two find titles. The tab and the search live in the URL:
+ * `/search?q=alien` for a text search over titles,
+ * `/search?q=weaver&type=persons` (or `type=actors`) for a search over persons,
  * `/search?tab=keywords&keywords=space,war&match=all` for a keyword search,
  * `/search?tab=structured&title=alien&person=weaver` for a structured search.
  * Each tab reads only its own parameters, so only one search is active.
@@ -33,6 +42,9 @@ export default function SearchPage() {
   const tab: SearchTab = isSearchTab(rawTab) ? rawTab : "text";
 
   const q = searchParams.get("q")?.trim() ?? "";
+  // "titles" is the default and is left out of the URL.
+  const rawType = searchParams.get("type");
+  const type: SearchType = isSearchType(rawType) ? rawType : "titles";
 
   // Empty pieces from e.g. "space,,war" are dropped; an empty list means no keyword search.
   const keywords = (searchParams.get("keywords") ?? "").split(",").filter(word => word !== "");
@@ -51,8 +63,8 @@ export default function SearchPage() {
     setSearchParams(key === "text" ? {} : { tab: key });
   }
 
-  function handleTextSearch(text: string) {
-    setSearchParams({ q: text }); // replaces all params, so a new search starts on page 1
+  function handleTextSearch(text: string, searchType: SearchType) {
+    setSearchParams(searchType === "titles" ? { q: text } : { q: text, type: searchType }); // replaces all params, so a new search starts on page 1
   }
 
   function handleKeywordSearch(words: string[], mode: KeywordMatch) {
@@ -75,10 +87,13 @@ export default function SearchPage() {
       <Tabs activeKey={tab} onSelect={selectTab} unmountOnExit className="mb-4">
         <Tab eventKey="text" title="Text">
           <p className="text-muted">
-            Finds titles whose title or plot contains the search text.
+            Finds titles whose title or plot contains the search text, or persons or actors whose name contains it.
           </p>
-          <TextSearch onSearch={handleTextSearch} q={q} />
-          {q !== "" && <TitlesList key={`text:${q}`} text={q} />}
+          <TextSearch key={searchParams.toString()} q={q} type={type} onSearch={handleTextSearch} />
+          {q !== "" && (type === "titles"
+            ? <TitlesList key={`text:${q}`} text={q} />
+            : <PersonsList key={`${type}:${q}`} name={q} actorsOnly={type === "actors"} />
+          )}
         </Tab>
         <Tab eventKey="keywords" title="Keywords">
           <p className="text-muted">

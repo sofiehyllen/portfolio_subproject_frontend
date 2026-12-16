@@ -342,6 +342,12 @@ export interface TitleSearchParams extends PageRequest {
   text: string;
 }
 
+/** Parameters for the name search `GET /api/persons?name=...`. */
+export interface PersonSearchParams extends PageRequest {
+  name: string;          // 1-100 characters
+  actorsOnly?: boolean;  // the backend defaults to false
+}
+
 /** The keyword match modes of `GET /api/titles?keywords=...`. 
  * Also used at runtime, e.g. to check a value from the URL. */
 export const KEYWORD_MATCHES = ["all", "any", "weighted"] as const;
