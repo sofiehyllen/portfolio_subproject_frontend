@@ -155,3 +155,18 @@ export interface Bookmark {
   name: string;
   createdAt: Date;
 }
+
+/**
+ * A user's active rating of a title, as shown in the rating history.
+ * @property id           - The tconst of the rated title, used in routes like
+ *                          `/titles/:id` and to remove the rating.
+ * @property primaryTitle - Name of the title.
+ * @property rating       - The user's rating, 1–10.
+ * @property lastChange   - When the rating was given or last changed.
+ */
+export interface Rating {
+  id: string;
+  primaryTitle: string;
+  rating: number;
+  lastChange: Date;
+}
