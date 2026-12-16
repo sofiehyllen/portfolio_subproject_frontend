@@ -17,6 +17,7 @@ import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 import CastCardRow from "../components/titles/CastCardRow";
 import TitlePoster from "../components/titles/TitlePoster";
 import BookmarkButton from "../components/bookmarks/BookmarkButton";
+import RatingButton from "../components/ratings/RatingButton";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -68,6 +69,14 @@ export default function TitlePage() {
       .catch(err => setError(err.message));
   }, [id]);
 
+    /** Fetches the title again, e.g. after the user's rating changed its average. */
+  function refreshTitle() {
+    if (!id) return;
+    getTitle(id)
+      .then(dto => setTitle(toTitleDetail(dto)))
+      .catch(err => setError(err.message));
+  }
+
   if (error) return <p className="mt-4">{error}</p>;
   if (!title) return <Spinner animation="border" role="status" className="mt-4" />;
 
@@ -100,7 +109,11 @@ export default function TitlePage() {
           <p className="text-body-secondary">{facts.join(" · ")}</p>
 
           {/* `key` resets the button when another title is opened, e.g. a similar title */}
-          <BookmarkButton key={title.id} kind="title" id={title.id} />
+          <div className="d-flex flex-wrap gap-2">
+            <BookmarkButton key={`bookmark-${title.id}`} kind="title" id={title.id} />
+            {/* After rating, fetch the title again so the average and votes below are current */}
+            <RatingButton key={`rating-${title.id}`} titleId={title.id} onChange={refreshTitle} />
+          </div>
 
           {title.rating !== null && (
             <p className="fs-5">
