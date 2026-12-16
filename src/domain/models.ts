@@ -232,3 +232,8 @@ export interface Bookmark {
   name: string;
   createdAt: Date;
 }
+
+export interface RelatedWord {
+  word: string;
+  count: number;
+}

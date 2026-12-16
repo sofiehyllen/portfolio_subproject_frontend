@@ -14,8 +14,8 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto} from "@api/contracts";
-import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord} from "./models";
+import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto, RelatedWordDto} from "@api/contracts";
+import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord, RelatedWord} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -253,4 +253,8 @@ export function toCoPlayer(dto: CoPlayerDto): CoPlayer {
  */
 export function toPersonWord(dto: PersonWordDto): PersonWord {
   return { word: dto.word, frequency: dto.frequency };
+}
+
+export function toRelatedWord(dto: RelatedWordDto): RelatedWord {
+  return { word: dto.word, count: dto.count };
 }
