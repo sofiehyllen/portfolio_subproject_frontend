@@ -42,3 +42,16 @@ export function getTitlePosterUrl(titleId: string, titleType: string): Promise<s
   }
   return poster;
 }
+
+/**
+ * Finds a wide background image for a title on TMDB. Not cached, since only
+ * the few slides on the homepage use it.
+ * @param titleId - The title's IMDb id (tconst), e.g. `tt0111161`.
+ * @returns The URL of the image, or `null` when TMDB has none.
+ * @throws {ApiError} When the request to TMDB fails.
+ */
+export async function getTitleBackdropUrl(titleId: string): Promise<string | null> {
+  const found = await findByImdbId(titleId);
+  const match = found.movie_results?.[0] ?? found.tv_results?.[0];
+  return match?.backdrop_path ? imageUrl(match.backdrop_path, "w1280") : null;
+}

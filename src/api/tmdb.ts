@@ -24,7 +24,11 @@ export interface TmdbFindDto {
 /** A title in the result of `/find`. Only the fields the app uses. */
 export interface TmdbFindTitleDto {
   poster_path: string | null;
+  backdrop_path: string | null;
 }
+
+/** Backdrop (wide image) sizes, from images.backdrop_sizes in TMDB's GET /configuration. */
+export type BackdropSize = "w300" | "w780" | "w1280" | "original";
 
 /** Poster sizes, from images.poster_sizes in TMDB's GET /configuration. */
 export type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
@@ -84,7 +88,7 @@ export function getPersonImages(tmdbId: number): Promise<TmdbPersonImagesDto> {
   return tmdbRequest(`/person/${tmdbId}/images`);
 }
 
-/** Builds the full URL of an image (profile or poster) from its `file_path`. */
-export function imageUrl(filePath: string, size: ProfileSize | PosterSize = "w185"): string {
+/** Builds the full URL of an image (profile, poster or backdrop) from its `file_path`. */
+export function imageUrl(filePath: string, size: ProfileSize | PosterSize | BackdropSize = "w185"): string {
   return `${IMAGE_URL}/${size}${filePath}`;
 }

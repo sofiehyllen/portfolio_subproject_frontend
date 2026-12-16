@@ -1,3 +1,4 @@
+import HeroCarousel from "../components/titles/HeroCarousel";
 import TitlesCardRow from "../components/titles/TitlesCardRow";
 import PopularActorsCardRow from "../components/persons/PopularActorsCardRow";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
@@ -7,7 +8,10 @@ import { TITLE_CATEGORIES } from "../domain/titleCategories";
 export default function HomePage() {
   return (
     <>
-      <h1>Home</h1>
+      {/* For screen readers only; visually the slideshow opens the page */}
+      <h1 className="visually-hidden">Home</h1>
+
+      <HeroCarousel />
 
       {/* One "most votes" row per title type; "See all" goes to its browse page */}
       {TITLE_CATEGORIES.map(c => (
