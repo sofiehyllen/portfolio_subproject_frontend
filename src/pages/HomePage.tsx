@@ -1,20 +1,12 @@
-import { useState } from "react";
 import TitlesCardRow from "../components/titles/TitlesCardRow";
 import PopularActorsCardRow from "../components/persons/PopularActorsCardRow";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
 
 /** Picks one item at random. */
-function pickRandom<T>(items: readonly T[]): T {
-  return items[Math.floor(Math.random() * items.length)];
-}
 
 export default function HomePage() {
   // Pick a random title type, then a random genre that fits it, once on mount,
   // so the heading, the titles and the "see all" link agree across re-renders.
-  const [{ category, genre }] = useState(() => {
-    const category = pickRandom(TITLE_CATEGORIES);
-    return { category, genre: pickRandom(category.genres) };
-  });
 
   return (
     <>
@@ -37,14 +29,6 @@ export default function HomePage() {
       {/* Lead actors from the most-voted titles */}
       <PopularActorsCardRow />
 
-      <TitlesCardRow
-        heading={`Dive into ${genre} in ${category.label.toLowerCase()}`}
-        titleType={category.titleType}
-        genre={genre}
-        sort="rating"
-        order="desc"
-        seeAllTo={`/${category.path}/${genre}`}
-      />
 
     </>
   );
