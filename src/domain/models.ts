@@ -155,7 +155,68 @@ export interface Actor {
   name: string;
   nameRating: number | null;
 }
-  
+
+/**
+ * The app's internal representation of a person.
+ * @property id          - The nconst, used in routes like `/persons/:id`.
+ * @property name        - The person's name.
+ * @property nameRating  - The person's name rating (1-D.7), or `null`.
+ * @property professions - Profession names, alphabetical.
+ */
+export interface Person {
+  id: string;
+  name: string;
+  birthYear: number | null;
+  deathYear: number | null;
+  nameRating: number | null;
+  professions: string[];
+}
+
+/**
+ * One person in full, as shown on their person page.
+ * @property roles    - Distinct credit categories, alphabetical.
+ * @property knownFor - Titles the person is known for, alphabetical.
+ */
+export interface PersonDetail extends Person {
+  roles: string[];
+  knownFor: Title[];
+}
+
+/**
+ * One title credit of a person: a title and what the person did on it.
+ * @property titleId    - The tconst, used in routes like `/titles/:id`.
+ * @property category   - Credit category, e.g. `actor` or `director`.
+ * @property job        - Job description, or `null`.
+ * @property characters - Characters played; empty when none.
+ */
+export interface PersonCredit {
+  titleId: string;
+  primaryTitle: string;
+  category: string;
+  job: string | null;
+  characters: string[];
+}
+
+/**
+ * A person who shares titles with another person.
+ * @property id        - The nconst, used in routes like `/persons/:id`.
+ * @property frequency - Number of titles the two share.
+ */
+export interface CoPlayer {
+  id: string;
+  name: string;
+  frequency: number;
+}
+
+/**
+ * A word associated with a person's titles.
+ * @property frequency - How often the word occurs.
+ */
+export interface PersonWord {
+  word: string;
+  frequency: number;
+}
+
 /**
  * A user's bookmark of a title or a person. Both kinds share this one shape,
  * so the UI can list them the same way.
