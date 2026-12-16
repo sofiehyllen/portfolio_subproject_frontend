@@ -86,7 +86,7 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
   }
 
   return (
-    <section aria-labelledby="search-history-heading" className="border rounded p-2">
+    <section aria-labelledby="search-history-heading" className="border rounded p-3">
       <div className="d-flex justify-content-between align-items-center mb-2">
         <h2 id="search-history-heading" className="h6 mb-0">Recent searches</h2>
         {page && page.items.length > 0 && (
