@@ -23,7 +23,7 @@ interface PersonsListProps {
 }
 
 /**
- * Lists the matching persons with their birth year and professions. The
+ * Lists the matching persons with their birth year and professions (not profession on actors). The
  * current page is kept in the URL (`?page=3`). Shows the error message
  * instead if loading fails.
  */
@@ -37,7 +37,8 @@ export default function PersonsList({ name, actorsOnly = false, limit: pageSize 
     // Ignore a response that arrives after the search or page changed, so an
     // older page can't overwrite a newer one.
     let stale = false;
-    searchPersons({ name, actorsOnly, offset, limit })      .then(dto => { if (!stale) { setPageData(toPage(dto, toPerson)); setError(null); } })
+    searchPersons({ name, actorsOnly, offset, limit })      
+    .then(dto => { if (!stale) { setPageData(toPage(dto, toPerson)); setError(null); } })
       .catch(err => { if (!stale) setError(err.message); });
     return () => { stale = true; };
   }, [name, actorsOnly, offset, limit]);
