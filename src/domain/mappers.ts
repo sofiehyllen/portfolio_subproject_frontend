@@ -225,7 +225,8 @@ export function toUserRating(dto: UserRatingDto): UserRating {
     rating: dto.rating,
     updatedAt: new Date(dto.updatedAt),
   };
-  
+}
+
 /**
  * Converts a person from the backend into a `Person`.
  * @param dto - The person as sent by the backend.
