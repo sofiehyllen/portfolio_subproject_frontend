@@ -7,16 +7,22 @@ import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
 import { useAuth } from "../../auth/AuthContext";
 import type { User, UserUpdate } from "../../domain/models";
-import { ProfileError } from "../../domain/services/auth";
+import { ProfileError } from "../../domain/services/users";
 import { validateUserUpdate } from "../../domain/validation";
+
+/** The fields of the form: every field a user can change. */
+type DetailsFields = Required<UserUpdate>;
+
+/** Picks the form's fields from a user. */
+function toFields({ firstName, lastName, email }: User): DetailsFields {
+  return { firstName, lastName, email };
+}
 
 /** First name, last name and email. Sends only the fields that changed. */
 export default function DetailsForm({ user }: { user: User }) {
   const { updateProfile } = useAuth();
 
-  const [firstName, setFirstName] = useState(user.firstName);
-  const [lastName, setLastName] = useState(user.lastName);
-  const [email, setEmail] = useState(user.email);
+  const [form, setForm] = useState<DetailsFields>(toFields(user));
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -29,25 +35,24 @@ export default function DetailsForm({ user }: { user: User }) {
   const emailRef = useRef<HTMLInputElement>(null);
 
   // Derived from state on every render: one message per invalid field
-  const problems = validateUserUpdate({ firstName, lastName, email });
+  const problems = validateUserUpdate(form);
   if (emailTaken) problems.email = emailTaken;
 
   // Compare the way the backend stores the values: names trimmed, email lowercased
   const changes: UserUpdate = {};
-  if (firstName.trim() !== user.firstName) changes.firstName = firstName;
-  if (lastName.trim() !== user.lastName) changes.lastName = lastName;
-  if (email.toLowerCase() !== user.email) changes.email = email;
+  if (form.firstName.trim() !== user.firstName) changes.firstName = form.firstName;
+  if (form.lastName.trim() !== user.lastName) changes.lastName = form.lastName;
+  if (form.email.toLowerCase() !== user.email) changes.email = form.email;
   const dirty = Object.keys(changes).length > 0;
 
-  /** Every edit hides the "saved" message, which no longer describes the form. */
-  function edited() {
-    setSaved(false);
+  function update(field: keyof DetailsFields, value: string) {
+    setForm((f) => ({ ...f, [field]: value }));
+    if (field === "email") setEmailTaken(null); // the new email may be free
+    setSaved(false); // the "saved" message no longer describes the form
   }
 
   function reset() {
-    setFirstName(user.firstName);
-    setLastName(user.lastName);
-    setEmail(user.email);
+    setForm(toFields(user));
     setEmailTaken(null);
     setValidated(false);
     setError(null);
@@ -63,9 +68,7 @@ export default function DetailsForm({ user }: { user: User }) {
     try {
       const updated = await updateProfile(changes);
       // Show the values as the backend stored them (trimmed, email lowercased)
-      setFirstName(updated.firstName);
-      setLastName(updated.lastName);
-      setEmail(updated.email);
+      setForm(toFields(updated));
       setValidated(false);
       setSaved(true);
     } catch (err) {
@@ -107,11 +110,8 @@ export default function DetailsForm({ user }: { user: User }) {
             <Form.Control
               type="text"
               autoComplete="given-name"
-              value={firstName}
-              onChange={(e) => {
-                setFirstName(e.target.value);
-                edited();
-              }}
+              value={form.firstName}
+              onChange={(e) => update("firstName", e.target.value)}
               isInvalid={validated && !!problems.firstName}
               isValid={validated && !problems.firstName}
               required
@@ -124,11 +124,8 @@ export default function DetailsForm({ user }: { user: User }) {
             <Form.Control
               type="text"
               autoComplete="family-name"
-              value={lastName}
-              onChange={(e) => {
-                setLastName(e.target.value);
-                edited();
-              }}
+              value={form.lastName}
+              onChange={(e) => update("lastName", e.target.value)}
               isInvalid={validated && !!problems.lastName}
               isValid={validated && !problems.lastName}
               required
@@ -145,12 +142,9 @@ export default function DetailsForm({ user }: { user: User }) {
             type="text"
             inputMode="email"
             autoComplete="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value.trim()); // emails have no spaces; catches pasted ones
-              setEmailTaken(null); // the new email may be free
-              edited();
-            }}
+            value={form.email}
+            // Emails have no spaces; trim() catches pasted ones
+            onChange={(e) => update("email", e.target.value.trim())}
             isInvalid={validated && !!problems.email}
             isValid={validated && !problems.email}
             required
