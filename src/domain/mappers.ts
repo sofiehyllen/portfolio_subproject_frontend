@@ -13,9 +13,8 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
-
-import type { ActorDto, Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto, NewUserDto, UserBookmarkPersonDto, UserBookmarkTitleDto } from "@api/contracts";
-import type { Actor, Page, SimilarTitle, Title, TitleDetail, User, NewUser, Bookmark } from "./models";
+import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto, NewUserDto } from "@api/contracts";
+import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail, NewUser } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -57,6 +56,19 @@ export function toTitleDetail(dto: TitleDetailDto): TitleDetail {
       job: credit.job,
       characters: credit.characters,
     })),
+  };
+}
+
+/**
+ * Converts a title in a search result from the backend into a `TitleSummary`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id.
+ */
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    startYear: dto.startYear,
   };
 }
 
