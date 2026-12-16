@@ -21,11 +21,9 @@ interface TitlesCardRowProps {
   /** Number of titles in the row. */
   limit?: number;
   seeAllTo?: string;
-  /** Text of the `seeAllTo` link; defaults to `See all`. */
-  seeAllLabel?: string;
 }
 
-function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, seeAllTo, seeAllLabel }: TitlesCardRowProps) {
+function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, seeAllTo }: TitlesCardRowProps) {
   const [titles, setTitles] = useState<Title[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +41,6 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
     <CardRow
       heading={heading}
       seeAllTo={seeAllTo}
-      seeAllLabel={seeAllLabel}
       items={titles ?? []}
       loading={titles === null && !error}
       error={error}

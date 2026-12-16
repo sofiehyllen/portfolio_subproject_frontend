@@ -5,9 +5,6 @@ import { TITLE_CATEGORIES } from "../domain/titleCategories";
 /** Picks one item at random. */
 
 export default function HomePage() {
-  // Pick a random title type, then a random genre that fits it, once on mount,
-  // so the heading, the titles and the "see all" link agree across re-renders.
-
   return (
     <>
       <h1>Home</h1>
@@ -22,7 +19,6 @@ export default function HomePage() {
           order="desc"
           limit={20}
           seeAllTo={`/${c.path}`}
-          seeAllLabel={`Go to ${c.label.toLowerCase()}`}
         />
       ))}
 

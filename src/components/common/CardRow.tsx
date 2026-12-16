@@ -24,8 +24,6 @@ interface CardRowProps<T> {
   renderItem: (item: T) => ReactNode;
   /** Optional "See all" link next to the heading, e.g. `/movies/Comedy`. */
   seeAllTo?: string;
-  /** Text of the `seeAllTo` link; defaults to `See all`. */
-  seeAllLabel?: string;
   /** Shows grey placeholder cards while the items are on their way. */
   loading?: boolean;
   /** Shows this message instead of the items. */
@@ -38,7 +36,7 @@ interface CardRowProps<T> {
 const SKELETON_COUNT = 6;
 
 function CardRow<T>({
-  heading, items, getKey, renderItem, seeAllTo, seeAllLabel = "See all",
+  heading, items, getKey, renderItem, seeAllTo,
   loading = false, error = null, emptyText = "Nothing here yet.",
 }: CardRowProps<T>) {
   const trackRef = useRef<HTMLUListElement>(null);
@@ -77,7 +75,7 @@ function CardRow<T>({
     <section className="CardRow" aria-label={heading}>
       <div className="CardRow-header">
         <h2 className="CardRow-heading">{heading}</h2>
-        {seeAllTo && <Link to={seeAllTo} className="CardRow-see-all">{seeAllLabel}</Link>}
+        {seeAllTo && <Link to={seeAllTo} className="CardRow-see-all">See all</Link>}
       </div>
 
       <div className="CardRow-body">
