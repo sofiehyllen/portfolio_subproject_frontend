@@ -98,6 +98,16 @@ export interface User {
 }
 
 /**
+ * A title in a search result: only what a result list needs.
+ * @property id - The tconst, used in routes like `/titles/:id`.
+ */
+export interface TitleSummary {
+  id: string;
+  primaryTitle: string;
+  startYear: number | null;
+}  
+
+/**
  * What it takes to create an account: the sign-up form's fields.
  * @property password - In plain text; only ever sent to the backend.
  */

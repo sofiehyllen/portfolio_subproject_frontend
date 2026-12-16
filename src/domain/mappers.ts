@@ -14,8 +14,8 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto} from "@api/contracts";
-import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleDetail, SimilarTitle, Bookmark, Actor} from "./models";
+import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto} from "@api/contracts";
+import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -57,6 +57,19 @@ export function toTitleDetail(dto: TitleDetailDto): TitleDetail {
       job: credit.job,
       characters: credit.characters,
     })),
+  };
+}
+
+/**
+ * Converts a title in a search result from the backend into a `TitleSummary`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id.
+ */
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    startYear: dto.startYear,
   };
 }
 

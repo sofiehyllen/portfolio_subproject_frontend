@@ -16,6 +16,7 @@ import { FaStar, FaTrophy } from "react-icons/fa";
 import SimilarTitlesCardRow from "../components/titles/SimilarTitlesCardRow";
 import CastCardRow from "../components/titles/CastCardRow";
 import TitlePoster from "../components/titles/TitlePoster";
+import BookmarkButton from "../components/bookmarks/BookmarkButton";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -98,6 +99,9 @@ export default function TitlePage() {
           )}
           <p className="text-body-secondary">{facts.join(" · ")}</p>
 
+          {/* `key` resets the button when another title is opened, e.g. a similar title */}
+          <BookmarkButton key={title.id} kind="title" id={title.id} />
+
           {title.rating !== null && (
             <p className="fs-5">
               <span className="text-warning"><FaStar size={32} className="pb-2"/></span>
@@ -140,8 +144,8 @@ export default function TitlePage() {
         </Col>
       </Row>
       {/* `key={id}` remounts the rows on a new title, so they start from a clean state */}
-      {id && <CastCardRow key={id} titleId={id} credits={cast} />}
-      {id && <SimilarTitlesCardRow key={id} titleId={id} />}
+      {id && <CastCardRow key={`cast-${id}`} titleId={id} credits={cast} />}
+      {id && <SimilarTitlesCardRow key={`similar-${id}`} titleId={id} />}
     </article>
   );
 }
