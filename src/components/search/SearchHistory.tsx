@@ -8,7 +8,12 @@ import { clearSearchHistory, getSearchHistory, removeSearchHistoryEntry } from "
 import { useAuth } from "../../auth/AuthContext";
 import { toPage, toSearchHistoryEntry } from "../../domain/mappers";
 import type { Page, SearchHistoryEntry } from "../../domain/models";
+import { offsetOf, pageNumber } from "../../domain/paging";
+import Pagination from "../common/Pagination";
 
+/**
+ * @property limit - Searches per page; defaults to 10.
+ */
 interface SearchHistoryProps {
   limit?: number;
 }
@@ -21,9 +26,15 @@ interface SearchHistoryProps {
  *
  * The history is fetched when the component mounts, not after each search:
  * a new search shows up the next time the search page is opened or reloaded.
+ *
+ * The current page is kept in component state, not in the URL: every new
+ * search replaces the search page's URL, which would reset the page anyway,
+ * and a URL change must not fetch the history again.
  */
 export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
   const { user } = useAuth();
+  /** The 1-based page number being shown. */
+  const [pageNo, setPageNo] = useState(1);
   const [page, setPageData] = useState<Page<SearchHistoryEntry> | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** Bumped after a deletion, so the effect fetches the history again. */
@@ -35,33 +46,43 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
 
   const userId = user?.id;
 
-  // Fetch on mount, whenever the user changes, and after a deletion.
+  // Fetch on mount, whenever the user or the page changes, and after a deletion.
   useEffect(() => {
     if (!userId) return;
-    getSearchHistory(userId, { limit, offset: 0 })
+    getSearchHistory(userId, { limit, offset: offsetOf(pageNo, limit) })
       .then(dto => { setPageData(toPage(dto, toSearchHistoryEntry)); setError(null); })
       .catch(err => setError(err.message));
-  }, [userId, limit, reloads]);
+  }, [userId, limit, pageNo, reloads]);
 
   if (!userId) return null;
 
-  /** Runs a deletion, then fetches the history again; on failure the table is left as is. */
-  function runRemoval(id: string, removal: Promise<void>) {
+  /**
+   * Runs a deletion, then shows `nextPage` (fetching it again if it is the
+   * current page). On failure the table is left as is.
+   */
+  function runRemoval(id: string, removal: Promise<void>, nextPage: number) {
     setRemovingId(id);
     removal
-      .then(() => { setRemoveError(null); setReloads(n => n + 1); })
+      .then(() => {
+        setRemoveError(null);
+        if (nextPage === pageNo) setReloads(n => n + 1);
+        else setPageNo(nextPage);
+      })
       .catch(err => setRemoveError(err.message))
       .finally(() => setRemovingId(null));
   }
 
   function handleRemove(entry: SearchHistoryEntry) {
-    if (!userId) return;
-    runRemoval(entry.id, removeSearchHistoryEntry(userId, entry.id));
+    if (!userId || !page) return;
+    // Removing the only entry on a later page would leave it empty, so go one page back.
+    // Otherwise fetch this page again, so the next entry moves up.
+    const nextPage = page.items.length === 1 && page.offset > 0 ? pageNumber(page) - 1 : pageNo;
+    runRemoval(entry.id, removeSearchHistoryEntry(userId, entry.id), nextPage);
   }
 
   function handleClear() {
     if (!userId) return;
-    runRemoval("all", clearSearchHistory(userId));
+    runRemoval("all", clearSearchHistory(userId), 1);
   }
 
   return (
@@ -82,8 +103,7 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
       {!error && page && page.items.length > 0 && (
         <>
           {removeError && <p className="small text-danger">{removeError}</p>}
-          {/* small: smaller text in every cell; mb-1 keeps the note below close to the table */}
-          <Table size="sm" striped hover responsive className="small mb-1">
+          <Table size="sm" striped hover responsive className="small mb-3">
             <thead>
               <tr>
                 <th>Search</th>
@@ -114,9 +134,7 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
               ))}
             </tbody>
           </Table>
-          {page.total > page.items.length && (
-            <p className="text-muted small">Showing the {page.items.length} newest of {page.total} searches.</p>
-          )}
+          <Pagination page={page} onPageChange={setPageNo} />
         </>
       )}
     </section>
