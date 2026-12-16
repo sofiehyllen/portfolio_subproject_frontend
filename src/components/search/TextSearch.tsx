@@ -1,4 +1,4 @@
-import type { SearchType } from "@api/contracts";
+import type { SearchType } from "./searchTypes";
 import type { SubmitEvent } from "react";
 import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
 

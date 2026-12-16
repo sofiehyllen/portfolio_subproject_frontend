@@ -3,7 +3,8 @@ import { useSearchParams } from "react-router";
 import TitlesList from "../components/titles/TitlesList";
 import PersonsList from "../components/persons/PersonsList";
 import TextSearch from "../components/search/TextSearch";
-import { KEYWORD_MATCHES, SEARCH_TYPES, STRUCTURED_FIELDS, type KeywordMatch, type SearchType, type StructuredSearchFields } from "@api/contracts";
+import { KEYWORD_MATCHES, STRUCTURED_FIELDS, type KeywordMatch, type StructuredSearchFields } from "@api/contracts";
+import { SEARCH_TYPES, type SearchType } from "../components/search/searchTypes";
 import KeywordSearch from "../components/search/KeywordSearch";
 import StructuredSearch from "../components/search/StructuredSearch";
 

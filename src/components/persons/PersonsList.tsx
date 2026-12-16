@@ -34,13 +34,9 @@ export default function PersonsList({ name, actorsOnly = false, limit: pageSize 
 
   // Fetches again whenever the search or the page changes.
   useEffect(() => {
-    // Ignore a response that arrives after the search or page changed, so an
-    // older page can't overwrite a newer one.
-    let stale = false;
     searchPersons({ name, actorsOnly, offset, limit })      
-    .then(dto => { if (!stale) { setPageData(toPage(dto, toPerson)); setError(null); } })
-      .catch(err => { if (!stale) setError(err.message); });
-    return () => { stale = true; };
+    .then(dto => { setPageData(toPage(dto, toPerson)); setError(null); })
+      .catch(err => setError(err.message));
   }, [name, actorsOnly, offset, limit]);
 
   if (error) return <p>{error}</p>;
