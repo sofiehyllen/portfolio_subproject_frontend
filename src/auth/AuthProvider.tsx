@@ -10,8 +10,9 @@
  *   answers, `user` is `undefined`; after that it is the user or `null`.
  * - `login()` goes through `domain/services/auth.ts`, which logs in and
  *   then fetches the user.
- * - `signup()` also goes through `domain/services/auth.ts`, which creates
+ * - `signup()` goes through `domain/services/users.ts`, which creates
  *   the account and then logs straight into it.
+ * - `updateProfile()` also goes through `users.ts`, and then updates the user.
  * - `logout()` asks the backend to expire the cookie and clears the user.
  * - Any other 401 from the backend (not a failed login) also clears the user,
  *   since it means the cookie is gone or expired.
@@ -19,9 +20,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import * as authApi from "@api/auth";
 import { setUnauthorizedHandler } from "@api/http";
+import * as usersApi from "@api/users";
 import { toUser } from "../domain/mappers";
-import type { NewUser, User } from "../domain/models";
+import type { NewUser, User, UserUpdate } from "../domain/models";
 import * as authService from "../domain/services/auth";
+import * as usersService from "../domain/services/users";
 import { AuthContext } from "./AuthContext";
 
 /** Asks the backend who is logged in and provides the answer to the whole app. */
@@ -39,12 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(username: string, password: string) {
-    setUser(await authService.login(username, password)); // throws ApiError on 401
+    setUser(await authService.login(username, password)); // throws LoginError on a wrong password
   }
 
   async function signup(newUser: NewUser) {
     // throws SignupError if refused, AccountCreatedError if only the login failed
-    setUser(await authService.signup(newUser));
+    setUser(await usersService.signup(newUser));
   }
 
   async function logout() {
@@ -52,5 +55,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
-  return <AuthContext.Provider value={{ user, login, signup, logout }}>{children}</AuthContext.Provider>;
+  function requireUser(): User {
+    if (!user) throw new Error("Not logged in");
+    return user;
+  }
+
+  async function updateProfile(changes: UserUpdate): Promise<User> {
+    // throws ProfileError if refused
+    const updated = await usersService.updateProfile(requireUser().id, changes);
+    setUser(updated); // the navbar and other pages see the new name/email at once
+    return updated;
+  }
+
+  async function deleteAccount() {
+    await usersApi.deleteUser(requireUser().id); // the backend clears the login cookie
+    setUser(null); // RequireAuth then sends the user from /profile to /login
+  }
+
+  return (
+    <AuthContext.Provider value={{ user, login, signup, logout, updateProfile, deleteAccount }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

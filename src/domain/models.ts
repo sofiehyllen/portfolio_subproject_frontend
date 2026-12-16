@@ -120,6 +120,22 @@ export interface NewUser {
 }
 
 /**
+ * Changes to a user's profile: only the fields that changed. The username
+ * cannot be changed, and the password is changed with `PasswordChange`.
+ */
+export type UserUpdate = Partial<Pick<User, "firstName" | "lastName" | "email">>;
+
+/**
+ * What it takes to change the password.
+ * @property currentPassword - The password the user has now, in plain text.
+ * @property newPassword     - The new password, in plain text.
+ */
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
+}
+
+/**
  * A movie that shares genres with another title: a `Title` plus the match.
  * @property similarityScore - Number of shared genres; higher means more similar.
  * @property commonGenres    - The shared genre names.

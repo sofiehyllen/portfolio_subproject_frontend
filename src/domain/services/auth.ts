@@ -1,39 +1,25 @@
 /**
- * Auth services: the auth operations that are more than a single request.
+ * Auth services: logging in. Operations on the user's account (signing up,
+ * changing the profile or password) are in `users.ts`.
  *
- * Only operations with rules or several backend calls get a service. 
- * Plain reads go straight to `api/` and are mapped with `domain/mappers.ts` 
- * by the caller.
+ * Only operations with rules, several backend calls or errors the user must
+ * see get a service. Plain reads go straight to `api/` and are mapped with
+ * `domain/mappers.ts` by the caller.
+ *
+ * The service turns the backend's error responses (status codes) into the
+ * errors below, so the presentation layer never has to know what the
+ * backend's answers look like.
  */
 import * as authApi from "@api/auth";
 import { ApiError } from "@api/http";
-import * as usersApi from "@api/users";
-import { toNewUserDto, toUser } from "../mappers";
-import type { NewUser, User } from "../models";
+import { toUser } from "../mappers";
+import type { User } from "../models";
 
-/**
- * Thrown by `signup()` when the account was created but logging into it
- * failed. The user should log in by hand, not sign up again: the username
- * is taken now.
- */
-export class AccountCreatedError extends Error {
+/** Thrown by `login()` when the username or password is wrong. */
+export class LoginError extends Error {
   constructor() {
-    super("Your account was created, but we could not log you in. Please log in.");
-    this.name = "AccountCreatedError";
-  }
-}
-
-/**
- * Thrown by `signup()` when the backend refuses the new account. The message
- * can be shown to the user. `field` is set when the username or email is taken.
- */
-export class SignupError extends Error {
-  field?: "username" | "email";
-
-  constructor(message: string, field?: "username" | "email") {
-    super(message);
-    this.name = "SignupError";
-    this.field = field;
+    super("Wrong username or password.");
+    this.name = "LoginError";
   }
 }
 
@@ -43,38 +29,15 @@ export class SignupError extends Error {
  * @param username - The username.
  * @param password - The password in plain text.
  * @returns The logged-in user.
- * @throws {ApiError} 401 on wrong username or password.
+ * @throws {LoginError} When the username or password is wrong.
  */
 export async function login(username: string, password: string): Promise<User> {
-  await authApi.login(username, password);
-  return toUser(await authApi.getMe());
-}
-
-/**
- * Creates an account and logs straight into it. Registration does not set the
- * login cookie, so this logs in with the same username and password after.
- * @param newUser - The sign-up form's fields.
- * @returns The new, logged-in user.
- * @throws {SignupError} When the fields are invalid or the username or email is taken.
- * @throws {AccountCreatedError} When the account was created but the login after it failed.
- */
-export async function signup(newUser: NewUser): Promise<User> {
   try {
-    await usersApi.register(toNewUserDto(newUser));
+    await authApi.login(username, password);
   } catch (err) {
-    // 400: the broken field rules. 409: "Username already taken" or "Email already taken".
-    if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
-      const field = err.status !== 409 ? undefined
-        : /username/i.test(err.message) ? "username"
-        : /email/i.test(err.message) ? "email"
-        : undefined;
-      throw new SignupError(err.message, field);
-    }
+    // 401: wrong username or password
+    if (err instanceof ApiError && err.status === 401) throw new LoginError();
     throw err;
   }
-  try {
-    return await login(newUser.username, newUser.password);
-  } catch {
-    throw new AccountCreatedError();
-  }
+  return toUser(await authApi.getMe());
 }
