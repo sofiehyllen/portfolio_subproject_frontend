@@ -15,7 +15,7 @@ import { request, toQueryString } from "./http";
  * @throws {ApiError} When the request fails.
  */
 export function getTitleBookmarks(userId: string, params: PageRequest = {}): Promise<Paged<UserBookmarkTitleDto>> {
-  return request(`/api/users/${userId}/bookmarks/titles${toQueryString(params)}`);
+  return request(`/api/users/${encodeURIComponent(userId)}/bookmarks/titles${toQueryString(params)}`);
 }
 
 /**
@@ -26,7 +26,7 @@ export function getTitleBookmarks(userId: string, params: PageRequest = {}): Pro
  * @throws {ApiError} When the request fails.
  */
 export function getPersonBookmarks(userId: string, params: PageRequest = {}): Promise<Paged<UserBookmarkPersonDto>> {
-  return request(`/api/users/${userId}/bookmarks/persons${toQueryString(params)}`);
+  return request(`/api/users/${encodeURIComponent(userId)}/bookmarks/persons${toQueryString(params)}`);
 }
 
 /**
@@ -37,7 +37,7 @@ export function getPersonBookmarks(userId: string, params: PageRequest = {}): Pr
  * @throws {ApiError} 404 when the user has not bookmarked the title.
  */
 export function getTitleBookmark(userId: string, titleId: string): Promise<UserBookmarkTitleDto> {
-  return request(`/api/users/${userId}/bookmarks/titles/${titleId}`);
+  return request(`/api/users/${encodeURIComponent(userId)}/bookmarks/titles/${titleId}`);
 }
 
 /**
@@ -59,7 +59,7 @@ export function getPersonBookmark(userId: string, personId: string): Promise<Use
  * @throws {ApiError} 404 when no title with this tconst exists.
  */
 export function addTitleBookmark(userId: string, titleId: string): Promise<void> {
-  return request<void>(`/api/users/${userId}/bookmarks/titles/${titleId}`, { method: "PUT" });
+  return request<void>(`/api/users/${encodeURIComponent(userId)}/bookmarks/titles/${titleId}`, { method: "PUT" });
 }
 
 /**
@@ -70,7 +70,7 @@ export function addTitleBookmark(userId: string, titleId: string): Promise<void>
  * @throws {ApiError} 404 when no person with this nconst exists.
  */
 export function addPersonBookmark(userId: string, personId: string): Promise<void> {
-  return request<void>(`/api/users/${userId}/bookmarks/persons/${personId}`, { method: "PUT" });
+  return request<void>(`/api/users/${encodeURIComponent(userId)}/bookmarks/persons/${personId}`, { method: "PUT" });
 }
 
 /**
@@ -90,5 +90,5 @@ export function removeTitleBookmark(userId: string, titleId: string): Promise<vo
  * @throws {ApiError} 404 when the user has not bookmarked the person.
  */
 export function removePersonBookmark(userId: string, personId: string): Promise<void> {
-  return request<void>(`/api/users/${userId}/bookmarks/persons/${personId}`, { method: "DELETE" });
+  return request<void>(`/api/users/${encodeURIComponent(userId)}/bookmarks/persons/${personId}`, { method: "DELETE" });
 }
