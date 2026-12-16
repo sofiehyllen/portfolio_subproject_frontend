@@ -25,7 +25,7 @@ export default function ProfilePage() {
           <DetailsForm user={user} />
         </Col>
         <Col lg={6}>
-          <PasswordForm username={user.username} />
+          <PasswordForm user={user} />
         </Col>
       </Row>
       <DeleteAccount />

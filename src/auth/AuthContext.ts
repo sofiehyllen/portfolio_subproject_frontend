@@ -15,7 +15,7 @@
  *
  */
 import { createContext, useContext } from "react";
-import type { NewUser, PasswordChange, User, UserUpdate } from "../domain/models";
+import type { NewUser, User, UserUpdate } from "../domain/models";
 
 export interface AuthState {
   /** undefined = not checked yet, null = logged out. */
@@ -26,8 +26,6 @@ export interface AuthState {
   logout: () => Promise<void>;
   /** Changes the logged-in user's profile and returns the updated user. */
   updateProfile: (changes: UserUpdate) => Promise<User>;
-  /** Changes the logged-in user's password. */
-  changePassword: (change: PasswordChange) => Promise<void>;
   /** Deletes the logged-in user's account and logs out. */
   deleteAccount: () => Promise<void>;
 }

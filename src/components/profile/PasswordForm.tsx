@@ -4,14 +4,12 @@ import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
-import { useAuth } from "../../auth/AuthContext";
-import { PasswordChangeError } from "../../domain/services/auth";
+import type { User } from "../../domain/models";
+import { changePassword, PasswordChangeError } from "../../domain/services/users";
 import { PASSWORD_MAX, PASSWORD_MIN, validatePasswordChange } from "../../domain/validation";
 
 /** Current password, new password and a repeat of it. */
-export default function PasswordForm({ username }: { username: string }) {
-  const { changePassword } = useAuth();
-
+export default function PasswordForm({ user }: { user: User }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -28,7 +26,7 @@ export default function PasswordForm({ username }: { username: string }) {
   const currentRef = useRef<HTMLInputElement>(null);
 
   // Derived from state on every render: one message per invalid field
-  const problems = validatePasswordChange({ currentPassword, newPassword }, confirmPassword, username);
+  const problems = validatePasswordChange({ currentPassword, newPassword }, confirmPassword, user.username);
   if (wrongCurrent) problems.currentPassword = wrongCurrent;
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -39,7 +37,7 @@ export default function PasswordForm({ username }: { username: string }) {
     setError(null);
     setSubmitting(true);
     try {
-      await changePassword({ currentPassword, newPassword });
+      await changePassword(user.id, { currentPassword, newPassword });
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -75,7 +73,7 @@ export default function PasswordForm({ username }: { username: string }) {
           `required` stays on the inputs only so screen readers announce it. */}
       <Form noValidate onSubmit={handleSubmit}>
         {/* Lets password managers know which account the new password belongs to */}
-        <input type="text" autoComplete="username" value={username} readOnly hidden />
+        <input type="text" autoComplete="username" value={user.username} readOnly hidden />
 
         <Form.Group className="mb-3" controlId="profileCurrentPassword">
           <Form.Label>Current password</Form.Label>
