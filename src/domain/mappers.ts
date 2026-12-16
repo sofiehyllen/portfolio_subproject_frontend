@@ -13,8 +13,8 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
-import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto, NewUserDto, RatingHistoryDto } from "@api/contracts";
-import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail, NewUser, Rating } from "./models";
+import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto, NewUserDto, RatingHistoryDto, UserRatingDto } from "@api/contracts";
+import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail, NewUser, Rating, UserRating } from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -184,5 +184,18 @@ export function toRating(dto: RatingHistoryDto): Rating {
     primaryTitle: dto.primaryTitle,
     rating: dto.rating,
     lastChange: new Date(dto.lastChange),
+  };
+}
+
+/**
+ * Converts the user's rating of one title from the backend into a `UserRating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `updatedAt` as a `Date`.
+ */
+export function toUserRating(dto: UserRatingDto): UserRating {
+  return {
+    titleId: idFromUri(dto.title),
+    rating: dto.rating,
+    updatedAt: new Date(dto.updatedAt),
   };
 }

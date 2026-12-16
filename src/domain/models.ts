@@ -170,3 +170,15 @@ export interface Rating {
   rating: number;
   lastChange: Date;
 }
+
+/**
+ * The logged-in user's active rating of one title, as shown on the title page.
+ * @property titleId   - The tconst of the rated title.
+ * @property rating    - The user's rating, 1–10.
+ * @property updatedAt - When the rating was given or last changed.
+ */
+export interface UserRating {
+  titleId: string;
+  rating: number;
+  updatedAt: Date;
+}
