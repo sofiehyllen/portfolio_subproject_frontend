@@ -16,6 +16,10 @@ export const EMAIL_MAX = 256;
 export const PASSWORD_MIN = 8;
 /** Maximum password length. */
 export const PASSWORD_MAX = 128;
+/** Lowest rating a user can give a title. Same as the backend. */
+export const RATING_MIN = 1;
+/** Highest rating a user can give a title. Same as the backend. */
+export const RATING_MAX = 10;
 
 /** Allowed usernames: 3–50 letters, digits, `_`, `.` or `-`. Same as the backend. */
 const USERNAME = /^[A-Za-z0-9_.-]{3,50}$/;
