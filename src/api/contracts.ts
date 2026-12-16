@@ -105,11 +105,11 @@ export interface PersonDto {
 /**
  * One person in full as sent to clients: the list fields plus roles and known-for titles.
  * @property roles    - Distinct credit categories, alphabetical.
- * @property knownFor - Titles the person is known for, each with its URL and name.
+ * @property knownFor - Titles the person is known for, in full, alphabetical.
  */
 export interface PersonDetailDto extends PersonDto {
   roles:    string[];
-  knownFor: { url: string; primaryTitle: string }[];
+  knownFor: TitleDto[];
 }
 
 

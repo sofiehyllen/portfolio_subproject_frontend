@@ -13,8 +13,15 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
-import type { Paged, TitleDto, TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, ActorDto, SimilarMovieDto, TitleDetailDto, NewUserDto, RatingHistoryDto, UserRatingDto, UserUpdateDto, PasswordUpdateDto } from "@api/contracts";
-import type { Bookmark, Page, Title, User, TitleSummary, Actor, SimilarTitle, TitleDetail, NewUser, Rating, UserRating, UserUpdate, PasswordChange } from "./models";
+import type {
+  ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
+  PersonTitleDto, PersonWordDto, RatingHistoryDto, SimilarMovieDto, TitleDetailDto, TitleDto,
+  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserUpdateDto,
+} from "@api/contracts";
+import type {
+  Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
+  PersonWord, Rating, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -218,4 +225,64 @@ export function toUserRating(dto: UserRatingDto): UserRating {
     rating: dto.rating,
     updatedAt: new Date(dto.updatedAt),
   };
+  
+/**
+ * Converts a person from the backend into a `Person`.
+ * @param dto - The person as sent by the backend.
+ * @returns The person, with a plain id and `name` in place of `primaryName`.
+ */
+export function toPerson(dto: PersonDto): Person {
+  return {
+    id: idFromUri(dto.url),
+    name: dto.primaryName,
+    birthYear: dto.birthYear,
+    deathYear: dto.deathYear,
+    nameRating: dto.avgNameRating,
+    professions: dto.professions,
+  };
+}
+
+/**
+ * Converts a full person from the backend into a `PersonDetail`.
+ * @param dto - The person with roles and known-for titles, as sent by the backend.
+ * @returns The person, with the known-for titles mapped like any other title.
+ */
+export function toPersonDetail(dto: PersonDetailDto): PersonDetail {
+  return {
+    ...toPerson(dto),
+    roles: dto.roles,
+    knownFor: dto.knownFor.map(toTitle),
+  };
+}
+
+/**
+ * Converts a title credit of a person from the backend into a `PersonCredit`.
+ * @param dto - The credit as sent by the backend.
+ * @returns The credit, with the title's plain id (tconst) in place of the URL.
+ */
+export function toPersonCredit(dto: PersonTitleDto): PersonCredit {
+  return {
+    titleId: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    category: dto.category,
+    job: dto.job,
+    characters: dto.characters,
+  };
+}
+
+/**
+ * Converts a co-player from the backend into a `CoPlayer`.
+ * @param dto - The co-player as sent by the backend.
+ * @returns The co-player, with a plain id and `name` in place of `primaryName`.
+ */
+export function toCoPlayer(dto: CoPlayerDto): CoPlayer {
+  return { id: idFromUri(dto.url), name: dto.primaryName, frequency: dto.frequency };
+}
+
+/**
+ * Converts a person word from the backend into a `PersonWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ */
+export function toPersonWord(dto: PersonWordDto): PersonWord {
+  return { word: dto.word, frequency: dto.frequency };
 }
