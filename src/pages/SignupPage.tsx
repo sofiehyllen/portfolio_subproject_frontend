@@ -10,7 +10,7 @@ import Spinner from "react-bootstrap/Spinner";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
 import type { NewUser } from "../domain/models";
-import { AccountCreatedError, SignupError } from "../domain/services/auth";
+import { AccountCreatedError, SignupError } from "../domain/services/users";
 import { PASSWORD_MAX, PASSWORD_MIN, validateNewUser } from "../domain/validation";
 
 const EMPTY_FORM: NewUser = { firstName: "", lastName: "", username: "", email: "", password: "" };
