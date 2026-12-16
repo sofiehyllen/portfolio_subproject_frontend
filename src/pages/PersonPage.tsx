@@ -9,7 +9,6 @@ import { getPerson } from "@api/persons";
 import { toPersonDetail } from "../domain/mappers";
 import type { PersonDetail } from "../domain/models";
 import PersonPhoto from "../components/persons/PersonPhoto";
-import "./SinglePage.css";
 import CoPlayersCardRow from "../components/persons/CoPlayersCardRow";
 import CardRow from "../components/common/CardRow";
 import TitleCard from "../components/titles/TitleCard";
