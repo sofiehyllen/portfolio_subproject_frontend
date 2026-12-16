@@ -24,19 +24,21 @@ function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
 
+      {/* Browse and genre pages: /movies, /movies/:genreId, and the same
+      for /series and /games. One component each, told which category. */}
           {TITLE_CATEGORIES.map((category) => (
             <Fragment key={category.path}>
               <Route path={category.path} element={<BrowsePage category={category} />} />
               <Route path={`${category.path}/:genreId`} element={<GenrePage category={category} />} />
             </Fragment>
           ))}
-
+        {/* Title and person pages: /titles/:id and /persons/:id. One component each. */}
           <Route path="titles/:id" element={<TitlePage />} />
           <Route path="persons/:id" element={<PersonPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
-
+          {/* Profile pages: /profile, /profile/ratings and /profile/bookmarks. All require login. */}
           <Route element={<RequireAuth />}>
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/ratings" element={<RatingsPage />} />
