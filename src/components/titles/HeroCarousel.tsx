@@ -21,12 +21,12 @@ const SLIDE_COUNT = 4;
 const CANDIDATE_COUNT = 50;
 
 /** A slide's wide background image; nothing while it loads or when TMDB has none. */
-function HeroBackdrop({ titleId }: { titleId: string }) {
+function HeroBackdrop({ titleId, titleType }: { titleId: string; titleType: string }) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    getTitleBackdropUrl(titleId).then(setUrl).catch(console.error);
-  }, [titleId]);
+    getTitleBackdropUrl(titleId, titleType).then(setUrl).catch(console.error);
+  }, [titleId, titleType]);
 
   // Decorative (empty alt): the title's name is in the slide's text.
   return url && <img src={url} alt="" className="HeroCarousel-backdrop" />;
@@ -55,7 +55,7 @@ export default function HeroCarousel() {
     <Carousel fade controls={false} interval={7000} aria-label="Top picks" data-bs-theme="light" className="rounded overflow-hidden">
       {titles.map(title => (
         <Carousel.Item key={title.id} className="HeroCarousel-slide">
-          <HeroBackdrop titleId={title.id} />
+          <HeroBackdrop titleId={title.id} titleType={title.titleType} />
           <div className="HeroCarousel-content">
             <p className="text-uppercase small fw-semibold mb-1">Top picks</p>
             <h2>{title.primaryTitle}</h2>
