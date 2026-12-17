@@ -8,9 +8,13 @@
  * decides what the user is told instead, so the presentation layer never
  * shows a status code or a backend message.
  *
+ * Components do not call `toUserMessage()` themselves. They keep the caught
+ * error in state and render it with `components/common/ErrorMessage.tsx`,
+ * which calls it, so every error looks the same everywhere.
+ *
  * Errors that a service has already turned into a message for the user (e.g.
- * `LoginError` or `SignupError` in `domain/services/`) carry that message
- * themselves; show `err.message` for those instead.
+ * `LoginError`, `SignupError` or `ProfileError` in `domain/services/`) carry
+ * that message themselves. The forms show `err.message` for those instead.
  */
 import { ApiError, NETWORK_ERROR } from "@api/http";
 
@@ -36,12 +40,16 @@ const FALLBACK_MESSAGE =
 
 /**
  * Turns an error caught from a request into a message the user can read.
+ * Used by `ErrorMessage`; components pass the error to that instead.
  * @param err - Whatever a `.catch()` or `catch` received; usually an `ApiError`.
  * @returns A message in plain language that suggests what the user can do.
  * @example
+ *   // In a component: keep the error itself, not a text.
  *   getTitle(id)
  *     .then(dto => setTitle(toTitleDetail(dto)))
- *     .catch(err => setError(toUserMessage(err)));
+ *     .catch(err => setError(err));
+ *
+ *   if (error !== null) return <ErrorMessage error={error} />;
  */
 export function toUserMessage(err: unknown): string {
   if (!(err instanceof ApiError)) return FALLBACK_MESSAGE;
