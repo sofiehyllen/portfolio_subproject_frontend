@@ -22,6 +22,7 @@ import {
 import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
 import type { Bookmark } from "../../domain/models";
+import ErrorMessage from "../common/ErrorMessage";
 
 /**
  * @property kind - What to bookmark: `title` or `person`.
@@ -72,7 +73,8 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
   /** `undefined` until the backend has answered. */
   const [bookmarked, setBookmarked] = useState<boolean | undefined>(undefined);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /** Set when loading, adding or removing the bookmark fails. */
+  const [error, setError] = useState<unknown>(null);
 
   const userId = user?.id;
 
@@ -81,7 +83,7 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
     if (!userId) return;
     loadBookmarked(kind, userId, id)
       .then(setBookmarked)
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [kind, userId, id]);
 
   /** Logged out never counts as bookmarked, even if the state is left from before a logout. */
@@ -103,7 +105,7 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
     const change = isBookmarked ? removeBookmark(kind, userId, id) : addBookmark(kind, userId, id);
     change
       .then(() => setBookmarked(!isBookmarked))
-      .catch(err => setError(err.message))
+      .catch(err => setError(err))
       .finally(() => setBusy(false));
   }
 
@@ -118,7 +120,7 @@ export default function BookmarkButton({ kind, id }: BookmarkButtonProps) {
       >
         {isBookmarked ? <FaBookmark /> : <FaRegBookmark />} {isBookmarked ? "Bookmarked" : "Bookmark"}
       </Button>
-      {error && <p className="text-danger small mt-1 mb-0">{error}</p>}
+      {error !== null && <ErrorMessage error={error} className="small mt-2 mb-0" />}
     </div>
   );
 }
