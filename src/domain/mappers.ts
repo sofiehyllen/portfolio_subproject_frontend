@@ -302,6 +302,7 @@ export function toSearchHistoryEntry(dto: UserSearchHistoryDto): SearchHistoryEn
   };
 }
 
+/**
  * Converts a related word from the backend into a `RelatedWord`.
  * The fields have the same names today, but the UI should not rely on that.
  * @param dto - The related word as sent by the backend.
