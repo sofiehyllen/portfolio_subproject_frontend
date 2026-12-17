@@ -245,6 +245,7 @@ export interface SearchHistoryEntry {
   createdAt: Date;
 }
 
+/**
  * A word associated with the titles that match all the given words.
  * @property word  - The word.
  * @property count - How many of the matching titles the word is indexed for.
