@@ -22,14 +22,14 @@ interface CoPlayersCardRowProps {
 export default function CoPlayersCardRow({ personId, limit = 20 }: CoPlayersCardRowProps) {
   /** `null` until the co-players have been fetched. */
   const [coPlayers, setCoPlayers] = useState<CoPlayer[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     // Ignore a response that arrives after the component was unmounted.
     let stale = false;
     getCoPlayers(personId, { limit })
       .then(dto => { if (!stale) setCoPlayers(dto.items.map(toCoPlayer)); })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [personId, limit]);
 
@@ -37,7 +37,7 @@ export default function CoPlayersCardRow({ personId, limit = 20 }: CoPlayersCard
     <CardRow
       heading="Co-players"
       items={coPlayers ?? []}
-      loading={coPlayers === null && !error}
+      loading={coPlayers === null && error === null}
       error={error}
       emptyText="No co-players found."
       getKey={c => c.id}

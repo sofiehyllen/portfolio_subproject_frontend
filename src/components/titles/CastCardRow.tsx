@@ -36,13 +36,13 @@ interface CastCardRowProps {
 export default function CastCardRow({ titleId, credits, limit = 20 }: CastCardRowProps) {
   /** `null` until the actors have been fetched. */
   const [actors, setActors] = useState<Actor[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Fetch the actors when the component mounts.
   useEffect(() => {
     getTitleActors(titleId, { limit })
       .then(dto => setActors(dto.items.map(toActor)))
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [titleId, limit]);
 
   // Characters per person, taken from the credits already on the page.
@@ -53,7 +53,7 @@ export default function CastCardRow({ titleId, credits, limit = 20 }: CastCardRo
       heading="Cast"
       items={actors ?? []}
       // Still loading until the actors arrive or the request fails.
-      loading={actors === null && !error}
+      loading={actors === null && error === null}
       error={error}
       emptyText="No actors listed."
       getKey={a => a.id}
