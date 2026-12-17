@@ -14,8 +14,15 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto, UserSearchHistoryDto} from "@api/contracts";
-import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord, SearchHistoryEntry} from "./models";
+import type {
+  ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
+  PersonTitleDto, PersonWordDto, RatingHistoryDto, RelatedWordDto, SimilarMovieDto, TitleDetailDto, TitleDto,
+  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserSearchHistoryDto, UserUpdateDto,
+} from "@api/contracts";
+import type {
+  Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
+  PersonWord, Rating, RelatedWord, SearchHistoryEntry, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -195,6 +202,33 @@ export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
 }
 
 /**
+ * Converts an entry in the user's rating history from the backend into a `Rating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `lastChange` as a `Date`.
+ */
+export function toRating(dto: RatingHistoryDto): Rating {
+  return {
+    id: idFromUri(dto.title),
+    primaryTitle: dto.primaryTitle,
+    rating: dto.rating,
+    lastChange: new Date(dto.lastChange),
+  };
+}
+
+/**
+ * Converts the user's rating of one title from the backend into a `UserRating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `updatedAt` as a `Date`.
+ */
+export function toUserRating(dto: UserRatingDto): UserRating {
+  return {
+    titleId: idFromUri(dto.title),
+    rating: dto.rating,
+    updatedAt: new Date(dto.updatedAt),
+  };
+}
+
+/**
  * Converts a person from the backend into a `Person`.
  * @param dto - The person as sent by the backend.
  * @returns The person, with a plain id and `name` in place of `primaryName`.
@@ -266,4 +300,13 @@ export function toSearchHistoryEntry(dto: UserSearchHistoryDto): SearchHistoryEn
     search: dto.searchString,
     createdAt: new Date(dto.createdAt),
   };
+}
+
+ * Converts a related word from the backend into a `RelatedWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ * @param dto - The related word as sent by the backend.
+ * @returns The word and how many matching titles it is indexed for.
+ */
+export function toRelatedWord(dto: RelatedWordDto): RelatedWord {
+  return { word: dto.word, count: dto.count };
 }

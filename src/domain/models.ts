@@ -244,3 +244,39 @@ export interface SearchHistoryEntry {
   search: string;
   createdAt: Date;
 }
+
+ * A word associated with the titles that match all the given words.
+ * @property word  - The word.
+ * @property count - How many of the matching titles the word is indexed for.
+ */
+export interface RelatedWord {
+  word: string;
+  count: number;
+}
+
+/**
+ * A user's active rating of a title, as shown in the rating history.
+ * @property id           - The tconst of the rated title, used in routes like
+ *                          `/titles/:id` and to remove the rating.
+ * @property primaryTitle - Name of the title.
+ * @property rating       - The user's rating, 1–10.
+ * @property lastChange   - When the rating was given or last changed.
+ */
+export interface Rating {
+  id: string;
+  primaryTitle: string;
+  rating: number;
+  lastChange: Date;
+}
+
+/**
+ * The logged-in user's active rating of one title, as shown on the title page.
+ * @property titleId   - The tconst of the rated title.
+ * @property rating    - The user's rating, 1–10.
+ * @property updatedAt - When the rating was given or last changed.
+ */
+export interface UserRating {
+  titleId: string;
+  rating: number;
+  updatedAt: Date;
+}

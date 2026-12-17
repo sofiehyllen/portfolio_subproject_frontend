@@ -342,6 +342,12 @@ export interface TitleSearchParams extends PageRequest {
   text: string;
 }
 
+/** Parameters for the name search `GET /api/persons?name=...`. */
+export interface PersonSearchParams extends PageRequest {
+  name: string;          // 1-100 characters
+  actorsOnly?: boolean;  // the backend defaults to false
+}
+
 /** The keyword match modes of `GET /api/titles?keywords=...`. 
  * Also used at runtime, e.g. to check a value from the URL. */
 export const KEYWORD_MATCHES = ["all", "any", "weighted"] as const;
@@ -365,3 +371,13 @@ export type StructuredSearchFields = Record<StructuredField, string>;
 /** Parameters for the structured search. At least one field must have text, each at most 100 characters.
  * Blank fields are ignored by the backend. */
 export interface TitleStructuredSearchParams extends PageRequest, Partial<StructuredSearchFields> {}
+
+/**
+ * A word associated with the titles that match all the given words, as sent to clients.
+ * @property word  - The word.
+ * @property count - How many of the matching titles the word is indexed for.
+ */
+export interface RelatedWordDto {
+  word:  string;
+  count: number;
+}

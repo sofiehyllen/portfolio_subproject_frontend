@@ -1,5 +1,16 @@
 import { request, toQueryString } from "./http";
-import type { CoPlayerDto, Paged, PageRequest, PersonDetailDto, PersonTitleDto, PersonWordDto } from "./contracts";
+import type { CoPlayerDto, Paged, PageRequest, PersonDetailDto, PersonDto, PersonSearchParams, PersonTitleDto, PersonWordDto } from "./contracts";
+
+/**
+ * Searches persons whose name contains the text, optionally only actors.
+ * The backend logs the search for a logged-in user (first page only).
+ * @param params - The name, whether to find only actors, and paging.
+ * @returns The matching persons as sent by the backend, ordered by name.
+ * @throws {ApiError} When the request fails, e.g. 400 for a blank name.
+ */
+export function searchPersons(params: PersonSearchParams): Promise<Paged<PersonDto>> {
+  return request(`/api/persons${toQueryString(params)}`);
+}
 
 /**
  * Fetches one person with roles and known-for titles.
