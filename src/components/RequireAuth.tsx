@@ -1,8 +1,10 @@
 /**
  * RequireAuth: a guard for the routes that require login.
  *
- * Part of the presentation layer. In `router.tsx` it wraps a group of routes
- * (profile, ratings, bookmarks). It reads the login state with `useAuth()`:
+ * Part of the presentation layer. In `App.tsx` it is a layout route inside
+ * `<BrowserRouter>` that wraps the profile routes (`/profile`,
+ * `/profile/ratings` and `/profile/bookmarks`). It reads the login state
+ * with `useAuth()`:
  * - not checked yet: shows a loading text, so a page reload does not send
  *   a logged-in user to the login page before `/api/auth/me` has answered
  * - nobody logged in: redirects to `/login`, passing the current location
