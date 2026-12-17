@@ -38,7 +38,7 @@ export default function RelatedWords({ words, onPick }: RelatedWordsProps) {
       <div className="d-flex flex-wrap gap-2">
         {related.map(w => (
           <Button key={w.word} size="sm" variant="outline-secondary" className="rounded-pill"
-                  title={`In ${w.count} matching titles`} onClick={() => onPick(w.word)}>
+                  title={`In ${w.count} matching title(s)`} onClick={() => onPick(w.word)}>
             + {w.word}
           </Button>
         ))}

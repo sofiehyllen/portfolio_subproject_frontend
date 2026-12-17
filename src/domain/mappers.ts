@@ -14,8 +14,15 @@
  * 
  */
 
-import type { Paged, UserDto, NewUserDto, UserUpdateDto, PasswordUpdateDto, TitleDto, TitleSummaryDto, TitleDetailDto, SimilarMovieDto, ActorDto, UserBookmarkPersonDto, UserBookmarkTitleDto, PersonDto, PersonDetailDto, PersonTitleDto, CoPlayerDto, PersonWordDto, RelatedWordDto} from "@api/contracts";
-import type { Page, User, NewUser, UserUpdate, PasswordChange, Title, TitleSummary, TitleDetail, SimilarTitle, Bookmark, Actor, Person, PersonDetail, PersonCredit, CoPlayer, PersonWord, RelatedWord} from "./models";
+import type {
+  ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
+  PersonTitleDto, PersonWordDto, RatingHistoryDto, RelatedWordDto, SimilarMovieDto, TitleDetailDto, TitleDto,
+  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserUpdateDto,
+} from "@api/contracts";
+import type {
+  Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
+  PersonWord, Rating, RelatedWord, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -191,6 +198,33 @@ export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
     id: idFromUri(dto.person),
     name: dto.primaryName,
     createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts an entry in the user's rating history from the backend into a `Rating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `lastChange` as a `Date`.
+ */
+export function toRating(dto: RatingHistoryDto): Rating {
+  return {
+    id: idFromUri(dto.title),
+    primaryTitle: dto.primaryTitle,
+    rating: dto.rating,
+    lastChange: new Date(dto.lastChange),
+  };
+}
+
+/**
+ * Converts the user's rating of one title from the backend into a `UserRating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `updatedAt` as a `Date`.
+ */
+export function toUserRating(dto: UserRatingDto): UserRating {
+  return {
+    titleId: idFromUri(dto.title),
+    rating: dto.rating,
+    updatedAt: new Date(dto.updatedAt),
   };
 }
 
