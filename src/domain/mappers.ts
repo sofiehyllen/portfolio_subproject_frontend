@@ -14,8 +14,15 @@
  * 
  */
 
-import type { ActorDto, Paged, SimilarMovieDto, TitleDetailDto, TitleDto, UserDto, NewUserDto, UserBookmarkPersonDto, UserBookmarkTitleDto } from "@api/contracts";
-import type { Actor, Page, SimilarTitle, Title, TitleDetail, User, NewUser, Bookmark } from "./models";
+import type {
+  ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
+  PersonTitleDto, PersonWordDto, RatingHistoryDto, RelatedWordDto, SimilarMovieDto, TitleDetailDto, TitleDto,
+  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserSearchHistoryDto, UserUpdateDto,
+} from "@api/contracts";
+import type {
+  Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
+  PersonWord, Rating, RelatedWord, SearchHistoryEntry, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+} from "./models";
 import { idFromUri } from "./uri";
 
 /**
@@ -57,6 +64,19 @@ export function toTitleDetail(dto: TitleDetailDto): TitleDetail {
       job: credit.job,
       characters: credit.characters,
     })),
+  };
+}
+
+/**
+ * Converts a title in a search result from the backend into a `TitleSummary`.
+ * @param dto - The title as sent by the backend.
+ * @returns The title, with a plain id.
+ */
+export function toTitleSummary(dto: TitleSummaryDto): TitleSummary {
+  return {
+    id: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    startYear: dto.startYear,
   };
 }
 
@@ -112,6 +132,26 @@ export function toNewUserDto(user: NewUser): NewUserDto {
 }
 
 /**
+ * Turns profile changes into the body of `PATCH /api/users/{uconst}`.
+ * Fields left out of `changes` stay out of the body, so the backend keeps them.
+ */
+export function toUserUpdateDto(changes: UserUpdate): UserUpdateDto {
+  const dto: UserUpdateDto = {};
+  if (changes.firstName !== undefined) dto.firstName = changes.firstName;
+  if (changes.lastName !== undefined) dto.lastName = changes.lastName;
+  if (changes.email !== undefined) dto.email = changes.email;
+  return dto;
+}
+
+/** Turns a password change into the body of `PUT /api/users/{uconst}/password`. */
+export function toPasswordUpdateDto(change: PasswordChange): PasswordUpdateDto {
+  return {
+    currentPassword: change.currentPassword,
+    newPassword: change.newPassword,
+  };
+}
+
+/**
  * Converts a similar movie from the backend into a `SimilarTitle`.
  * @param dto - The similar movie as sent by the backend.
  * @returns The title with its plain id, plus the similarity fields.
@@ -159,4 +199,115 @@ export function toPersonBookmark(dto: UserBookmarkPersonDto): Bookmark {
     name: dto.primaryName,
     createdAt: new Date(dto.createdAt),
   };
+}
+
+/**
+ * Converts an entry in the user's rating history from the backend into a `Rating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `lastChange` as a `Date`.
+ */
+export function toRating(dto: RatingHistoryDto): Rating {
+  return {
+    id: idFromUri(dto.title),
+    primaryTitle: dto.primaryTitle,
+    rating: dto.rating,
+    lastChange: new Date(dto.lastChange),
+  };
+}
+
+/**
+ * Converts the user's rating of one title from the backend into a `UserRating`.
+ * @param dto - The rating as sent by the backend.
+ * @returns The rating, with the title's plain id and `updatedAt` as a `Date`.
+ */
+export function toUserRating(dto: UserRatingDto): UserRating {
+  return {
+    titleId: idFromUri(dto.title),
+    rating: dto.rating,
+    updatedAt: new Date(dto.updatedAt),
+  };
+}
+
+/**
+ * Converts a person from the backend into a `Person`.
+ * @param dto - The person as sent by the backend.
+ * @returns The person, with a plain id and `name` in place of `primaryName`.
+ */
+export function toPerson(dto: PersonDto): Person {
+  return {
+    id: idFromUri(dto.url),
+    name: dto.primaryName,
+    birthYear: dto.birthYear,
+    deathYear: dto.deathYear,
+    nameRating: dto.avgNameRating,
+    professions: dto.professions,
+  };
+}
+
+/**
+ * Converts a full person from the backend into a `PersonDetail`.
+ * @param dto - The person with roles and known-for titles, as sent by the backend.
+ * @returns The person, with the known-for titles mapped like any other title.
+ */
+export function toPersonDetail(dto: PersonDetailDto): PersonDetail {
+  return {
+    ...toPerson(dto),
+    roles: dto.roles,
+    knownFor: dto.knownFor.map(toTitle),
+  };
+}
+
+/**
+ * Converts a title credit of a person from the backend into a `PersonCredit`.
+ * @param dto - The credit as sent by the backend.
+ * @returns The credit, with the title's plain id (tconst) in place of the URL.
+ */
+export function toPersonCredit(dto: PersonTitleDto): PersonCredit {
+  return {
+    titleId: idFromUri(dto.url),
+    primaryTitle: dto.primaryTitle,
+    category: dto.category,
+    job: dto.job,
+    characters: dto.characters,
+  };
+}
+
+/**
+ * Converts a co-player from the backend into a `CoPlayer`.
+ * @param dto - The co-player as sent by the backend.
+ * @returns The co-player, with a plain id and `name` in place of `primaryName`.
+ */
+export function toCoPlayer(dto: CoPlayerDto): CoPlayer {
+  return { id: idFromUri(dto.url), name: dto.primaryName, frequency: dto.frequency };
+}
+
+/**
+ * Converts a person word from the backend into a `PersonWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ */
+export function toPersonWord(dto: PersonWordDto): PersonWord {
+  return { word: dto.word, frequency: dto.frequency };
+}
+
+/**
+ * Converts a search history entry from the backend into a `SearchHistoryEntry`.
+ * @param dto - The entry as sent by the backend.
+ * @returns The entry, with a plain id and `createdAt` as a `Date`.
+ */
+export function toSearchHistoryEntry(dto: UserSearchHistoryDto): SearchHistoryEntry {
+  return {
+    id: idFromUri(dto.url),
+    search: dto.searchString,
+    createdAt: new Date(dto.createdAt),
+  };
+}
+
+/**
+ * Converts a related word from the backend into a `RelatedWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ * @param dto - The related word as sent by the backend.
+ * @returns The word and how many matching titles it is indexed for.
+ */
+export function toRelatedWord(dto: RelatedWordDto): RelatedWord {
+  return { word: dto.word, count: dto.count };
 }

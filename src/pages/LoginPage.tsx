@@ -5,9 +5,9 @@ import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
-import { ApiError } from "@api/http";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
+import { LoginError } from "../domain/services/auth";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -39,8 +39,8 @@ export default function LoginPage() {
       await login(username, password); // sets user → the line above redirects
     } catch (err) {
       setError(
-        err instanceof ApiError && err.status === 401
-          ? "Wrong username or password."
+        err instanceof LoginError
+          ? err.message
           : "Could not log in. Please try again.",
       );
     } finally {

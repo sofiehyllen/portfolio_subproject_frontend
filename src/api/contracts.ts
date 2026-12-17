@@ -105,11 +105,11 @@ export interface PersonDto {
 /**
  * One person in full as sent to clients: the list fields plus roles and known-for titles.
  * @property roles    - Distinct credit categories, alphabetical.
- * @property knownFor - Titles the person is known for, each with its URL and name.
+ * @property knownFor - Titles the person is known for, in full, alphabetical.
  */
 export interface PersonDetailDto extends PersonDto {
   roles:    string[];
-  knownFor: { url: string; primaryTitle: string }[];
+  knownFor: TitleDto[];
 }
 
 
@@ -182,6 +182,26 @@ export interface NewUserDto {
   username:  string;
   email:     string;
   password:  string;
+}
+
+/**
+ * The request body of `PATCH /api/users/{uconst}`: only the fields to change,
+ * at least one. The username cannot be changed, and the password has its own endpoint.
+ */
+export interface UserUpdateDto {
+  firstName?: string;
+  lastName?:  string;
+  email?:     string;
+}
+
+/**
+ * The request body of `PUT /api/users/{uconst}/password`.
+ * @property currentPassword - Checked by the backend; wrong gives 403.
+ * @property newPassword     - In plain text; must follow the password rules.
+ */
+export interface PasswordUpdateDto {
+  currentPassword: string;
+  newPassword:     string;
 }
 
 /**
@@ -275,7 +295,7 @@ export interface UserSearchHistoryDto {
   createdAt:    string;
 }
 
-// ── Paging ────────────────────────────────────────────────────────────
+// ── Paging ────────────────────────────────────────────────────────────────────
 
 /**
  * The response body of every list endpoint.
@@ -304,10 +324,60 @@ export interface PageRequest {
   offset?: number;
 }
 
+// ── Sorting and filtering ─────────────────────────────────────────────────────
+
 /** Browsing parameters for `GET /api/titles` (no search). */
 export interface TitleBrowseParams extends PageRequest {
   sort?: "title" | "year" | "rating" | "votes" | "runtime";
   order?: "asc" | "desc";
   genre?: string;      // case-insensitive; unknown gives an empty list
   titleType?: string;  // e.g. "movie", "tvSeries"
+}
+
+
+// ── Search ────────────────────────────────────────────────────────────────────
+
+/** Parameters for the substring search `GET /api/titles?text=...`. */
+export interface TitleSearchParams extends PageRequest {
+  text: string;
+}
+
+/** Parameters for the name search `GET /api/persons?name=...`. */
+export interface PersonSearchParams extends PageRequest {
+  name: string;          // 1-100 characters
+  actorsOnly?: boolean;  // the backend defaults to false
+}
+
+/** The keyword match modes of `GET /api/titles?keywords=...`. 
+ * Also used at runtime, e.g. to check a value from the URL. */
+export const KEYWORD_MATCHES = ["all", "any", "weighted"] as const;
+/** How keywords are combined: `all`, `any` or `weighted`. */
+export type KeywordMatch = typeof KEYWORD_MATCHES[number];
+
+/** Parameters for the keyword search `GET /api/titles?keywords=...`. */
+export interface TitleKeywordSearchParams extends PageRequest {
+  keywords: string;      // comma separated: 1-10 words, each 1-50 characters
+  match?: KeywordMatch;  // the backend defaults to "weighted"
+}
+
+/** The fields of the structured search `GET /api/titles?title=...&plot=...&character=...&person=...`.
+ * Also used at runtime, e.g. to read them from the URL. */
+export const STRUCTURED_FIELDS = ["title", "plot", "character", "person"] as const;
+/** One field of the structured search. */
+export type StructuredField = typeof STRUCTURED_FIELDS[number];
+/** The text of each structured-search field; `""` means the field is not used. */
+export type StructuredSearchFields = Record<StructuredField, string>;
+
+/** Parameters for the structured search. At least one field must have text, each at most 100 characters.
+ * Blank fields are ignored by the backend. */
+export interface TitleStructuredSearchParams extends PageRequest, Partial<StructuredSearchFields> {}
+
+/**
+ * A word associated with the titles that match all the given words, as sent to clients.
+ * @property word  - The word.
+ * @property count - How many of the matching titles the word is indexed for.
+ */
+export interface RelatedWordDto {
+  word:  string;
+  count: number;
 }

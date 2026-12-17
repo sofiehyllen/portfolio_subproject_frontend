@@ -98,6 +98,16 @@ export interface User {
 }
 
 /**
+ * A title in a search result: only what a result list needs.
+ * @property id - The tconst, used in routes like `/titles/:id`.
+ */
+export interface TitleSummary {
+  id: string;
+  primaryTitle: string;
+  startYear: number | null;
+}  
+
+/**
  * What it takes to create an account: the sign-up form's fields.
  * @property password - In plain text; only ever sent to the backend.
  */
@@ -107,6 +117,22 @@ export interface NewUser {
   username: string;
   email: string;
   password: string;
+}
+
+/**
+ * Changes to a user's profile: only the fields that changed. The username
+ * cannot be changed, and the password is changed with `PasswordChange`.
+ */
+export type UserUpdate = Partial<Pick<User, "firstName" | "lastName" | "email">>;
+
+/**
+ * What it takes to change the password.
+ * @property currentPassword - The password the user has now, in plain text.
+ * @property newPassword     - The new password, in plain text.
+ */
+export interface PasswordChange {
+  currentPassword: string;
+  newPassword: string;
 }
 
 /**
@@ -129,7 +155,68 @@ export interface Actor {
   name: string;
   nameRating: number | null;
 }
-  
+
+/**
+ * The app's internal representation of a person.
+ * @property id          - The nconst, used in routes like `/persons/:id`.
+ * @property name        - The person's name.
+ * @property nameRating  - The person's name rating (1-D.7), or `null`.
+ * @property professions - Profession names, alphabetical.
+ */
+export interface Person {
+  id: string;
+  name: string;
+  birthYear: number | null;
+  deathYear: number | null;
+  nameRating: number | null;
+  professions: string[];
+}
+
+/**
+ * One person in full, as shown on their person page.
+ * @property roles    - Distinct credit categories, alphabetical.
+ * @property knownFor - Titles the person is known for, alphabetical.
+ */
+export interface PersonDetail extends Person {
+  roles: string[];
+  knownFor: Title[];
+}
+
+/**
+ * One title credit of a person: a title and what the person did on it.
+ * @property titleId    - The tconst, used in routes like `/titles/:id`.
+ * @property category   - Credit category, e.g. `actor` or `director`.
+ * @property job        - Job description, or `null`.
+ * @property characters - Characters played; empty when none.
+ */
+export interface PersonCredit {
+  titleId: string;
+  primaryTitle: string;
+  category: string;
+  job: string | null;
+  characters: string[];
+}
+
+/**
+ * A person who shares titles with another person.
+ * @property id        - The nconst, used in routes like `/persons/:id`.
+ * @property frequency - Number of titles the two share.
+ */
+export interface CoPlayer {
+  id: string;
+  name: string;
+  frequency: number;
+}
+
+/**
+ * A word associated with a person's titles.
+ * @property frequency - How often the word occurs.
+ */
+export interface PersonWord {
+  word: string;
+  frequency: number;
+}
+
 /**
  * A user's bookmark of a title or a person. Both kinds share this one shape,
  * so the UI can list them the same way.
@@ -144,4 +231,53 @@ export interface Bookmark {
   id: string;
   name: string;
   createdAt: Date;
+}
+
+/**
+ * One search in a user's search history.
+ * @property id        - The sconst, used to delete the entry.
+ * @property search    - The search as the backend logged it.
+ * @property createdAt - When the search was made.
+ */
+export interface SearchHistoryEntry {
+  id: string;
+  search: string;
+  createdAt: Date;
+}
+
+/**
+ * A word associated with the titles that match all the given words.
+ * @property word  - The word.
+ * @property count - How many of the matching titles the word is indexed for.
+ */
+export interface RelatedWord {
+  word: string;
+  count: number;
+}
+
+/**
+ * A user's active rating of a title, as shown in the rating history.
+ * @property id           - The tconst of the rated title, used in routes like
+ *                          `/titles/:id` and to remove the rating.
+ * @property primaryTitle - Name of the title.
+ * @property rating       - The user's rating, 1–10.
+ * @property lastChange   - When the rating was given or last changed.
+ */
+export interface Rating {
+  id: string;
+  primaryTitle: string;
+  rating: number;
+  lastChange: Date;
+}
+
+/**
+ * The logged-in user's active rating of one title, as shown on the title page.
+ * @property titleId   - The tconst of the rated title.
+ * @property rating    - The user's rating, 1–10.
+ * @property updatedAt - When the rating was given or last changed.
+ */
+export interface UserRating {
+  titleId: string;
+  rating: number;
+  updatedAt: Date;
 }
