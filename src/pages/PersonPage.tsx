@@ -15,6 +15,7 @@ import TitleCard from "../components/titles/TitleCard";
 import PersonWords from "../components/persons/PersonWords";
 import { formatCategory } from "../domain/formatting";
 import BookmarkButton from "../components/bookmarks/BookmarkButton";
+import ErrorMessage from "../components/common/ErrorMessage";
 
 /** Formats the life span as e.g. `1940–2024` or `Born 1940`. */
 function formatLifeSpan(birth: number | null, death: number | null): string | null {
@@ -29,7 +30,7 @@ function formatLifeSpan(birth: number | null, death: number | null): string | nu
 export default function PersonPage() {
   const { id } = useParams(); // nconst, e.g. nm0000008
   const [person, setPerson] = useState<PersonDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Fetch the person again whenever the id in the URL changes, e.g. after
   // clicking a co-player.
@@ -38,11 +39,11 @@ export default function PersonPage() {
     let stale = false;
     getPerson(id)
       .then(dto => { if (!stale) { setPerson(toPersonDetail(dto)); setError(null); } })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [id]);
 
-  if (error) return <p className="mt-4">{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} className="mt-4" />;
   if (!person) return <Spinner animation="border" role="status" className="mt-4" />;
 
   // The line under the heading, e.g. `1940–2024 · Actor, Producer`; missing facts are left out.
