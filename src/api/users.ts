@@ -24,7 +24,7 @@ export function register(user: NewUserDto): Promise<UserDto> {
  * @throws {ApiError} 400 on invalid fields, 409 when the email is taken.
  */
 export function updateUser(uconst: string, changes: UserUpdateDto): Promise<UserDto> {
-  return request<UserDto>(`/api/users/${encodeURIComponent(uconst)}`, {
+  return request<UserDto>(`/api/users/${uconst}`, {
     method: "PATCH",
     body: JSON.stringify(changes),
   });
@@ -36,7 +36,7 @@ export function updateUser(uconst: string, changes: UserUpdateDto): Promise<User
  * @throws {ApiError} 400 when the new password breaks the rules, 403 when the current one is wrong.
  */
 export function changePassword(uconst: string, body: PasswordUpdateDto): Promise<void> {
-  return request<void>(`/api/users/${encodeURIComponent(uconst)}/password`, {
+  return request<void>(`/api/users/${uconst}/password`, {
     method: "PUT",
     body: JSON.stringify(body),
   });
@@ -49,5 +49,5 @@ export function changePassword(uconst: string, body: PasswordUpdateDto): Promise
  * @throws {ApiError} 401 when not logged in, 403 for another user's account.
  */
 export function deleteUser(uconst: string): Promise<void> {
-  return request<void>(`/api/users/${encodeURIComponent(uconst)}`, { method: "DELETE" });
+  return request<void>(`/api/users/${uconst}`, { method: "DELETE" });
 }

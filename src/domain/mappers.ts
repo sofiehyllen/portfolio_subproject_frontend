@@ -17,11 +17,11 @@
 import type {
   ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
   PersonTitleDto, PersonWordDto, RatingHistoryDto, RelatedWordDto, SimilarMovieDto, TitleDetailDto, TitleDto,
-  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserUpdateDto,
+  TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserSearchHistoryDto, UserUpdateDto,
 } from "@api/contracts";
 import type {
   Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
-  PersonWord, Rating, RelatedWord, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+  PersonWord, Rating, RelatedWord, SearchHistoryEntry, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
 } from "./models";
 import { idFromUri } from "./uri";
 
@@ -290,6 +290,18 @@ export function toPersonWord(dto: PersonWordDto): PersonWord {
 }
 
 /**
+ * Converts a search history entry from the backend into a `SearchHistoryEntry`.
+ * @param dto - The entry as sent by the backend.
+ * @returns The entry, with a plain id and `createdAt` as a `Date`.
+ */
+export function toSearchHistoryEntry(dto: UserSearchHistoryDto): SearchHistoryEntry {
+  return {
+    id: idFromUri(dto.url),
+    search: dto.searchString,
+    createdAt: new Date(dto.createdAt),
+  };
+}
+
  * Converts a related word from the backend into a `RelatedWord`.
  * The fields have the same names today, but the UI should not rely on that.
  * @param dto - The related word as sent by the backend.

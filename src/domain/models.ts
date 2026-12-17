@@ -234,6 +234,17 @@ export interface Bookmark {
 }
 
 /**
+ * One search in a user's search history.
+ * @property id        - The sconst, used to delete the entry.
+ * @property search    - The search as the backend logged it.
+ * @property createdAt - When the search was made.
+ */
+export interface SearchHistoryEntry {
+  id: string;
+  search: string;
+  createdAt: Date;
+}
+
  * A word associated with the titles that match all the given words.
  * @property word  - The word.
  * @property count - How many of the matching titles the word is indexed for.
@@ -242,6 +253,7 @@ export interface RelatedWord {
   word: string;
   count: number;
 }
+
 /**
  * A user's active rating of a title, as shown in the rating history.
  * @property id           - The tconst of the rated title, used in routes like

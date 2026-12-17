@@ -73,7 +73,7 @@ async function tmdbRequest<T>(path: string, params: Record<string, string> = {})
  * @param imdbId - A person's (nconst, e.g. `nm0000229`) or title's (tconst, e.g. `tt0111161`) IMDb id.
  */
 export function findByImdbId(imdbId: string): Promise<TmdbFindDto> {
-  return tmdbRequest(`/find/${encodeURIComponent(imdbId)}`, { external_source: "imdb_id" });
+  return tmdbRequest(`/find/${imdbId}`, { external_source: "imdb_id" });
 }
 
 /**
