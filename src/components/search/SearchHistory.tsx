@@ -5,24 +5,24 @@ import { useEffect, useState } from "react";
 import { Button, Table } from "react-bootstrap";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { clearSearchHistory, getSearchHistory, removeSearchHistoryEntry } from "@api/searchHistory";
-import { useAuth } from "../../auth/AuthContext";
 import { toPage, toSearchHistoryEntry } from "../../domain/mappers";
 import type { Page, SearchHistoryEntry } from "../../domain/models";
 import { offsetOf, pageNumber } from "../../domain/paging";
 import Pagination from "../common/Pagination";
 
 /**
- * @property limit - Searches per page; defaults to 10.
+ * @property userId - The logged-in user's uconst; render this only for a logged-in user.
+ * @property limit  - Searches per page; defaults to 10.
  */
 interface SearchHistoryProps {
+  userId: string;
   limit?: number;
 }
 
 /**
  * Shows the newest searches of the logged-in user, each with its date and a
  * button that deletes it, plus a button that clears the whole history.
- * Renders nothing until a user is logged in. Shows the error message instead
- * if loading fails.
+ * Shows the error message instead if loading fails.
  *
  * The history is fetched when the component mounts, not after each search:
  * a new search shows up the next time the search page is opened or reloaded.
@@ -31,8 +31,7 @@ interface SearchHistoryProps {
  * search replaces the search page's URL, which would reset the page anyway,
  * and a URL change must not fetch the history again.
  */
-export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
-  const { user } = useAuth();
+export default function SearchHistory({ userId, limit = 10 }: SearchHistoryProps) {
   /** The 1-based page number being shown. */
   const [pageNo, setPageNo] = useState(1);
   const [page, setPageData] = useState<Page<SearchHistoryEntry> | null>(null);
@@ -44,17 +43,12 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
   /** Shown above the table when a deletion fails; the table itself stays. */
   const [removeError, setRemoveError] = useState<string | null>(null);
 
-  const userId = user?.id;
-
   // Fetch on mount, whenever the user or the page changes, and after a deletion.
   useEffect(() => {
-    if (!userId) return;
     getSearchHistory(userId, { limit, offset: offsetOf(pageNo, limit) })
       .then(dto => { setPageData(toPage(dto, toSearchHistoryEntry)); setError(null); })
       .catch(err => setError(err.message));
   }, [userId, limit, pageNo, reloads]);
-
-  if (!userId) return null;
 
   /**
    * Runs a deletion, then shows `nextPage` (fetching it again if it is the
@@ -73,7 +67,7 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
   }
 
   function handleRemove(entry: SearchHistoryEntry) {
-    if (!userId || !page) return;
+    if (!page) return;
     // Removing the only entry on a later page would leave it empty, so go one page back.
     // Otherwise fetch this page again, so the next entry moves up.
     const nextPage = page.items.length === 1 && page.offset > 0 ? pageNumber(page) - 1 : pageNo;
@@ -81,7 +75,6 @@ export default function SearchHistory({ limit = 10 }: SearchHistoryProps) {
   }
 
   function handleClear() {
-    if (!userId) return;
     runRemoval("all", clearSearchHistory(userId), 1);
   }
 

@@ -108,10 +108,10 @@ export default function SearchPage() {
           </Tabs>
         </Col>
 
-        {/* Only for a logged-in user*/}
+        {/* Only for a logged-in user */}
         {user && (
           <Col lg={4} className="mt-4 mt-lg-0">
-            <SearchHistory />
+            <SearchHistory userId={user.id} />
           </Col>
         )}
       </Row>
