@@ -65,7 +65,7 @@ async function fetchPersonPhotoUrl(personId: string): Promise<string | null> {
   const first = images.profiles?.[0];
 
   // Turn the image's file path into a full URL
-  return first ? imageUrl(first.file_path) : null;
+  return first ? imageUrl("profile", first.file_path) : null;
 }
 
 /**

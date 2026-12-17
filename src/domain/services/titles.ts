@@ -59,7 +59,7 @@ function findTitleOnTmdb(titleId: string, titleType: string): Promise<TmdbFindTi
  */
 export async function getTitlePosterUrl(titleId: string, titleType: string): Promise<string | null> {
   const match = await findTitleOnTmdb(titleId, titleType);
-  return match?.poster_path ? imageUrl(match.poster_path, "w342") : null;
+  return match?.poster_path ? imageUrl("poster", match.poster_path) : null;
 }
 
 /**
@@ -71,7 +71,7 @@ export async function getTitlePosterUrl(titleId: string, titleType: string): Pro
  */
 export async function getTitleBackdropUrl(titleId: string, titleType: string): Promise<string | null> {
   const match = await findTitleOnTmdb(titleId, titleType);
-  return match?.backdrop_path ? imageUrl(match.backdrop_path, "w1280") : null;
+  return match?.backdrop_path ? imageUrl("backdrop", match.backdrop_path) : null;
 }
 
 /**
