@@ -6,10 +6,21 @@
  * to the backend, carry the login cookie, and have their responses and errors 
  * handled in the same way.
  *
- * A failed request is turned into an `ApiError` carrying the status code and
- * the backend's error message, so the layers above can react to it (e.g.
- * show a login page on 401) without knowing anything about HTTP responses.
+ * Every way a request can fail is turned into an `ApiError`, so the layers
+ * above only ever have to catch one kind of error. They can react to its
+ * status (e.g. show a login page on 401) without knowing anything about
+ * HTTP responses. The four ways a request can fail, and their status:
+ * 1. No response at all (network down, server down, CORS refused):
+ *    `fetch` rejects. Status `NETWORK_ERROR` (0).
+ * 2. A response with a status outside 200–299: its own status, with the
+ *    backend's error message when the body has one.
+ * 3. A successful response whose body is not valid JSON: its own (2xx)
+ *    status, so the caller can tell it apart from 1 and 2.
+ * 4. A body that is JSON but not what the endpoint promises: not checked;
+ *    the body is only cast to the type the caller expects.
  *
+ * `fetchOrThrow()` and `readJson()` handle 1 and 3. They are exported so
+ * `tmdb.ts` handles its failures in the same way.
  */
 
 const BASE_URL = import.meta.env.VITE_API_URL;
@@ -40,8 +51,16 @@ export interface ErrorDto {
 }
 
 /**
- * Thrown by `request()` when the backend answers with a non-2xx status.
- * @property status - HTTP status code of the response, e.g. `401` or `404`.
+ * The status of an `ApiError` when no response arrived at all. Not a real
+ * HTTP status: HTTP statuses start at 100.
+ */
+export const NETWORK_ERROR = 0;
+
+/**
+ * Thrown by `request()` when a request fails in any way (see the top of this file).
+ * @property status - HTTP status code of the response, e.g. `401` or `404`;
+ *                    `NETWORK_ERROR` (0) when no response arrived; a 2xx
+ *                    status when the response body is not valid JSON.
  */
 export class ApiError extends Error {
   status: number;
@@ -50,6 +69,33 @@ export class ApiError extends Error {
     super(message);
     this.status = status;
     this.name = "Api Error";
+  }
+}
+
+/**
+ * Calls `fetch` and turns a request that gets no response into an `ApiError`.
+ * `fetch` rejects (with a `TypeError`) only when no response arrives: the
+ * network or server is down, or the browser refused the response (CORS).
+ * A response with an error status still resolves.
+ * @throws {ApiError} With status `NETWORK_ERROR` when no response arrives.
+ */
+export async function fetchOrThrow(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new ApiError(NETWORK_ERROR, "Could not reach the server.");
+  }
+}
+
+/**
+ * Parses the body of a successful response as JSON.
+ * @throws {ApiError} With the response's status when the body is not valid JSON.
+ */
+export async function readJson<T>(res: Response): Promise<T> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new ApiError(res.status, "The server sent a response that could not be read.");
   }
 }
 
@@ -64,7 +110,7 @@ export class ApiError extends Error {
  * @param path    - Path on the backend, e.g. `/api/titles`.
  * @param options - Passed on to `fetch`; `body` must already be a JSON string.
  * @returns The parsed response body, or `undefined` for `204 No Content`.
- * @throws {ApiError} When the response status is not 2xx.
+ * @throws {ApiError} When the request fails in any way (see the top of this file).
  *
  */
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -72,7 +118,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   headers.set("Accept", "application/json");
   if (options.body) headers.set("Content-Type", "application/json");
 
-  const res = await fetch(BASE_URL + path, {
+  const res = await fetchOrThrow(BASE_URL + path, {
     ...options,
     headers,
     credentials: "include", // send and receive the jwt cookie cross-origin if exists
@@ -80,14 +126,19 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 
   if (!res.ok) { // check if response code is 200-299
     if (res.status === 401 && path !== "/api/auth/token") onUnauthorized?.();
-    const body: ErrorDto = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.message ?? res.statusText);
+    // The body may be missing, not JSON, or JSON without a message (e.g. from a proxy).
+    const body: ErrorDto | null = await res.json().catch(() => null);
+    // statusText is empty over HTTP/2, so fall back to the status code.
+    const message = typeof body?.message === "string"
+      ? body.message
+      : res.statusText || `Request failed with status ${res.status}.`;
+    throw new ApiError(res.status, message);
   }
 
   // 204 No Content: logout, bookmarks/ratings (PUT/DELETE), deletes
   if (res.status === 204) return undefined as T;
 
-  return res.json() as Promise<T>;
+  return readJson<T>(res);
 }
 
 /**

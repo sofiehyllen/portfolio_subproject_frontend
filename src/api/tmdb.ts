@@ -8,7 +8,7 @@
  * by its IMDb id (tconst), and `/find` already includes its poster path.
  *
  */
-import { ApiError } from "./http";
+import { ApiError, fetchOrThrow, readJson } from "./http";
 
 const TMDB_URL = "https://api.themoviedb.org/3";
 const IMAGE_URL = "https://image.tmdb.org/t/p";
@@ -50,22 +50,28 @@ export type ProfileSize = "w45" | "w185" | "h632" | "original";
 
 /**
  * Sends a GET request to TMDB and returns the parsed JSON response.
- * @throws {ApiError} When the response status is not 2xx.
+ * Failures become `ApiError`s in the same way as in `http.ts`.
+ * @throws {ApiError} When the request fails in any way: no response
+ *                    (status `NETWORK_ERROR`), a non-2xx status, or a body
+ *                    that is not valid JSON.
  */
 async function tmdbRequest<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   if (!API_KEY) throw new Error("VITE_TMDB_API_KEY is not set");
 
   const query = new URLSearchParams({ ...params, api_key: API_KEY });
   // Default credentials ("same-origin"): no cookie is sent to TMDB.
-  const res = await fetch(`${TMDB_URL}${path}?${query}`, {
+  const res = await fetchOrThrow(`${TMDB_URL}${path}?${query}`, {
     headers: { Accept: "application/json" },
   });
 
   if (!res.ok) {
-    const body: { status_message?: string } = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.status_message ?? res.statusText);
+    const body: { status_message?: unknown } | null = await res.json().catch(() => null);
+    const message = typeof body?.status_message === "string"
+      ? body.status_message
+      : res.statusText || `TMDB request failed with status ${res.status}.`;
+    throw new ApiError(res.status, message);
   }
-  return res.json() as Promise<T>;
+  return readJson<T>(res);
 }
 
 /**
