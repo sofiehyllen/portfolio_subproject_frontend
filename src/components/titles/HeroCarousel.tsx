@@ -2,23 +2,20 @@
  * HeroCarousel: the slideshow at the top of the homepage, showing a few top
  * picks. Built on react-bootstrap's Carousel.
  *
- * The picks are the highest rated of the most-voted titles. Sorting by rating
- * alone would give unknown titles with a perfect score from ten votes.
+ * Part of the presentation layer. Which titles are picked is a rule, so that
+ * is decided by `getTopPicks()` in the title services; this component only
+ * shows the result.
  */
 import { useEffect, useState } from "react";
 import { Carousel } from "react-bootstrap";
 import { FaStar } from "react-icons/fa";
 import { Link } from "react-router";
-import { getTitles } from "@api/titles";
-import { toTitle } from "../../domain/mappers";
 import type { Title } from "../../domain/models";
-import { getTitleBackdropUrl } from "../../domain/services/titles";
+import { getTitleBackdropUrl, getTopPicks } from "../../domain/services/titles";
 import "./HeroCarousel.css";
 
 /** Number of slides. */
 const SLIDE_COUNT = 4;
-/** How many of the most-voted titles to pick the slides from. */
-const CANDIDATE_COUNT = 50;
 
 /** A slide's wide background image; nothing while it loads or when TMDB has none. */
 function HeroBackdrop({ titleId, titleType }: { titleId: string; titleType: string }) {
@@ -37,12 +34,9 @@ export default function HeroCarousel() {
   const [titles, setTitles] = useState<Title[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    getTitles({ sort: "votes", order: "desc", limit: CANDIDATE_COUNT })
-      .then(dto => {
-        const byRating = dto.items.map(toTitle).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-        setTitles(byRating.slice(0, SLIDE_COUNT));
-      })
+    useEffect(() => {
+    getTopPicks(SLIDE_COUNT)
+      .then(setTitles)
       .catch(err => setError(err.message));
   }, []);
 

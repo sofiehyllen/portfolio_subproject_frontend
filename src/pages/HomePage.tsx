@@ -3,16 +3,12 @@ import TitlesCardRow from "../components/titles/TitlesCardRow";
 import PopularActorsCardRow from "../components/persons/PopularActorsCardRow";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
 
-/** Picks one item at random. */
-
 export default function HomePage() {
   return (
-    <>
+    <section>
       {/* For screen readers only; visually the slideshow opens the page */}
       <h1 className="visually-hidden">Home</h1>
-
       <HeroCarousel />
-
       {/* One "most votes" row per title type; "See all" goes to its browse page */}
       {TITLE_CATEGORIES.map(c => (
         <TitlesCardRow
@@ -25,11 +21,8 @@ export default function HomePage() {
           seeAllTo={`/${c.path}`}
         />
       ))}
-
       {/* Lead actors from the most-voted titles */}
       <PopularActorsCardRow />
-
-
-    </>
+    </section>
   );
 }
