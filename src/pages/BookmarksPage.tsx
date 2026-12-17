@@ -12,7 +12,7 @@ export default function BookmarksPage() {
       if (key === "persons") next.set("tab", "persons");
       else next.delete("tab");
       return next;
-    });
+    }); // only the query string changes, so Layout keeps the scroll position
   }
 
   return (
