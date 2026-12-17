@@ -15,6 +15,7 @@ import { toPage, toTitle, toTitleSummary } from "../../domain/mappers";
 import type { Page, TitleSummary } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface TitlesListProps {
   text?: string;
@@ -68,7 +69,7 @@ function loadPage(query: TitleQuery): Promise<Page<TitleSummary>> {
 function TitlesList({ text, keywords, match, structured, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);
   const [page, setPageData] = useState<Page<TitleSummary> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Keywords joined into one string
   const keywordList = keywords !== undefined && keywords.length > 0 ? keywords.join(",") : undefined;
@@ -88,10 +89,10 @@ function TitlesList({ text, keywords, match, structured, genre, titleType, sort,
     const structuredQuery = isStructured ? { title, plot, character, person } : undefined;
     loadPage({ text, keywords: keywordList, match, structured: structuredQuery, offset, limit, genre, titleType, sort, order })
       .then(p => { setPageData(p); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [text, keywordList, match, isStructured, title, plot, character, person, offset, limit, genre, titleType, sort, order]);
 
-  if (error) return <p>{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} />;
   if (!page) return <p>Loading…</p>;
   if (page.items.length === 0) return <p>No titles found.</p>;
 
