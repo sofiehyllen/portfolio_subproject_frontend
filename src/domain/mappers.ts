@@ -255,6 +255,12 @@ export function toPersonWord(dto: PersonWordDto): PersonWord {
   return { word: dto.word, frequency: dto.frequency };
 }
 
+/**
+ * Converts a related word from the backend into a `RelatedWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ * @param dto - The related word as sent by the backend.
+ * @returns The word and how many matching titles it is indexed for.
+ */
 export function toRelatedWord(dto: RelatedWordDto): RelatedWord {
   return { word: dto.word, count: dto.count };
 }
