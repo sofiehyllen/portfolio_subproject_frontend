@@ -70,12 +70,16 @@ export default function TitlePage() {
       .catch(err => setError(err));
   }, [id]);
 
-    /** Fetches the title again, e.g. after the user's rating changed its average. */
+  /**
+   * Fetches the title again, e.g. after the user's rating changed its average.
+   * A failure keeps the title already shown: the rating itself was saved, and
+   * only the average and votes stay out of date until the page is reloaded.
+   */
   function refreshTitle() {
     if (!id) return;
     getTitle(id)
       .then(dto => setTitle(toTitleDetail(dto)))
-      .catch(err => setError(err));
+      .catch(console.error);
   }
 
   if (error !== null) return <ErrorMessage error={error} className="mt-4" />;
