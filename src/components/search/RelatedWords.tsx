@@ -8,6 +8,7 @@ import { Button } from "react-bootstrap";
 import { getRelatedWords } from "@api/words";
 import { toRelatedWord } from "../../domain/mappers";
 import type { RelatedWord } from "../../domain/models";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface RelatedWordsProps {
   words: string[];
@@ -17,7 +18,7 @@ interface RelatedWordsProps {
 
 export default function RelatedWords({ words, onPick }: RelatedWordsProps) {
   const [related, setRelated] = useState<RelatedWord[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // The array is new on every render, so the effect depends on the joined string.
   const joined = words.join(",");
@@ -25,11 +26,17 @@ export default function RelatedWords({ words, onPick }: RelatedWordsProps) {
   /** Fetches the related words when the search words change. */
   useEffect(() => {
     getRelatedWords(joined.split(","))
-      .then(dto => setRelated(dto.items.map(toRelatedWord)))
-      .catch(err => setError(err.message));
+      .then(dto => { setRelated(dto.items.map(toRelatedWord)); setError(null); })
+      .catch(err => setError(err));
   }, [joined]);
 
-  if (error) return <p className="small text-body-secondary">{error}</p>;
+  if (error !== null) {
+    return (
+      <section className="my-3" aria-label="Related words">
+        <ErrorMessage error={error} />
+      </section>
+    );
+  }
   if (!related || related.length === 0) return null;
 
   return (

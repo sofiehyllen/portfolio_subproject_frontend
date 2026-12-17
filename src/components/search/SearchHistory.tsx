@@ -9,6 +9,7 @@ import { toPage, toSearchHistoryEntry } from "../../domain/mappers";
 import type { Page, SearchHistoryEntry } from "../../domain/models";
 import { offsetOf, pageNumber } from "../../domain/paging";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 
 /**
  * @property userId - The logged-in user's uconst; render this only for a logged-in user.
@@ -22,7 +23,7 @@ interface SearchHistoryProps {
 /**
  * Shows the newest searches of the logged-in user, each with its date and a
  * button that deletes it, plus a button that clears the whole history.
- * Shows the error message instead if loading fails.
+ * Shows an error message if loading or deleting fails.
  *
  * The history is fetched when the component mounts, not after each search:
  * a new search shows up the next time the search page is opened or reloaded.
@@ -35,34 +36,34 @@ export default function SearchHistory({ userId, limit = 10 }: SearchHistoryProps
   /** The 1-based page number being shown. */
   const [pageNo, setPageNo] = useState(1);
   const [page, setPageData] = useState<Page<SearchHistoryEntry> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** Set when loading or deleting fails; shown above the table, or alone while
+   *  there is no table yet. */
+  const [error, setError] = useState<unknown>(null);
   /** Bumped after a deletion, so the effect fetches the history again. */
   const [reloads, setReloads] = useState(0);
   /** The entry being deleted right now, or "all" while clearing; disables the buttons. */
   const [removingId, setRemovingId] = useState<string | null>(null);
-  /** Shown above the table when a deletion fails; the table itself stays. */
-  const [removeError, setRemoveError] = useState<string | null>(null);
 
   // Fetch on mount, whenever the user or the page changes, and after a deletion.
   useEffect(() => {
     getSearchHistory(userId, { limit, offset: offsetOf(pageNo, limit) })
       .then(dto => { setPageData(toPage(dto, toSearchHistoryEntry)); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [userId, limit, pageNo, reloads]);
 
   /**
    * Runs a deletion, then shows `nextPage` (fetching it again if it is the
-   * current page). On failure the table is left as is.
+   * current page). On failure the error is shown and the table is left as is.
    */
   function runRemoval(id: string, removal: Promise<void>, nextPage: number) {
     setRemovingId(id);
     removal
       .then(() => {
-        setRemoveError(null);
+        setError(null);
         if (nextPage === pageNo) setReloads(n => n + 1);
         else setPageNo(nextPage);
       })
-      .catch(err => setRemoveError(err.message))
+      .catch(err => setError(err))
       .finally(() => setRemovingId(null));
   }
 
@@ -89,13 +90,12 @@ export default function SearchHistory({ userId, limit = 10 }: SearchHistoryProps
         )}
       </div>
 
-      {error && <p className="small">{error}</p>}
-      {!error && !page && <p className="small">Loading…</p>}
-      {!error && page && page.items.length === 0 && <p className="small text-muted">No searches yet.</p>}
+      {error !== null && <ErrorMessage error={error} className="small" />}
+      {!page && error === null && <p className="small">Loading…</p>}
+      {page && page.items.length === 0 && <p className="small text-muted">No searches yet.</p>}
 
-      {!error && page && page.items.length > 0 && (
+      {page && page.items.length > 0 && (
         <>
-          {removeError && <p className="small text-danger">{removeError}</p>}
           <Table size="sm" striped hover responsive className="small mb-3">
             <thead>
               <tr>

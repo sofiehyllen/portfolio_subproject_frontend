@@ -20,27 +20,22 @@ interface PopularActorsCardRowProps {
   actorsPerTitle?: number;
 }
 
-export default function PopularActorsCardRow({
-  heading = "Popular actors", titleCount = 10, actorsPerTitle = 3,
-}: PopularActorsCardRowProps) {
+export default function PopularActorsCardRow({ heading = "Popular actors", titleCount = 10, actorsPerTitle = 3 }: PopularActorsCardRowProps) {
   /** `null` until the actors have been fetched. */
   const [actors, setActors] = useState<LeadActor[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
-    // Ignore a response that arrives after the props changed.
-    let stale = false;
     getLeadActorsOfTopTitles(titleCount, actorsPerTitle)
-      .then(items => { if (!stale) setActors(items); })
-      .catch(err => { if (!stale) setError(err.message); });
-    return () => { stale = true; };
+      .then(setActors)
+      .catch(err => setError(err));
   }, [titleCount, actorsPerTitle]);
 
   return (
     <CardRow
       heading={heading}
       items={actors ?? []}
-      loading={actors === null && !error}
+      loading={actors === null && error === null}
       error={error}
       emptyText="No actors found."
       getKey={a => a.id}

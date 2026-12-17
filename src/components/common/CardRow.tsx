@@ -11,6 +11,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import ErrorMessage from "./ErrorMessage";
 import "./CardRow.css";
 
 interface CardRowProps<T> {
@@ -26,8 +27,8 @@ interface CardRowProps<T> {
   seeAllTo?: string;
   /** Shows grey placeholder cards while the items are on their way. */
   loading?: boolean;
-  /** Shows this message instead of the items. */
-  error?: string | null;
+  /** An error caught while loading; shown with `ErrorMessage`. */
+  error?: unknown;
   /** Shown when there are no items. */
   emptyText?: string;
 }
@@ -35,7 +36,7 @@ interface CardRowProps<T> {
 /** Number of grey placeholder cards shown while loading. */
 const SKELETON_COUNT = 6;
 
-function CardRow<T>({
+export default function CardRow<T>({
   heading, items, getKey, renderItem, seeAllTo,
   loading = false, error = null, emptyText = "Nothing here yet.",
 }: CardRowProps<T>) {
@@ -68,8 +69,8 @@ function CardRow<T>({
     if (el) el.scrollBy({ left: direction * el.clientWidth * 0.9, behavior: "smooth" });
   }
 
-  // An error, or the empty text once loading is done.
-  const message = error || (!loading && items.length === 0 ? emptyText : null);
+  /** Loading is done and nothing came back. */
+  const isEmpty = !loading && items.length === 0;
 
   return (
     <section className="CardRow" aria-label={heading}>
@@ -83,8 +84,12 @@ function CardRow<T>({
           <button type="button" className="CardRow-arrow CardRow-arrow-left"
                   aria-label={`Scroll ${heading} left`} onClick={() => scroll(-1)}>‹</button>
         )}
-        {message && <p className="CardRow-message">{message}</p>}
-        {!message && (
+        {/* An error, the empty text, or the cards (grey placeholders while loading) */}
+        {error !== null ? (
+          <ErrorMessage error={error} className="mb-0" />
+        ) : isEmpty ? (
+          <p className="CardRow-message">{emptyText}</p>
+        ) : (
           <ul className="CardRow-track" ref={trackRef} onScroll={updateArrows}>
             {loading
               ? Array.from({ length: SKELETON_COUNT }, (_, i) => (
@@ -103,5 +108,3 @@ function CardRow<T>({
     </section>
   );
 }
-
-export default CardRow;

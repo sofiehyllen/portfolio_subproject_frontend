@@ -12,6 +12,7 @@ import { FaStar } from "react-icons/fa";
 import { Link } from "react-router";
 import type { Title } from "../../domain/models";
 import { getTitleBackdropUrl, getTopPicks } from "../../domain/services/titles";
+import ErrorMessage from "../common/ErrorMessage";
 import "./HeroCarousel.css";
 
 /** Number of slides. */
@@ -32,15 +33,15 @@ function HeroBackdrop({ titleId, titleType }: { titleId: string; titleType: stri
 export default function HeroCarousel() {
   /** `null` until the titles have been fetched. */
   const [titles, setTitles] = useState<Title[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     getTopPicks(SLIDE_COUNT)
       .then(setTitles)
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, []);
 
-  if (error) return <p>{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} />;
   // An empty box of the same height, so the page doesn't jump when the slides arrive.
   if (!titles) return <div className="HeroCarousel-slide rounded" />;
 

@@ -12,6 +12,7 @@ import { toPage, toPerson } from "../../domain/mappers";
 import type { Page, Person } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface PersonsListProps {
   /** The text to find in the persons' names. */
@@ -30,16 +31,16 @@ interface PersonsListProps {
 export default function PersonsList({ name, actorsOnly = false, limit: pageSize = 20 }: PersonsListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);
   const [page, setPageData] = useState<Page<Person> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Fetches again whenever the search or the page changes.
   useEffect(() => {
     searchPersons({ name, actorsOnly, offset, limit })      
-    .then(dto => { setPageData(toPage(dto, toPerson)); setError(null); })
-      .catch(err => setError(err.message));
+      .then(dto => { setPageData(toPage(dto, toPerson)); setError(null); })
+      .catch(err => setError(err));
   }, [name, actorsOnly, offset, limit]);
 
-  if (error) return <p>{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} />;
   if (!page) return <p>Loading…</p>;
   if (page.items.length === 0) return <p>No {actorsOnly ? "actors" : "persons"} found.</p>;
 

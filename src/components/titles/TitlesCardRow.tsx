@@ -25,7 +25,7 @@ interface TitlesCardRowProps {
 
 function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, seeAllTo }: TitlesCardRowProps) {
   const [titles, setTitles] = useState<Title[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     // Ignore a response that arrives after the filters changed (e.g. when
@@ -33,7 +33,7 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
     let stale = false;
     getTitles({ titleType, genre, sort, order, limit })
       .then(dto => { if (!stale) { setTitles(dto.items.map(toTitle)); setError(null); } })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [titleType, genre, sort, order, limit]);
 
@@ -42,7 +42,7 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
       heading={heading}
       seeAllTo={seeAllTo}
       items={titles ?? []}
-      loading={titles === null && !error}
+      loading={titles === null && error === null}
       error={error}
       emptyText="No titles found."
       getKey={t => t.id}

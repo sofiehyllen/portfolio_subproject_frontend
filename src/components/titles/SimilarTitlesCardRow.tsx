@@ -24,14 +24,14 @@ interface SimilarTitlesCardRowProps {
 
 function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps) {
   const [titles, setTitles] = useState<SimilarTitle[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     // Ignore a response that arrives after the component was unmounted.
     let stale = false;
     getSimilarTitles(titleId, { limit })
       .then(dto => { if (!stale) setTitles(dto.items.map(toSimilarTitle)); })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [titleId, limit]);
 
@@ -39,7 +39,7 @@ function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps
     <CardRow
       heading="Similar titles"
       items={titles ?? []}
-      loading={titles === null && !error}
+      loading={titles === null && error === null}
       error={error}
       emptyText="No similar titles found."
       getKey={t => t.id}

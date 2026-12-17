@@ -15,6 +15,7 @@ import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
 import { toUserRating } from "../../domain/mappers";
 import { RATING_MAX, RATING_MIN } from "../../domain/validation";
+import ErrorMessage from "../common/ErrorMessage";
 
 /** The star values offered in the window: 1, 2, …, 10. */
 const STARS = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RATING_MIN + i);
@@ -47,14 +48,18 @@ async function loadRating(userId: string, titleId: string): Promise<number | nul
  * ten stars. Hovering previews a value, clicking a star picks it, and "Save"
  * sends it. "Remove" is shown only when the title is already rated. The
  * button is disabled until the current rating is known.
+ *
+ * One error covers loading and saving. It is shown in the window while the
+ * window is open (a save or remove failed), and below the button otherwise
+ * (loading failed; the button then stays disabled, so the window cannot open).
  */
 export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [rating, setRating] = useState<number | null | undefined>(undefined);
-  /** Error from loading the rating, shown below the button. */
-  const [loadError, setLoadError] = useState<string | null>(null);
+  /** Set when loading, saving or removing the rating fails. */
+  const [error, setError] = useState<unknown>(null);
 
   const [show, setShow] = useState(false);
   /** The value picked in the window; 0 means nothing picked yet. */
@@ -62,7 +67,6 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
   /** The star under the mouse, 0 when none. */
   const [hovered, setHovered] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   const userId = user?.id;
 
@@ -71,7 +75,7 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
     if (!userId) return;
     loadRating(userId, titleId)
       .then(setRating)
-      .catch(err => setLoadError(err.message));
+      .catch(err => setError(err));
   }, [userId, titleId]);
 
   /** Logged out never counts as rated, even if the state is left from before a logout. */
@@ -89,14 +93,16 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
     }
     setSelected(current ?? 0);
     setHovered(0);
-    setSaveError(null);
+    setError(null);
     setShow(true);
   }
 
-  /** Closes the window. Does nothing while a request runs, so the window stays open until the
-   * backend has answered. */
+  /** Closes the window and drops an error from a failed save. Does nothing while a request
+   * runs, so the window stays open until the backend has answered. */
   function handleClose() {
-    if (!busy) setShow(false);
+    if (busy) return;
+    setError(null);
+    setShow(false);
   }
 
   /**
@@ -105,14 +111,14 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
    */
   function run(change: Promise<number | null>) {
     setBusy(true);       // disables the buttons and keeps the window open until the request ends
-    setSaveError(null);  // clears an error from an earlier attempt
+    setError(null);      // clears an error from an earlier attempt
     change
       .then(next => {
         setRating(next);  // the button now shows "Your rating: next", or "Rate" when next is null
         setShow(false);   // closes the window
         onChange?.();     // tells the page; `?.` skips the call when no onChange was given
       })
-      .catch(err => setSaveError(err.message)) // shown in the window, e.g. "Title not found"
+      .catch(err => setError(err))             // shown in the window, which stays open
       .finally(() => setBusy(false));          // runs after success and failure alike, so the buttons never stay disabled
   }
 
@@ -138,7 +144,8 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
       >
         {current ? <FaStar /> : <FaRegStar />} {current ? `Your rating: ${current}` : "Rate"}
       </Button>
-      {loadError && <p className="text-danger small mt-1 mb-0">{loadError}</p>}
+      {/* Below the button only while the window is closed; inside it, the window shows the error */}
+      {error !== null && !show && <ErrorMessage error={error} className="small mt-2 mb-0" />}
 
       <Modal show={show} onHide={handleClose} centered>
         <Form onSubmit={handleSubmit}>
@@ -167,7 +174,7 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
             <p className="fs-5 mt-2 mb-0" aria-live="polite">
               {shown ? <><strong>{shown}</strong><span className="text-body-secondary">/{RATING_MAX}</span></> : <span className="text-body-secondary">Pick a rating</span>}
             </p>
-            {saveError && <p className="text-danger small mt-2 mb-0">{saveError}</p>}
+            {error !== null && <ErrorMessage error={error} className="small mt-3 mb-0" />}
           </Modal.Body>
 
           <Modal.Footer>

@@ -14,6 +14,7 @@ import { toPage, toPersonBookmark, toTitleBookmark } from "../../domain/mappers"
 import type { Bookmark, Page } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 import { Button, Table } from "react-bootstrap";
 import { pageNumber } from "../../domain/paging";
 import { FaRegTrashAlt } from "react-icons/fa";
@@ -43,19 +44,19 @@ function removeBookmark(bookmark: Bookmark, userId: string): Promise<void> {
  * Lists the logged-in user's bookmarked titles or persons, newest first, each
  * linking to its page. The current page is kept in the URL (`?titlesPage=2`
  * or `?personsPage=2`), so both lists on the bookmarks page can be paged
- * independently. Shows the error message instead if loading fails.
+ * independently. Shows an error message if loading or removing fails.
  */
-function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
+export default function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
   const { user } = useAuth();
   const { offset, limit, setPage } = usePageParam(pageSize, `${kind}sPage`);
   const [page, setPageData] = useState<Page<Bookmark> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** Set when loading the list or removing an item fails; shown in place of the
+   *  list while there is none yet, and above it otherwise. */
+  const [error, setError] = useState<unknown>(null);
   /** Bumped after a removal, so the effect fetches the current page again. */
   const [reloads, setReloads] = useState(0);
   /** The bookmark being removed right now, so its button can be disabled. */
   const [removingId, setRemovingId] = useState<string | null>(null);
-  /** Shown above the table when a removal fails; the list itself stays. */
-  const [removeError, setRemoveError] = useState<string | null>(null);
 
   const userId = user?.id;
 
@@ -65,11 +66,10 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
     if (!userId) return;
     loadBookmarks(kind, userId, offset, limit)
       .then(p => { setPageData(p); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [kind, userId, offset, limit, reloads]);
 
-  if (error) return <p>{error}</p>;
-  if (!page) return <p>Loading…</p>;
+  if (!page) return error !== null ? <ErrorMessage error={error} /> : <p>Loading…</p>;
   if (page.items.length === 0) return <p>No bookmarks yet.</p>;
 
   /** The frontend route of the bookmarked title or person. */
@@ -84,20 +84,20 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
     setRemovingId(b.id);
     removeBookmark(b, userId)
       .then(() => {
-        setRemoveError(null);
+        setError(null);
         // Removing the only bookmark on a later page would leave it empty,
         // so go one page back. Otherwise fetch this page again, so the
         // numbering and paging stay right and the next bookmark moves up.
         if (page.items.length === 1 && page.offset > 0) setPage(pageNumber(page) - 1);
         else setReloads(n => n + 1);
       })
-      .catch(err => setRemoveError(err.message))
+      .catch(err => setError(err))
       .finally(() => setRemovingId(null));
   }
 
   return (
     <div>
-      {removeError && <p className="text-danger">{removeError}</p>}
+      {error !== null && <ErrorMessage error={error} />}
       <Table striped hover responsive>
         <thead>
           <tr>
@@ -135,5 +135,3 @@ function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksListProps) {
     </div>
   );
 }
-
-export default BookmarksList;

@@ -3,8 +3,6 @@
  *
  * Part of the presentation layer. Like TitlesList, fetching titles is a plain
  * read with no rules, so the component calls `api/titles.ts` directly.
- * The grid is react-bootstrap's Row/Col: the number of columns grows with the
- * screen width, and each cell is a TitleCard.
  */
 import { useEffect, useState } from "react";
 import { Col, Row } from "react-bootstrap";
@@ -15,6 +13,7 @@ import type { Page, Title } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
 import { useSortParams } from "../../hooks/useSortParams";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 import SortControls from "../common/SortControls";
 import TitleCard from "./TitleCard";
 
@@ -31,11 +30,11 @@ interface TitlesGridProps {
   limit?: number;
 }
 
-function TitlesGrid({ genre, titleType, sort: defaultSort, order: defaultOrder, limit: pageSize = 24 }: TitlesGridProps) {
+export default function TitlesGrid({ genre, titleType, sort: defaultSort, order: defaultOrder, limit: pageSize = 24 }: TitlesGridProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);
   const { sort, order, setSort } = useSortParams(defaultSort, defaultOrder);
   const [page, setPageData] = useState<Page<Title> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     // Ignore a response that arrives after the page or filters changed, so an
@@ -43,35 +42,35 @@ function TitlesGrid({ genre, titleType, sort: defaultSort, order: defaultOrder, 
     let stale = false;
     getTitles({ offset, limit, genre, titleType, sort, order })
       .then(dto => { if (!stale) { setPageData(toPage(dto, toTitle)); setError(null); } })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [offset, limit, genre, titleType, sort, order]);
 
-  // The sort controls stay visible while loading or on an empty page, so the
-  // user can always change the sorting.
-  let content;
-  if (error) content = <p>{error}</p>;
-  else if (!page) content = <p>Loading…</p>;
-  else if (page.items.length === 0) content = <p>No titles found.</p>;
-  else content = (
-    <>
-      <Row xs={2} sm={3} md={4} lg={6} className="g-3 mb-4">
-        {page.items.map(t => (
-          <Col key={t.id}>
-            <TitleCard title={t} />
-          </Col>
-        ))}
-      </Row>
-      <Pagination page={page} onPageChange={setPage} />
-    </>
-  );
-
   return (
-    <>
+    <div>
+      {/* The sort controls stay visible while loading, on an empty page and on
+          an error, so the user can always change the sorting. */}
       <SortControls sort={sort} order={order} onChange={setSort} />
-      {content}
-    </>
+
+      {/* An error, loading, the empty text, or the grid */}
+      {error !== null ? (
+        <ErrorMessage error={error} />
+      ) : !page ? (
+        <p>Loading…</p>
+      ) : page.items.length === 0 ? (
+        <p>No titles found.</p>
+      ) : (
+        <>
+          <Row xs={2} sm={3} md={4} lg={6} className="g-3 mb-4">
+            {page.items.map(t => (
+              <Col key={t.id}>
+                <TitleCard title={t} />
+              </Col>
+            ))}
+          </Row>
+          <Pagination page={page} onPageChange={setPage} />
+        </>
+      )}
+    </div>
   );
 }
-
-export default TitlesGrid;

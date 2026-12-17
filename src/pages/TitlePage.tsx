@@ -18,6 +18,7 @@ import CastCardRow from "../components/titles/CastCardRow";
 import TitlePoster from "../components/titles/TitlePoster";
 import BookmarkButton from "../components/bookmarks/BookmarkButton";
 import RatingButton from "../components/ratings/RatingButton";
+import ErrorMessage from "../components/common/ErrorMessage";
 
 /** Credit categories shown under "Cast"; every other category is crew. */
 const CAST_CATEGORIES = ["actor", "actress", "self"];
@@ -58,7 +59,7 @@ function groupByCategory(credits: Credit[]): [string, Credit[]][] {
 export default function TitlePage() {
   const { id } = useParams(); // tconst, e.g. tt0068646
   const [title, setTitle] = useState<TitleDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Fetch the title again whenever the id in the URL changes, e.g. after
   // clicking a similar title.
@@ -66,18 +67,22 @@ export default function TitlePage() {
     if (!id) return;
     getTitle(id)
       .then(dto => { setTitle(toTitleDetail(dto)); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [id]);
 
-    /** Fetches the title again, e.g. after the user's rating changed its average. */
+  /**
+   * Fetches the title again, e.g. after the user's rating changed its average.
+   * A failure keeps the title already shown: the rating itself was saved, and
+   * only the average and votes stay out of date until the page is reloaded.
+   */
   function refreshTitle() {
     if (!id) return;
     getTitle(id)
       .then(dto => setTitle(toTitleDetail(dto)))
-      .catch(err => setError(err.message));
+      .catch(console.error);
   }
 
-  if (error) return <p className="mt-4">{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} className="mt-4" />;
   if (!title) return <Spinner animation="border" role="status" className="mt-4" />;
 
   // Genres link to the genre page of the matching category, if the title has one.

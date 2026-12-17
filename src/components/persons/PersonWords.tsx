@@ -10,6 +10,7 @@ import { Badge } from "react-bootstrap";
 import { getPersonWords } from "@api/persons";
 import { toPersonWord } from "../../domain/mappers";
 import type { PersonWord } from "../../domain/models";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface PersonWordsProps {
   personId: string;
@@ -23,30 +24,31 @@ interface PersonWordsProps {
  */
 export default function PersonWords({ personId, limit = 20 }: PersonWordsProps) {
   const [words, setWords] = useState<PersonWord[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     // Ignore a response that arrives after the component was unmounted.
     let stale = false;
     getPersonWords(personId, { limit })
       .then(dto => { if (!stale) setWords(dto.items.map(toPersonWord)); })
-      .catch(err => { if (!stale) setError(err.message); });
+      .catch(err => { if (!stale) setError(err); });
     return () => { stale = true; };
   }, [personId, limit]);
 
-  if (error) return <p className="small text-body-secondary">{error}</p>;
-  if (!words || words.length === 0) return null;
+  if (error === null && (!words || words.length === 0)) return null;
 
   return (
     <section className="mt-4" aria-label="Associated words">
       <h2 className="h6 text-body-secondary">Associated words</h2>
+      {error !== null && <ErrorMessage error={error} />}
+      {error === null && words && 
       <div className="d-flex flex-wrap align-items-center gap-2">
         {words.map(w => (
           <Badge key={w.word} pill bg="body-secondary" className="border fw-normal fs-6 text-body" title={`${w.frequency} occurrences`}>
             {w.word}
           </Badge>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }
