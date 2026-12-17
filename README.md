@@ -1,32 +1,58 @@
 # Movie App – Frontend (CITP Subproject 3)
 
-Single-page React application for the CITP movie application. It runs in the browser and talks to the REST API from Subproject 2 ([portfolio_subproject_backend](https://github.com/sofiehyllen/portfolio_subproject_backend)) and to The Movie Database (TMDB) for pictures of persons.
+Single-page React application for the CITP movie application. It runs in the browser and talks to the REST API from Subproject 2 ([portfolio_subproject_backend](https://github.com/sofiehyllen/portfolio_subproject_backend/tree/group-32-changes-for-subproject-3)) and to The Movie Database (TMDB) for pictures of persons.
 
 **Stack:** React 19, TypeScript, Vite, React Bootstrap / Bootstrap 5.
 
+## Getting started
+ 
+Requires Node.js, a running backend and a TMDB API key.
+ 
+```bash
+npm install
+cp .env.example .env   # then fill in the values
+npm run dev            # http://localhost:5173
+```
+ 
+| Variable | Description |
+| --- | --- |
+| `VITE_API_URL` | Base URL of the backend, e.g. `http://localhost:3000` |
+| `VITE_TMDB_API_KEY` | Personal TMDB API key |
+ 
+The backend only accepts requests from the origin in its `CORS_ORIGIN` (default `http://localhost:5173`), since the login cookie is sent cross-origin.
+ 
+## Scripts
+ 
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check and build to `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | Run ESLint |
+
 ## Architecture
 
-The frontend is split into three layers and each layer uses only the layer below it. The folders are arranged *layer first*, the same choice as in the backend.
+The code is split into three layers, arranged *layer first* as in the backend. The UI always works with domain models, never with the backend's DTOs. Operations with rules, several requests or errors the user must see go through a service in `domain/services/`. Plain reads skip the service: the component calls `api/` directly and maps the result with `domain/mappers.ts`.
 
 ```
-Presentation     src/pages/, src/components/
-      │
-Business logic   src/domain/
-      │
-Data access      src/api/
-      │
-   Backend REST API  ·  TMDB API
+src/
+├── pages/, components/   Presentation: views and reusable UI parts
+├── domain/               Models, mappers from backend DTOs, services with business rules
+└── api/                  Data access: all requests to the backend and TMDB
 ```
 
-### Presentation – `src/pages/`, `src/components/`
+### Presentation – `src/pages/`, `src/components/`, `src/auth/`, `src/hooks/`
  
-What the user sees and interacts with. This layer only works with the frontend's own models and knows nothing about the backend.
+What the user sees and interacts with. It renders domain models; the only backend types it uses are request parameters from `api/contracts.ts`.
  
 | Path | Purpose |
 | --- | --- |
-| `main.tsx`, `App.tsx` | Entry point. Mounts the application and decides which page is shown. |
-| `pages/` | One component per view the user can navigate to (home, login, not found). A page puts components together into a whole screen. |
-| `components/` | Reusable UI parts, grouped by resource (e.g. `components/titles/`), so the same list or card can appear on several pages. |
+| `main.tsx`, `App.tsx` | Entry point. Mounts the app inside `AuthProvider` and defines the routes. |
+| `pages/` | One component per route (home, browse, genre, title, person, search, login, signup, profile, ratings, bookmarks, not found). A page puts components together into a whole screen. |
+| `components/` | Reusable UI parts, grouped by resource (e.g. `titles/`, `persons/`, `search/`), plus shared `common/`, `forms/` and `layout/` parts. |
+| `components/RequireAuth.tsx` | Guards the profile routes and redirects to `/login` when nobody is logged in. |
+| `auth/` | `AuthProvider` and `useAuth()`: who is logged in, shared with the whole app. UI state only; the backend checks the token on every request. |
+| `hooks/` | Keep the page number and sorting in the URL, so refresh, back and shared links show the same list. |
  
 ### Business logic – `src/domain/`
  
@@ -35,28 +61,46 @@ The frontend's own understanding of the data. It shields the UI from the backend
 | Path | Purpose |
 | --- | --- |
 | `models.ts` | Defines the data as the UI needs it, e.g. a title with a plain id and a flat rating. |
-| `mappers.ts` | Translates backend responses into models. The single point where the backend's format and the frontend's format meet. |
-| `uri.ts` | Turns the backend's resource URIs into ids that can be used in the frontend's own routes. |
-| `services/` | The operations the UI can ask for, e.g. "list titles". Components call these instead of talking to the backend. |
+| `mappers.ts` | Translates backend responses into models, and models into request bodies. The single point where the backend's format and the frontend's format meet. |
+| `uri.ts` | Turns the backend's resource URIs into ids for the frontend's routes. Used only by the mappers. |
+| `services/` | Operations with rules or several requests: login, signup and profile changes (turning status codes into errors the UI can show), and pictures from TMDB. |
+| `paging.ts` | Converts between the UI's page numbers and the backend's offset/limit. |
+| `validation.ts` | Form validation rules, copied from the backend, for feedback before submitting. |
+| `titleCategories.ts` | Movies, TV series and video games: URL segment, `titleType` filter and genres. |
+| `formatting.ts` | Turns backend values into display text. |
  
 ### Data access – `src/api/`
  
-The only place that communicates with the outside world. It knows the backend's endpoints and formats, so the rest of the app does not have to.
+The only place that communicates with the outside world. It knows the endpoints and formats, so the rest of the app does not have to.
  
 | Path | Purpose |
 | --- | --- |
-| `http.ts` | Common way of talking to the backend, so login cookies, errors and responses are handled the same way for every request. |
-| `contracts.ts` | Describes what the backend sends, mirroring the backend's DTOs. Keeps the two projects in agreement. |
-| `titles.ts`, `persons.ts` | Access to movies and people. |
-| `ratings.ts`, `bookmarks.ts` | Access to the logged-in user's ratings and bookmarks. |
-| `tmdb.ts` | Access to TMDB, used for pictures of persons that the backend does not have. |
-
-### Example: listing titles
+| `http.ts` | Common way of talking to the backend, so the login cookie, errors and 401s are handled the same way for every request. |
+| `contracts.ts` | Describes what the backend sends and accepts, mirroring the backend's DTOs. Keeps the two projects in agreement. |
+| `titles.ts`, `persons.ts`, `words.ts` | Titles, persons and related words, including search. |
+| `auth.ts`, `users.ts` | Login, logout, the current user, and the user's account. |
+| `ratings.ts`, `bookmarks.ts`, `searchHistory.ts` | The logged-in user's ratings, bookmarks and search history. |
+| `tmdb.ts` | Access to TMDB, used for pictures of persons and for posters the backend lacks. |
+ 
+### Examples
+ 
+A plain read goes straight to `api/`:
  
 ```
 TitlesList (component)
-  → listTitles()            domain/services/titles.ts
-    → getTitles()           api/titles.ts      fetch from backend
-    → toPage(dto, toTitle)  domain/mappers.ts  translate to models
+  → getTitles()             api/titles.ts      fetch from backend
+  → toPage(dto, toTitle)    domain/mappers.ts  translate to models
   ← renders the titles
 ```
+ 
+An operation with rules goes through a service:
+ 
+```
+LoginPage (page)
+  → useAuth().login()       auth/AuthProvider.tsx
+    → login()               domain/services/auth.ts  turns 401 into LoginError
+      → login(), getMe()    api/auth.ts              fetch from backend
+      → toUser(dto)         domain/mappers.ts        translate to model
+  ← shows the error, or sends the user back where they came from
+```
+ 
