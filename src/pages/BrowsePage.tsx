@@ -55,7 +55,7 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
       heading={"Dive into " + randomGenre + " " + category.label.toLowerCase()}
       titleType={category.titleType}
       genre={randomGenre}
-      sort="rating"
+      sort="votes"
       order="desc"
       seeAllTo={`/${category.path}/${randomGenre}`}
     />

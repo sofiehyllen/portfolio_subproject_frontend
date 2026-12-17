@@ -157,6 +157,18 @@ export interface Actor {
 }
 
 /**
+ * An actor found in the cast of one of the most-voted titles.
+ * @property id       - The nconst, used in routes like `/persons/:id`.
+ * @property name     - The actor's name.
+ * @property knownFor - Name of the title the actor was found through.
+ */
+export interface LeadActor {
+  id: string;
+  name: string;
+  knownFor: string;
+}
+
+/**
  * The app's internal representation of a person.
  * @property id          - The nconst, used in routes like `/persons/:id`.
  * @property name        - The person's name.
