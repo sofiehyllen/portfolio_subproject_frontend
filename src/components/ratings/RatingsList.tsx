@@ -4,7 +4,7 @@
  * Part of the presentation layer. Fetching and removing ratings are single
  * requests with no rules of their own, so the component calls
  * `api/ratings.ts` directly, without a service in between, and maps the DTOs
- * to `Rating` models, like `BookmarksList` does.
+ * to `Rating` models.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -17,6 +17,7 @@ import type { Page, Rating } from "../../domain/models";
 import { pageNumber } from "../../domain/paging";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface RatingsListProps {
   limit?: number;
@@ -24,19 +25,20 @@ interface RatingsListProps {
 
 /**
  * Lists the logged-in user's rated titles, newest change first, each linking
- * to its page. The current page is kept in the URL (`?page=2`). Shows the
- * error message instead if loading fails.
+ * to its page. The current page is kept in the URL (`?page=2`). Shows an
+ * error message if loading or removing fails.
  */
 export default function RatingsList({ limit: pageSize = 10 }: RatingsListProps) {
   const { user } = useAuth();
   const { offset, limit, setPage } = usePageParam(pageSize);
   const [page, setPageData] = useState<Page<Rating> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  /** Set when loading the list or removing an item fails; shown in place of the
+   *  list while there is none yet, and above it otherwise. */
+  const [error, setError] = useState<unknown>(null);
   /** Bumped after a removal, so the effect fetches the current page again. */
   const [reloads, setReloads] = useState(0);
   /** The rating being removed right now, so its button can be disabled. */
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [removeError, setRemoveError] = useState<string | null>(null);
 
   const userId = user?.id;
 
@@ -46,11 +48,10 @@ export default function RatingsList({ limit: pageSize = 10 }: RatingsListProps) 
     if (!userId) return;
     getRatings(userId, { offset, limit })
       .then(dto => { setPageData(toPage(dto, toRating)); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [userId, offset, limit, reloads]);
 
-  if (error) return <p>{error}</p>;
-  if (!page) return <p>Loading…</p>;
+  if (!page) return error !== null ? <ErrorMessage error={error} /> : <p>Loading…</p>;
   if (page.items.length === 0) return <p>No ratings yet.</p>;
 
   /**
@@ -62,19 +63,19 @@ export default function RatingsList({ limit: pageSize = 10 }: RatingsListProps) 
     setRemovingId(r.id);
     removeRating(userId, r.id)
       .then(() => {
-        setRemoveError(null);
+        setError(null);
         // Removing the only rating on a later page would leave it empty,
         // so go one page back. Otherwise fetch this page again.
         if (page.items.length === 1 && page.offset > 0) setPage(pageNumber(page) - 1);
         else setReloads(n => n + 1);
       })
-      .catch(err => setRemoveError(err.message))
+      .catch(err => setError(err))
       .finally(() => setRemovingId(null));
   }
 
   return (
     <div>
-      {removeError && <p className="text-danger">{removeError}</p>}
+      {error !== null && <ErrorMessage error={error} />}
       <Table striped hover responsive>
         <thead>
           <tr>
