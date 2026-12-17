@@ -13,14 +13,15 @@
  * - Paging links become `hasPrevious` / `hasNext` flags.
  * 
  */
+
 import type {
   ActorDto, CoPlayerDto, NewUserDto, Paged, PasswordUpdateDto, PersonDetailDto, PersonDto,
-  PersonTitleDto, PersonWordDto, RatingHistoryDto, SimilarMovieDto, TitleDetailDto, TitleDto,
+  PersonTitleDto, PersonWordDto, RatingHistoryDto, RelatedWordDto, SimilarMovieDto, TitleDetailDto, TitleDto,
   TitleSummaryDto, UserBookmarkPersonDto, UserBookmarkTitleDto, UserDto, UserRatingDto, UserUpdateDto,
 } from "@api/contracts";
 import type {
   Actor, Bookmark, CoPlayer, NewUser, Page, PasswordChange, Person, PersonCredit, PersonDetail,
-  PersonWord, Rating, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
+  PersonWord, Rating, RelatedWord, SimilarTitle, Title, TitleDetail, TitleSummary, User, UserRating, UserUpdate,
 } from "./models";
 import { idFromUri } from "./uri";
 
@@ -286,4 +287,14 @@ export function toCoPlayer(dto: CoPlayerDto): CoPlayer {
  */
 export function toPersonWord(dto: PersonWordDto): PersonWord {
   return { word: dto.word, frequency: dto.frequency };
+}
+
+/**
+ * Converts a related word from the backend into a `RelatedWord`.
+ * The fields have the same names today, but the UI should not rely on that.
+ * @param dto - The related word as sent by the backend.
+ * @returns The word and how many matching titles it is indexed for.
+ */
+export function toRelatedWord(dto: RelatedWordDto): RelatedWord {
+  return { word: dto.word, count: dto.count };
 }

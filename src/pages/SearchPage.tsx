@@ -7,6 +7,7 @@ import { KEYWORD_MATCHES, STRUCTURED_FIELDS, type KeywordMatch, type StructuredS
 import { SEARCH_TYPES, type SearchType } from "../components/search/searchTypes";
 import KeywordSearch from "../components/search/KeywordSearch";
 import StructuredSearch from "../components/search/StructuredSearch";
+import RelatedWords from "../components/search/RelatedWords";
 
 /** The tabs of the search page; "text" is the default and is left out of the URL. */
 const SEARCH_TABS = ["text", "keywords", "structured"] as const;
@@ -105,6 +106,13 @@ export default function SearchPage() {
             All keywords: <span className="text-muted">titles that match every one of your words.</span>
           </p>
           <KeywordSearch key={searchParams.toString()} keywords={keywords} match={match} onSearch={handleKeywordSearch} />
+          {keywords.length > 0 && keywords.length < 10 && (
+            <RelatedWords
+              key={keywords.join(",")}
+              words={keywords}
+              onPick={word => handleKeywordSearch([...keywords, word], match)}
+            />
+          )}
           {keywords.length > 0 && (
             <TitlesList key={`keywords:${keywords.join(",")}:${match}`} keywords={keywords} match={match} />
           )}
