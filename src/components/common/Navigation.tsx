@@ -39,7 +39,7 @@ export default function Navigation() {
         <Container>
           <Navbar.Brand className="d-flex align-items-center gap-1" as={Link} to="/" onClick={closeMenu}>
             <BiMoviePlay size={24} />
-            Brandname
+            Home
           </Navbar.Brand>
 
           {/* Always visible: outside the collapse. On large screens
