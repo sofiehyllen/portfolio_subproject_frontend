@@ -53,7 +53,7 @@ export function searchTitlesStructured(params: TitleStructuredSearchParams): Pro
  * @throws {ApiError} When the request fails, e.g. `404` for an unknown title.
  */
 export function getTitle(id: string): Promise<TitleDetailDto> {
-  return request(`/api/titles/${encodeURIComponent(id)}`);
+  return request(`/api/titles/${id}`);
 }
 
 /**
@@ -67,7 +67,7 @@ export function getSimilarTitles(
   id: string,
   params: PageRequest = {},
 ): Promise<Paged<SimilarMovieDto>> {
-  return request(`/api/titles/${encodeURIComponent(id)}/similar${toQueryString(params)}`);
+  return request(`/api/titles/${id}/similar${toQueryString(params)}`);
 }
 
 /**
@@ -81,5 +81,5 @@ export function getTitleActors(
   id: string,
   params: PageRequest = {},
 ): Promise<Paged<ActorDto>> {
-  return request(`/api/titles/${encodeURIComponent(id)}/actors${toQueryString(params)}`);
+  return request(`/api/titles/${id}/actors${toQueryString(params)}`);
 }

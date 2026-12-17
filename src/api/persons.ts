@@ -8,7 +8,7 @@ import type { CoPlayerDto, Paged, PageRequest, PersonDetailDto, PersonTitleDto, 
  * @throws {ApiError} When the request fails, e.g. `404` for an unknown person.
  */
 export function getPerson(id: string): Promise<PersonDetailDto> {
-  return request(`/api/persons/${encodeURIComponent(id)}`);
+  return request(`/api/persons/${id}`);
 }
 
 /**
@@ -22,7 +22,7 @@ export function getPersonTitles(
   id: string,
   params: PageRequest = {},
 ): Promise<Paged<PersonTitleDto>> {
-  return request(`/api/persons/${encodeURIComponent(id)}/titles${toQueryString(params)}`);
+  return request(`/api/persons/${id}/titles${toQueryString(params)}`);
 }
 
 /**
@@ -36,7 +36,7 @@ export function getCoPlayers(
   id: string,
   params: PageRequest = {},
 ): Promise<Paged<CoPlayerDto>> {
-  return request(`/api/persons/${encodeURIComponent(id)}/co-players${toQueryString(params)}`);
+  return request(`/api/persons/${id}/co-players${toQueryString(params)}`);
 }
 
 /**
@@ -50,5 +50,5 @@ export function getPersonWords(
   id: string,
   params: PageRequest = {},
 ): Promise<Paged<PersonWordDto>> {
-  return request(`/api/persons/${encodeURIComponent(id)}/words${toQueryString(params)}`);
+  return request(`/api/persons/${id}/words${toQueryString(params)}`);
 }

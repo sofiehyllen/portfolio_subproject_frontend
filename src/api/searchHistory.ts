@@ -17,7 +17,7 @@ import { request, toQueryString } from "./http";
  * @throws {ApiError} When the request fails.
  */
 export function getSearchHistory(userId: string, params: PageRequest = {}): Promise<Paged<UserSearchHistoryDto>> {
-  return request(`/api/users/${encodeURIComponent(userId)}/search-history${toQueryString(params)}`);
+  return request(`/api/users/${userId}/search-history${toQueryString(params)}`);
 }
 
 /**
@@ -28,7 +28,7 @@ export function getSearchHistory(userId: string, params: PageRequest = {}): Prom
  */
 export function removeSearchHistoryEntry(userId: string, entryId: string): Promise<void> {
   return request<void>(
-    `/api/users/${encodeURIComponent(userId)}/search-history/${encodeURIComponent(entryId)}`,
+    `/api/users/${userId}/search-history/${entryId}`,
     { method: "DELETE" },
   );
 }
@@ -39,5 +39,5 @@ export function removeSearchHistoryEntry(userId: string, entryId: string): Promi
  * @throws {ApiError} When the request fails.
  */
 export function clearSearchHistory(userId: string): Promise<void> {
-  return request<void>(`/api/users/${encodeURIComponent(userId)}/search-history`, { method: "DELETE" });
+  return request<void>(`/api/users/${userId}/search-history`, { method: "DELETE" });
 }
