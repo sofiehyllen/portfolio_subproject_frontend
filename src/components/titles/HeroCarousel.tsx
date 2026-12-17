@@ -50,9 +50,9 @@ export default function HeroCarousel() {
   // An empty box of the same height, so the page doesn't jump when the slides arrive.
   if (!titles) return <div className="HeroCarousel-slide rounded" />;
 
-  // The light theme gives white arrows; the site's dark theme makes them black.
+  // The light theme gives white indicators; the site's dark theme makes them black.
   return (
-    <Carousel fade interval={7000} aria-label="Top picks" data-bs-theme="light" className="rounded overflow-hidden">
+    <Carousel fade controls={false} interval={7000} aria-label="Top picks" data-bs-theme="light" className="rounded overflow-hidden">
       {titles.map(title => (
         <Carousel.Item key={title.id} className="HeroCarousel-slide">
           <HeroBackdrop titleId={title.id} />
