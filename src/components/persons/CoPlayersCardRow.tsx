@@ -15,9 +15,9 @@ interface CoPlayersCardRowProps {
 }
 
 /**
- * Shows the person's co-players as person cards, most frequent first, each
- * with the number of shared titles. Shows a loading state, an error or
- * "No co-players found." instead when there is nothing to show.
+ * Shows the person's co-players as person cards, most frequent first.
+ * Shows a loading state, an error or "No co-players found." instead 
+ * when there is nothing to show.
  */
 export default function CoPlayersCardRow({ personId, limit = 20 }: CoPlayersCardRowProps) {
   /** `null` until the co-players have been fetched. */
