@@ -101,7 +101,7 @@ export default function SearchHistory({ userId, limit = 10 }: SearchHistoryProps
               <tr>
                 <th>Search</th>
                 <th className="text-end">Date</th>
-                <th className="col-remove">
+                <th>
                   <span className="visually-hidden">Remove</span>
                 </th>
               </tr>

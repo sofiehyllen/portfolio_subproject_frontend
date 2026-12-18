@@ -83,7 +83,7 @@ export default function RatingsList({ limit: pageSize = 10 }: RatingsListProps) 
             <th>Title</th>
             <th>Your rating</th>
             <th className="text-end">Date</th>
-            <th className="col-remove">
+            <th>
               <span className="visually-hidden">Remove</span>
             </th>
           </tr>

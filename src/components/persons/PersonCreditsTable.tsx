@@ -45,8 +45,8 @@ export default function PersonCreditsTable({ personId, limit: pageSize = 10 }: P
   if (page.items.length === 0) return <p>No credits listed.</p>;
 
   return (
-    <section className="single-page-section" aria-label="Filmography">
-      <h2 className="single-page-section-heading">
+    <section aria-label="Filmography">
+      <h2>
         Filmography
         <span className="text-body-secondary fs-6 fw-normal"> · {page.total} credits</span>
       </h2>

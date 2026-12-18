@@ -52,7 +52,7 @@ export default function PersonPage() {
   ].filter(Boolean);
 
   return (
-    <article className="person-page text-start py-4">
+    <article className="text-start py-4">
       <Row className="g-4">
         {/* Photo from TMDB, or a placeholder when there is none */}
         <Col xs={6} sm={4} md={3} className="mx-auto mx-sm-0">
@@ -77,7 +77,7 @@ export default function PersonPage() {
           {person.roles.length > 0 && (
             <dl className="mt-4 mb-0">
               <div className="d-flex gap-3 py-2 border-top align-items-center">
-                <dt className="single-page-label">Credited as</dt>
+                <dt>Credited as</dt>
                 <dd className="d-flex flex-wrap gap-2 mb-0">
                   {person.roles.map(role => (
                     <Badge key={role} pill bg="secondary">{formatCategory(role)}</Badge>

@@ -104,7 +104,7 @@ export default function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksL
             <th className="text-muted">#</th>
             <th>{kind === "title" ? "Title" : "Name"}</th>
             <th className="text-end">Date</th>
-            <th className="col-remove">
+            <th>
               <span className="visually-hidden">Remove</span>
             </th>
           </tr>
