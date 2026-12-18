@@ -16,7 +16,7 @@ import { ApiError } from "@api/http";
 import { toUser } from "../mappers";
 import type { User } from "../models";
 
-/** Thrown by `login()` when the username or password is wrong. */
+/** Thrown by `login()` when the username or password is wrong or missing. */
 export class LoginError extends Error {
   constructor() {
     super("Wrong username or password.");
@@ -47,14 +47,17 @@ export async function getCurrentUser(): Promise<User | null> {
  * @param username - The username.
  * @param password - The password in plain text.
  * @returns The logged-in user.
- * @throws {LoginError} When the username or password is wrong.
+ * @throws {LoginError} When the username or password is wrong or missing.
+ * @throws {ApiError} When the request fails for any other reason, e.g. the
+ *         backend cannot be reached.
  */
 export async function login(username: string, password: string): Promise<User> {
   try {
     await authApi.login(username, password);
   } catch (err) {
-    // 401: wrong username or password
-    if (err instanceof ApiError && err.status === 401) throw new LoginError();
+    // 400: the username or password is missing (e.g. a username of only spaces,
+    // which the form's `required` lets through). 401: wrong username or password.
+    if (err instanceof ApiError && (err.status === 400 || err.status === 401)) throw new LoginError();
     throw err;
   }
   return toUser(await authApi.getMe());
