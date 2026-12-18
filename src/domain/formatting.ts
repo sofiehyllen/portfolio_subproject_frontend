@@ -1,6 +1,7 @@
 /**
  * Formatting helpers: pure functions that turn backend values into display text.
- * Shared by the title and person pages, so both show categories the same way.
+ * Shared by the title and person pages and the person lists, so categories
+ * and title types look the same everywhere.
  */
 
 /** Turns a category like `production_designer` into `Production designer`. */

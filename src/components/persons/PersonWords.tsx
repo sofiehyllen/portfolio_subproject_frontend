@@ -18,7 +18,8 @@ interface PersonWordsProps {
 }
 
 /**
- * Shows the words as pills, sized by frequency. Renders nothing while loading
+ * Shows the words as pills, most frequent first; hovering one shows how often
+ * it occurs. Renders nothing while loading
  * or when the person has no words, since the section is only extra detail.
  * Shows the error message if loading fails.
  */

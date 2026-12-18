@@ -7,7 +7,7 @@ import ErrorMessage from "../common/ErrorMessage";
 
 /**
  * Deletes the account. Opens a dialog that asks the user to confirm, since the
- * account, ratings and bookmarks cannot be restored.
+ * account, ratings, bookmarks and search history cannot be restored.
  */
 export default function DeleteAccount() {
   const { deleteAccount } = useAuth();

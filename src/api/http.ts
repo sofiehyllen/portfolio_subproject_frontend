@@ -135,7 +135,7 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
     throw new ApiError(res.status, message);
   }
 
-  // 204 No Content: logout, bookmarks/ratings (PUT/DELETE), deletes
+  // 204 No Content: logout, adding a bookmark (PUT) and the DELETE endpoints
   if (res.status === 204) return undefined as T;
 
   return readJson<T>(res);

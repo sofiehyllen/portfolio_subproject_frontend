@@ -13,7 +13,7 @@ import { offsetOf } from "../domain/paging";
  * @param limit - Page size to request.
  * @param param - Name of the query parameter. Give each list its own name when
  *                one page shows several paged lists, defaults to "page".
- * @returns The current page, the `offset`/`limit` to pass to a service, and `setPage`.
+ * @returns The current page, the `offset`/`limit` to pass to the request, and `setPage`.
  */
 export function usePageParam(limit = 20, param = "page") {
   const [searchParams, setSearchParams] = useSearchParams();

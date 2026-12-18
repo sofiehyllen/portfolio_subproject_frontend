@@ -3,7 +3,7 @@
  *
  * Part of the presentation layer, and UI only: it knows nothing about titles,
  * the API or loading. The caller passes the items and says how to draw one,
- * so the same row works for titles, bookmarks and genre links.
+ * so the same row works for titles, persons and genre links.
  *
  * Scrolling is the browser's own (overflow-x + scroll-snap), so touch,
  * trackpad and keyboard scrolling work without extra code. The arrows only

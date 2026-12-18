@@ -58,6 +58,7 @@ type ProfileSize = "w45" | "w185" | "h632" | "original";
  * @throws {ApiError} When the request fails in any way: no response
  *                    (status `NETWORK_ERROR`), a non-2xx status, or a body
  *                    that is not valid JSON.
+ * @throws {Error} When `VITE_TMDB_API_KEY` is not set; no request is sent.
  */
 async function tmdbRequest<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   if (!API_KEY) throw new Error("VITE_TMDB_API_KEY is not set");

@@ -61,10 +61,11 @@ function loadPage(query: TitleQuery): Promise<Page<TitleSummary>> {
 
 
 /**
- * Lists titles with their start year, one page at a time. With `text` it lists
- * the titles matching the search; without it, all titles, optionally filtered
- * and sorted. The current page is kept in the URL (`?page=3`). Shows the error
- * message instead if loading fails.
+ * Lists titles with their start year, one page at a time. With `keywords`,
+ * `structured` or `text` it lists the titles matching that search (checked in
+ * that order); with none of them, all titles, optionally filtered and sorted.
+ * The current page is kept in the URL (`?page=3`). Shows the error message
+ * instead if loading fails.
  */
 export default function TitlesList({ text, keywords, match, structured, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);

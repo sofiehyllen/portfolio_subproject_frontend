@@ -19,7 +19,7 @@ import ErrorMessage from "../common/ErrorMessage";
 interface PersonCreditsTableProps {
   /** The nconst of the person, e.g. `nm0000008`. */
   personId: string;
-  /** Credits per page; defaults to 20. */
+  /** Credits per page; defaults to 10. */
   limit?: number;
 }
 

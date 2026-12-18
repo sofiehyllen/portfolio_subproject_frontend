@@ -57,7 +57,7 @@ function validateEmail(value: string): string | undefined {
 /**
  * Checks a password against the backend's password rules.
  * @param password - The password typed so far.
- * @param username - The username typed so far; the password may not equal it.
+ * @param username - The username typed so far; the password may not equal it, ignoring case.
  * @param currentPassword - When changing the password: the new one may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
@@ -70,7 +70,7 @@ function validatePassword(password: string, username: string, currentPassword?: 
   if (!/[0-9]/.test(password)) problems.push("a number");
   if (!/[^A-Za-z0-9\s]/.test(password)) problems.push("a special character");
 
-  // The backend trims the username but not the password before comparing
+  // Like the backend: the username is trimmed, the password is not, and case is ignored
   const name = username.trim();
   if (name && password.toLowerCase() === name.toLowerCase())
     problems.push("not the same as the username");
@@ -138,7 +138,7 @@ export type PasswordChangeProblems = Partial<Record<PasswordChangeField, string>
  * `PUT /api/users/{uconst}/password`.
  * @param change - The current and new password typed so far.
  * @param confirmPassword - The repeated new password; must equal `change.newPassword`.
- * @param username - The user's username; the new password may not equal it.
+ * @param username - The user's username; the new password may not equal it, ignoring case.
  * @returns A message for each invalid field; empty when the form can be sent.
  */
 export function validatePasswordChange(
