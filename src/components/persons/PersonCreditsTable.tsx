@@ -46,7 +46,7 @@ export default function PersonCreditsTable({ personId, limit: pageSize = 10 }: P
 
   return (
     <section aria-label="Filmography">
-      <h2>
+      <h2 className="fs-4">
         Filmography
         <span className="text-body-secondary fs-6 fw-normal"> · {page.total} credits</span>
       </h2>

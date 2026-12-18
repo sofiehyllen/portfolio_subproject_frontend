@@ -90,7 +90,7 @@ The only place that communicates with the outside world. It knows the endpoints 
 A plain read goes straight to `api/`:
  
 ```
-TitlesList (component)
+TitlesGrid (component)
   → getTitles()             api/titles.ts      fetch from backend
   → toPage(dto, toTitle)    domain/mappers.ts  translate to models
   ← renders the titles
