@@ -15,9 +15,8 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
   );
 
   return (
-    <>
+    <section>
       <h1>{category.label}</h1>
-
       <CardRow
         heading="Genres"
         items={category.genres}
@@ -28,37 +27,38 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
           </Link>
         )}
       />
-    {/* Titles with most votes */}
+      {/* Titles with most votes */}
       <TitlesCardRow
       heading={"Most popular"}
       titleType={category.titleType}
       sort="votes"
       order="desc"
-    />
-    {/* Titles with newest releases */}
-    <TitlesCardRow
-      heading={"New Releases"}
-      titleType={category.titleType}
-      sort="year"
-      order="desc"
-      limit={20}
-    />
-    {/* Titles with highest ratings */}
-        <TitlesCardRow
-      heading={"Best rated " + category.label.toLowerCase() + " of all time"}
-      titleType={category.titleType}
-      sort="rating"
-      order="desc"
-    />
-    {/* A random genre is picked for this row, so the heading, the titles and the "see all" link agree, and it stays the same across re-renders. */}
-        <TitlesCardRow
-      heading={"Dive into " + randomGenre + " " + category.label.toLowerCase()}
-      titleType={category.titleType}
-      genre={randomGenre}
-      sort="votes"
-      order="desc"
-      seeAllTo={`/${category.path}/${randomGenre}`}
-    />
-    </>
+      />
+      {/* Titles with newest releases */}
+      <TitlesCardRow
+        heading={"New Releases"}
+        titleType={category.titleType}
+        sort="year"
+        order="desc"
+        limit={20}
+      />
+      {/* Titles with highest ratings */}
+      <TitlesCardRow
+        heading={"Best rated " + category.label.toLowerCase() + " of all time"}
+        titleType={category.titleType}
+        sort="rating"
+        order="desc"
+      />
+      {/* A random genre is picked for this row, so the heading, the titles and the "see all" link agree, 
+      and it stays the same across re-renders. */}
+      <TitlesCardRow
+        heading={"Dive into " + randomGenre + " " + category.label.toLowerCase()}
+        titleType={category.titleType}
+        genre={randomGenre}
+        sort="votes"
+        order="desc"
+        seeAllTo={`/${category.path}/${randomGenre}`}
+      />
+    </section>
   );
 }

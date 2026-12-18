@@ -15,10 +15,10 @@ export default function GenrePage({ category }: { category: TitleCategory }) {
   if (!genre) return <NotFoundPage />;
 
   return (
-    <div>
+    <section>
       <h1>{category.label}</h1>
       <h2 className="py-4 fs-4">{genre}</h2>
       <TitlesGrid titleType={category.titleType} genre={genre} />
-    </div>
+    </section>
   );
 }

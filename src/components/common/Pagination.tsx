@@ -22,7 +22,7 @@ interface PaginationProps {
  * (its parent), so place the bar directly in the list's wrapper. If the start
  * of the list is already in view, nothing scrolls.
  */
-function Pagination({ page, onPageChange }: PaginationProps) {
+export default function Pagination({ page, onPageChange }: PaginationProps) {
   const navRef = useRef<HTMLElement>(null);
   const current = pageNumber(page);
   const count = pageCount(page);
@@ -54,5 +54,3 @@ function Pagination({ page, onPageChange }: PaginationProps) {
     </nav>
   );
 }
-
-export default Pagination;

@@ -23,7 +23,7 @@ interface TitlesCardRowProps {
   seeAllTo?: string;
 }
 
-function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, seeAllTo }: TitlesCardRowProps) {
+export default function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, seeAllTo }: TitlesCardRowProps) {
   const [titles, setTitles] = useState<Title[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -47,5 +47,3 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
     />
   );
 }
-
-export default TitlesCardRow;

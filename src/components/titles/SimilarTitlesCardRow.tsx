@@ -22,7 +22,7 @@ interface SimilarTitlesCardRowProps {
   limit?: number;
 }
 
-function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps) {
+export default function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps) {
   const [titles, setTitles] = useState<SimilarTitle[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -45,5 +45,3 @@ function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps
     />
   );
 }
-
-export default SimilarTitlesCardRow;

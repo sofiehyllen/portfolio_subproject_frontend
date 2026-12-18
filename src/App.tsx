@@ -17,7 +17,7 @@ import BookmarksPage from "./pages/BookmarksPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 
-function App() {
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
@@ -54,5 +54,3 @@ function App() {
     </BrowserRouter>
   );
 }
-
-export default App;

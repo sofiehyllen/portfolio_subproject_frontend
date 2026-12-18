@@ -17,7 +17,7 @@ interface TitlePosterProps {
   className?: string;
 }
 
-function TitlePoster({ title, className = "" }: TitlePosterProps) {
+export default function TitlePoster({ title, className = "" }: TitlePosterProps) {
   // Set when the backend's poster URL turns out to be dead.
   const [backendFailed, setBackendFailed] = useState(false);
   // The poster found on TMDB, once looked up (null: none, or not looked up yet).
@@ -49,5 +49,3 @@ function TitlePoster({ title, className = "" }: TitlePosterProps) {
          onError={() => (backendPoster ? setBackendFailed(true) : setTmdbUrl(null))} />
   );
 }
-
-export default TitlePoster;

@@ -12,7 +12,7 @@ import type { Title } from "../../domain/models";
 import { FaStar } from "react-icons/fa";
 import TitlePoster from "./TitlePoster";
 
-function TitleCard({ title }: { title: Title }) {
+export default function TitleCard({ title }: { title: Title }) {
   return (
     <Card as={Link} to={`/titles/${title.id}`} className="h-100 text-decoration-none">
       <TitlePoster title={title} className="card-img-top" />
@@ -26,5 +26,3 @@ function TitleCard({ title }: { title: Title }) {
     </Card>
   );
 }
-
-export default TitleCard;

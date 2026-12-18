@@ -16,10 +16,8 @@ export default function BookmarksPage() {
   }
 
   return (
-    <>
+    <section>
       <h1>Bookmarks</h1>
-
-      {/* mountOnEnter: a list is only fetched the first time its tab is opened */}
       <Tabs activeKey={tab} onSelect={selectTab} mountOnEnter className="mb-3">
         <Tab eventKey="titles" title="Titles">
           <BookmarksList kind="title" />
@@ -28,6 +26,6 @@ export default function BookmarksPage() {
           <BookmarksList kind="person" />
         </Tab>
       </Tabs>
-    </>
+    </section>
   );
 }

@@ -66,7 +66,7 @@ function loadPage(query: TitleQuery): Promise<Page<TitleSummary>> {
  * and sorted. The current page is kept in the URL (`?page=3`). Shows the error
  * message instead if loading fails.
  */
-function TitlesList({ text, keywords, match, structured, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
+export default function TitlesList({ text, keywords, match, structured, genre, titleType, sort, order, limit: pageSize = 20 }: TitlesListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);
   const [page, setPageData] = useState<Page<TitleSummary> | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -116,5 +116,3 @@ function TitlesList({ text, keywords, match, structured, genre, titleType, sort,
     </div>
   );
 }
-
-export default TitlesList;

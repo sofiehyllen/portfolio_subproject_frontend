@@ -82,13 +82,10 @@ export default function SearchPage() {
   }
 
   return (
-    <div>
+    <section>
       <h1 className="my-4">Search</h1>
       <Row>
         <Col lg={user ? 8 : 12}>
-          {/* unmountOnExit: only the open tab is rendered, so a hidden tab never fetches.
-              key on each form starts it over whenever the URL changes, so fields and error message follow the current search.
-              key on each list starts it over for each new search, so old results never show under a new one. */}
           <Tabs activeKey={tab} onSelect={selectTab} unmountOnExit className="mb-4">
             <Tab eventKey="text" title="Text">
               <p className="text-muted">
@@ -141,6 +138,6 @@ export default function SearchPage() {
           </Col>
         )}
       </Row>
-    </div>
+    </section>
   );
 }
