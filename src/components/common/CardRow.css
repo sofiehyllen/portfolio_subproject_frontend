@@ -16,7 +16,7 @@
 }
 
 .CardRow-see-all {
-  color: var(--accent);
+  color: var(--bs-white);
   text-decoration: none;
 }
 

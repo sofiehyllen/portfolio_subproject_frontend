@@ -5,12 +5,13 @@
   justify-content: center;
   height: 80px;
   border-radius: 8px;
-  color: var(--text-h);
+  color: var(--bs-white);
+  background-color: var(--bs-gray-800);
   font-weight: 600;
   text-decoration: none;
 }
 
 .genre-card:hover,
 .genre-card:focus-visible {
-  border: 1px solid white;
+  border: 1px solid var(--bs-gray-600);
 }
