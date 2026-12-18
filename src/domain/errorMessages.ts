@@ -14,7 +14,8 @@
  *
  * Errors that a service has already turned into a message for the user (e.g.
  * `LoginError`, `SignupError` or `ProfileError` in `domain/services/`) carry
- * that message themselves. The forms show `err.message` for those instead.
+ * that message themselves. The forms show `err.message` for those, and
+ * `ErrorMessage` for any other error.
  */
 import { ApiError, NETWORK_ERROR } from "@api/http";
 

@@ -9,6 +9,7 @@ import Row from "react-bootstrap/Row";
 import Spinner from "react-bootstrap/Spinner";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
+import ErrorMessage from "../components/common/ErrorMessage";
 import type { NewUser } from "../domain/models";
 import { AccountCreatedError, SignupError } from "../domain/services/users";
 import { PASSWORD_MAX, PASSWORD_MIN, validateNewUser } from "../domain/validation";
@@ -21,7 +22,8 @@ export default function SignupPage() {
 
   const [form, setForm] = useState<NewUser>(EMPTY_FORM);
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  /** A `SignupError` shows its own message; any other error is shown with `ErrorMessage`. */
+  const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   // Errors are only shown after the first submit, so the form doesn't start out red
   const [validated, setValidated] = useState(false);
@@ -69,11 +71,7 @@ export default function SignupPage() {
         (err.field === "email" ? emailRef : usernameRef).current?.focus();
         return;
       }
-      setError(
-        err instanceof SignupError
-          ? err.message
-          : "Could not create your account. Please try again.",
-      );
+      setError(err);
     } finally {
       setSubmitting(false);
     }
@@ -84,7 +82,8 @@ export default function SignupPage() {
       title="Sign up"
       footer={<>Already have an account? <Link to="/login">Log in</Link></>}
     >
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error instanceof SignupError && <Alert variant="danger">{error.message}</Alert>}
+      {error !== null && !(error instanceof SignupError) && <ErrorMessage error={error} />}
 
       {/* noValidate: the browser doesn't check anything; validateNewUser() does.
           `required` stays on the inputs only so screen readers announce it. */}

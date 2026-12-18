@@ -9,6 +9,7 @@ import { useAuth } from "../../auth/AuthContext";
 import type { User, UserUpdate } from "../../domain/models";
 import { ProfileError } from "../../domain/services/users";
 import { validateUserUpdate } from "../../domain/validation";
+import ErrorMessage from "../common/ErrorMessage";
 
 /** The fields of the form: every field a user can change. */
 type DetailsFields = Required<UserUpdate>;
@@ -21,9 +22,9 @@ function toFields({ firstName, lastName, email }: User): DetailsFields {
 /** First name, last name and email. Sends only the fields that changed. */
 export default function DetailsForm({ user }: { user: User }) {
   const { updateProfile } = useAuth();
-
   const [form, setForm] = useState<DetailsFields>(toFields(user));
-  const [error, setError] = useState<string | null>(null);
+  /** A `ProfileError` shows its own message; any other error is shown with `ErrorMessage`. */
+  const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // Errors are only shown after the first submit, so the form doesn't start out red
@@ -78,22 +79,19 @@ export default function DetailsForm({ user }: { user: User }) {
         emailRef.current?.focus();
         return;
       }
-      setError(
-        err instanceof ProfileError
-          ? err.message
-          : "Could not save your profile. Please try again.",
-      );
+      setError(err);
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <>
+    <div>
       <h2 className="h4 mb-3">Your details</h2>
 
       {saved && <Alert variant="success">Your profile was updated.</Alert>}
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error instanceof ProfileError && <Alert variant="danger">{error.message}</Alert>}
+      {error !== null && !(error instanceof ProfileError) && <ErrorMessage error={error} />}
 
       {/* noValidate: the browser doesn't check anything; validateUserUpdate() does.
           `required` stays on the inputs only so screen readers announce it. */}
@@ -165,6 +163,6 @@ export default function DetailsForm({ user }: { user: User }) {
           </Col>
         </Row>
       </Form>
-    </>
+    </div>
   );
 }

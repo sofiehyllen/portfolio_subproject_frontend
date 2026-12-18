@@ -7,13 +7,15 @@ import Spinner from "react-bootstrap/Spinner";
 import type { User } from "../../domain/models";
 import { changePassword, PasswordChangeError } from "../../domain/services/users";
 import { PASSWORD_MAX, PASSWORD_MIN, validatePasswordChange } from "../../domain/validation";
+import ErrorMessage from "../common/ErrorMessage";
 
 /** Current password, new password and a repeat of it. */
 export default function PasswordForm({ user }: { user: User }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  /** A `PasswordChangeError` shows its own message; any other error is shown with `ErrorMessage`. */
+  const [error, setError] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // Errors are only shown after the first submit, so the form doesn't start out red
@@ -51,23 +53,19 @@ export default function PasswordForm({ user }: { user: User }) {
         currentRef.current?.focus();
         return;
       }
-      setError(
-        err instanceof PasswordChangeError
-          ? err.message
-          : "Could not change your password. Please try again.",
-      );
+      setError(err);
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <>
-      {/* Space above when stacked under the details form; none when side by side */}
+    <div>
       <h2 className="h4 mt-5 mt-lg-0 mb-3">Change password</h2>
 
       {saved && <Alert variant="success">Your password was changed.</Alert>}
-      {error && <Alert variant="danger">{error}</Alert>}
+      {error instanceof PasswordChangeError && <Alert variant="danger">{error.message}</Alert>}
+      {error !== null && !(error instanceof PasswordChangeError) && <ErrorMessage error={error} />}
 
       {/* noValidate: the browser doesn't check anything; validatePasswordChange() does.
           `required` stays on the inputs only so screen readers announce it. */}
@@ -148,6 +146,6 @@ export default function PasswordForm({ user }: { user: User }) {
           {submitting ? <Spinner size="sm" animation="border" /> : "Change password"}
         </Button>
       </Form>
-    </>
+    </div>
   );
 }

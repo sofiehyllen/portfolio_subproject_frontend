@@ -14,6 +14,7 @@ import { toPage, toPersonCredit } from "../../domain/mappers";
 import type { Page, PersonCredit } from "../../domain/models";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
+import ErrorMessage from "../common/ErrorMessage";
 
 interface PersonCreditsTableProps {
   /** The nconst of the person, e.g. `nm0000008`. */
@@ -30,16 +31,16 @@ interface PersonCreditsTableProps {
 export default function PersonCreditsTable({ personId, limit: pageSize = 10 }: PersonCreditsTableProps) {
   const { offset, limit, setPage } = usePageParam(pageSize, "creditsPage");
   const [page, setPageData] = useState<Page<PersonCredit> | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   // Fetch the page again whenever the person or the page number changes.
   useEffect(() => {
     getPersonTitles(personId, { offset, limit })
       .then(dto => { setPageData(toPage(dto, toPersonCredit)); setError(null); })
-      .catch(err => setError(err.message));
+      .catch(err => setError(err));
   }, [personId, offset, limit]);
 
-  if (error) return <p>{error}</p>;
+  if (error !== null) return <ErrorMessage error={error} />;
   if (!page) return <Spinner animation="border" role="status" size="sm" />;
   if (page.items.length === 0) return <p>No credits listed.</p>;
 
