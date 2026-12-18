@@ -63,11 +63,14 @@ The frontend's own understanding of the data. It shields the UI from the backend
 | `models.ts` | Defines the data as the UI needs it, e.g. a title with a plain id and a flat rating. |
 | `mappers.ts` | Translates backend responses into models, and models into request bodies. The single point where the backend's format and the frontend's format meet. |
 | `uri.ts` | Turns the backend's resource URIs into ids for the frontend's routes. Used only by the mappers. |
-| `services/` | Operations with rules or several requests: login, signup and profile changes (turning status codes into errors the UI can show), and pictures from TMDB. |
+| `services/auth.ts`, `services/users.ts` | Who is logged in, login, logout, signup, profile and password changes, and deleting the account. They turn status codes into what the UI needs: a 401 means nobody is logged in, and a refused login or signup becomes an error the form can show (e.g. `LoginError`). |
+| `services/bookmarks.ts`, `services/ratings.ts` | Whether the user has bookmarked a title or person or rated a title, and changing it. A 404 from the backend means "no", not an error. |
+| `services/titles.ts`, `services/persons.ts` | Operations that take several requests or combine the backend and TMDB: posters the backend lacks, backdrops, person photos, and the home page's top picks and lead actors. |
+| `errorMessages.ts` | Turns any failed request into a message the user can read, so no status code or backend message reaches the screen. Used by `components/common/ErrorMessage.tsx`. |
 | `paging.ts` | Converts between the UI's page numbers and the backend's offset/limit. |
 | `validation.ts` | Form validation rules, copied from the backend, for feedback before submitting. |
-| `titleCategories.ts` | Movies, TV series and video games: URL segment, `titleType` filter and genres. |
-| `formatting.ts` | Turns backend values into display text. |
+| `titleCategories.ts` | Movies, TV series and video games: URL segment, `titleType` filter and genres, and looking up a genre from the URL. |
+| `formatting.ts` | Turns backend values into display text, e.g. `tvMiniSeries` into "TV Mini Series". |
  
 ### Data access – `src/api/`
  
@@ -76,7 +79,7 @@ The only place that communicates with the outside world. It knows the endpoints 
 | Path | Purpose |
 | --- | --- |
 | `http.ts` | Common way of talking to the backend, so the login cookie, errors and 401s are handled the same way for every request. |
-| `contracts.ts` | Describes what the backend sends and accepts, mirroring the backend's DTOs. Keeps the two projects in agreement. |
+| `contracts.ts` | Describes what the backend sends and accepts: a copy of the backend's DTOs. The two projects do not share the file, so a change to the API must be copied here by hand; the compiler then points out every place in the frontend that has to follow. |
 | `titles.ts`, `persons.ts`, `words.ts` | Titles, persons and related words, including search. |
 | `auth.ts`, `users.ts` | Login, logout, the current user, and the user's account. |
 | `ratings.ts`, `bookmarks.ts`, `searchHistory.ts` | The logged-in user's ratings, bookmarks and search history. |
