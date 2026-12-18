@@ -93,7 +93,7 @@ export default function TitlePage() {
   ].filter(Boolean);
 
   return (
-    <article className="title-page text-start py-4">
+    <article className="text-start py-4">
       <Row className="g-4">
         {/* Poster, or a placeholder when the title has none */}
         <Col xs={8} sm={5} md={4} lg={3} className="mx-auto mx-sm-0">
@@ -137,7 +137,7 @@ export default function TitlePage() {
 
           {/* Crew grouped by category, e.g. "Director: …", each name linking to the person */}
           {crew.length > 0 && (
-            <dl className="title-page-crew mt-4">
+            <dl className="mt-4">
               {crew.map(([crewCategory, credits]) => (
                 <div key={crewCategory} className="d-flex gap-3 py-2 border-top">
                   <dt className="title-page-crew-label">{formatCategory(crewCategory)}</dt>

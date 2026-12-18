@@ -9,13 +9,12 @@
 import { Card } from "react-bootstrap";
 import { Link } from "react-router";
 import type { Title } from "../../domain/models";
-import "./TitleCard.css";
 import { FaStar } from "react-icons/fa";
 import TitlePoster from "./TitlePoster";
 
 function TitleCard({ title }: { title: Title }) {
   return (
-    <Card as={Link} to={`/titles/${title.id}`} className="h-100 text-decoration-none hover-lift">
+    <Card as={Link} to={`/titles/${title.id}`} className="h-100 text-decoration-none">
       <TitlePoster title={title} className="card-img-top" />
       <Card.Body className="p-2">
         <Card.Title as="h3" className="fs-6 mb-1 text-truncate">{title.primaryTitle}</Card.Title>

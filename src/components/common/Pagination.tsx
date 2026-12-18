@@ -43,11 +43,11 @@ function Pagination({ page, onPageChange }: PaginationProps) {
       <BsPagination className="fixed-width-pagination justify-content-center">
         {current !== 1 && <BsPagination.Item onClick={() => goTo(1)}>{1}</BsPagination.Item>}
 
-        <BsPagination.Prev className="pagination-arrow" disabled={!page.hasPrevious} onClick={() => goTo(current - 1)} />
+        <BsPagination.Prev disabled={!page.hasPrevious} onClick={() => goTo(current - 1)} />
 
         <BsPagination.Item active>{current}</BsPagination.Item>
 
-        <BsPagination.Next className="pagination-arrow" disabled={!page.hasNext} onClick={() => goTo(current + 1)} />
+        <BsPagination.Next disabled={!page.hasNext} onClick={() => goTo(current + 1)} />
 
         {current !== count && <BsPagination.Item onClick={() => goTo(count)}>{count}</BsPagination.Item>}
       </BsPagination>
