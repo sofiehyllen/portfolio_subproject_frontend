@@ -16,6 +16,7 @@ import PersonWords from "../components/persons/PersonWords";
 import { formatCategory } from "../domain/formatting";
 import BookmarkButton from "../components/bookmarks/BookmarkButton";
 import ErrorMessage from "../components/common/ErrorMessage";
+import PersonCreditsTable from "../components/persons/PersonCreditsTable";
 
 /** Formats the life span as e.g. `1940–2024` or `Born 1940`. */
 function formatLifeSpan(birth: number | null, death: number | null): string | null {
@@ -98,6 +99,7 @@ export default function PersonPage() {
         renderItem={t => <TitleCard title={t} />}
       />
       <CoPlayersCardRow key={`co-${person.id}`} personId={person.id}/>
+      <PersonCreditsTable key={`credits-${person.id}`} personId={person.id} />
     </article>
   );
 }
