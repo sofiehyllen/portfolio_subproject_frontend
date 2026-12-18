@@ -12,7 +12,7 @@
 }
 
 /* The text on top of the image, darkened behind it so it stays readable.
-   The side padding keeps it clear of the arrows, which are 15% wide. */
+   The 15% side padding keeps the text in from the edges of the slide. */
 .HeroCarousel-content {
   position: absolute;
   inset: 0;

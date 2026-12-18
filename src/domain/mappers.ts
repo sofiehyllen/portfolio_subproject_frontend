@@ -11,6 +11,7 @@
  *   be used in frontend routes (`/titles/:id`).
  * - Nested values are flattened (e.g. `rating.average` becomes `rating`).
  * - Paging links become `hasPrevious` / `hasNext` flags.
+ * - Date strings become `Date` objects.
  * 
  */
 

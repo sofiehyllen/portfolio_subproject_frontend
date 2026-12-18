@@ -24,7 +24,7 @@ interface SortControlsProps {
  * Bootstrap. Display only: it does not fetch or touch the URL. The toggle is
  * disabled while no sort field is picked, since the order then has no effect.
  */
-function SortControls({ sort, order, onChange }: SortControlsProps) {
+export default function SortControls({ sort, order, onChange }: SortControlsProps) {
   const descending = order === "desc";
 
   return (
@@ -55,5 +55,3 @@ function SortControls({ sort, order, onChange }: SortControlsProps) {
     </div>
   );
 }
-
-export default SortControls;

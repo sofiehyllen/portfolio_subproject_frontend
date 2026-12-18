@@ -1,19 +1,20 @@
 import { useState } from "react";
-import Alert from "react-bootstrap/Alert";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import Spinner from "react-bootstrap/Spinner";
 import { useAuth } from "../../auth/AuthContext";
+import ErrorMessage from "../common/ErrorMessage";
 
 /**
  * Deletes the account. Opens a dialog that asks the user to confirm, since the
- * account, ratings and bookmarks cannot be restored.
+ * account, ratings, bookmarks and search history cannot be restored.
  */
 export default function DeleteAccount() {
   const { deleteAccount } = useAuth();
 
   const [show, setShow] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  /** Set when deleting fails; the account then still exists and the user stays logged in. */
+  const [error, setError] = useState<unknown>(null);
   const [deleting, setDeleting] = useState(false);
 
   function open() {
@@ -30,14 +31,14 @@ export default function DeleteAccount() {
     setDeleting(true);
     try {
       await deleteAccount(); // the user turns null, and RequireAuth redirects to /login
-    } catch {
-      setError("Could not delete your account. Please try again.");
+    } catch (err) {
+      setError(err);
       setDeleting(false);
     }
   }
 
   return (
-    <>
+    <div>
       <hr className="my-5" />
       <h2 className="h4 mb-2 text-danger">Delete account</h2>
       <p className="text-body-secondary">
@@ -52,7 +53,7 @@ export default function DeleteAccount() {
           <Modal.Title>Delete account</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
+          {error !== null && <ErrorMessage error={error} />}
           <p className="mb-0">
             Are you sure you want to delete your account? Your ratings, bookmarks and search history
             will be deleted for good.
@@ -68,6 +69,6 @@ export default function DeleteAccount() {
           </Button>
         </Modal.Footer>
       </Modal>
-    </>
+    </div>
   );
 }

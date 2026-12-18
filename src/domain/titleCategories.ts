@@ -6,13 +6,12 @@
 export interface TitleCategory {
   path:      string            // URL segment, e.g. "movies"
   label:     string            // shown in the UI, e.g. "Movies"
-  itemLabel: string            // shown in the UI for a single title
   titleType: string            // API value, e.g. "movie"
   genres:    readonly string[] // genre names exactly as in the database
 }
 
-export const MOVIES: TitleCategory = {
-  path: "movies", label: "Movies", itemLabel: "Movie", titleType: "movie",
+const MOVIES: TitleCategory = {
+  path: "movies", label: "Movies", titleType: "movie",
   genres: [
     "Action", "Adventure", "Animation", "Biography", "Comedy", "Crime",
     "Documentary", "Drama", "Family", "Fantasy", "History",
@@ -21,8 +20,8 @@ export const MOVIES: TitleCategory = {
   ],
 };
 
-export const TV_SERIES: TitleCategory = {
-  path: "series", label: "Series", itemLabel: "TV Series", titleType: "tvSeries",
+const TV_SERIES: TitleCategory = {
+  path: "series", label: "Series", titleType: "tvSeries",
   genres: [
     "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary",
     "Drama", "Family", "Fantasy", "Game-Show", "History", "Horror", "Mystery",
@@ -30,8 +29,8 @@ export const TV_SERIES: TitleCategory = {
   ],
 };
 
-export const VIDEO_GAMES: TitleCategory = {
-  path: "games", label: "Games", itemLabel: "Video Game", titleType: "videoGame",
+const VIDEO_GAMES: TitleCategory = {
+  path: "games", label: "Games", titleType: "videoGame",
   genres: [
     "Action", "Adventure", "Comedy", "Crime", "Drama", "Family", "Fantasy",
     "Horror", "Mystery", "Sci-Fi", "Sport", "Thriller",
@@ -39,3 +38,15 @@ export const VIDEO_GAMES: TitleCategory = {
 };
 
 export const TITLE_CATEGORIES = [MOVIES, TV_SERIES, VIDEO_GAMES];
+/**
+ * Finds a genre of the category by name, ignoring case, e.g. from the URL.
+ * @param category - The category whose genres to search.
+ * @param name     - The genre name, e.g. `sci-fi`.
+ * @returns The genre name as listed in the category (e.g. `Sci-Fi`), or
+ *          `undefined` when the category does not list it.
+ */
+export function findGenre(category: TitleCategory, name: string | undefined): string | undefined {
+  if (!name) return undefined;
+  const wanted = name.toLowerCase();
+  return category.genres.find(genre => genre.toLowerCase() === wanted);
+}

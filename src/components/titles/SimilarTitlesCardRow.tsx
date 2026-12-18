@@ -22,17 +22,15 @@ interface SimilarTitlesCardRowProps {
   limit?: number;
 }
 
-function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps) {
+export default function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps) {
   const [titles, setTitles] = useState<SimilarTitle[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // Fetch titles similar to this one.
   useEffect(() => {
-    // Ignore a response that arrives after the component was unmounted.
-    let stale = false;
     getSimilarTitles(titleId, { limit })
-      .then(dto => { if (!stale) setTitles(dto.items.map(toSimilarTitle)); })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => setTitles(dto.items.map(toSimilarTitle)))
+      .catch(err => setError(err));
   }, [titleId, limit]);
 
   return (
@@ -47,5 +45,3 @@ function SimilarTitlesCardRow({ titleId, limit = 20 }: SimilarTitlesCardRowProps
     />
   );
 }
-
-export default SimilarTitlesCardRow;

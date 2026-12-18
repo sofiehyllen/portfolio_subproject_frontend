@@ -24,9 +24,9 @@ interface PersonsListProps {
 }
 
 /**
- * Lists the matching persons with their birth year and professions (not profession on actors). The
- * current page is kept in the URL (`?page=3`). Shows the error message
- * instead if loading fails.
+ * Lists the matching persons with their birth year and professions; the
+ * professions are left out when only actors are searched. The current page is
+ * kept in the URL (`?page=3`). Shows the error message instead if loading fails.
  */
 export default function PersonsList({ name, actorsOnly = false, limit: pageSize = 20 }: PersonsListProps) {
   const { offset, limit, setPage } = usePageParam(pageSize);

@@ -16,6 +16,7 @@ import PersonWords from "../components/persons/PersonWords";
 import { formatCategory } from "../domain/formatting";
 import BookmarkButton from "../components/bookmarks/BookmarkButton";
 import ErrorMessage from "../components/common/ErrorMessage";
+import PersonCreditsTable from "../components/persons/PersonCreditsTable";
 
 /** Formats the life span as e.g. `1940–2024` or `Born 1940`. */
 function formatLifeSpan(birth: number | null, death: number | null): string | null {
@@ -36,11 +37,9 @@ export default function PersonPage() {
   // clicking a co-player.
   useEffect(() => {
     if (!id) return;
-    let stale = false;
     getPerson(id)
-      .then(dto => { if (!stale) { setPerson(toPersonDetail(dto)); setError(null); } })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => { setPerson(toPersonDetail(dto)); setError(null); })
+      .catch(err => setError(err));
   }, [id]);
 
   if (error !== null) return <ErrorMessage error={error} className="mt-4" />;
@@ -53,7 +52,7 @@ export default function PersonPage() {
   ].filter(Boolean);
 
   return (
-    <article className="person-page text-start py-4">
+    <article className="text-start py-4">
       <Row className="g-4">
         {/* Photo from TMDB, or a placeholder when there is none */}
         <Col xs={6} sm={4} md={3} className="mx-auto mx-sm-0">
@@ -78,7 +77,7 @@ export default function PersonPage() {
           {person.roles.length > 0 && (
             <dl className="mt-4 mb-0">
               <div className="d-flex gap-3 py-2 border-top align-items-center">
-                <dt className="single-page-label">Credited as</dt>
+                <dt>Credited as</dt>
                 <dd className="d-flex flex-wrap gap-2 mb-0">
                   {person.roles.map(role => (
                     <Badge key={role} pill bg="secondary">{formatCategory(role)}</Badge>
@@ -100,6 +99,7 @@ export default function PersonPage() {
         renderItem={t => <TitleCard title={t} />}
       />
       <CoPlayersCardRow key={`co-${person.id}`} personId={person.id}/>
+      <PersonCreditsTable key={`credits-${person.id}`} personId={person.id} />
     </article>
   );
 }

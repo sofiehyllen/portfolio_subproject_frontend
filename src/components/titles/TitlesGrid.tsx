@@ -36,14 +36,11 @@ export default function TitlesGrid({ genre, titleType, sort: defaultSort, order:
   const [page, setPageData] = useState<Page<Title> | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // Fetch the current page of titles, filtered and sorted as given by the props and the URL.
   useEffect(() => {
-    // Ignore a response that arrives after the page or filters changed, so an
-    // older page can't overwrite a newer one.
-    let stale = false;
     getTitles({ offset, limit, genre, titleType, sort, order })
-      .then(dto => { if (!stale) { setPageData(toPage(dto, toTitle)); setError(null); } })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => { setPageData(toPage(dto, toTitle)); setError(null); })
+      .catch(err => setError(err));
   }, [offset, limit, genre, titleType, sort, order]);
 
   return (

@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Badge, Col, Row, Spinner } from "react-bootstrap";
 import { Link, useParams } from "react-router";
 import { getTitle } from "@api/titles";
+import { formatCategory, formatTitleType } from "../domain/formatting";
 import { toTitleDetail } from "../domain/mappers";
 import type { Credit, TitleDetail } from "../domain/models";
 import { TITLE_CATEGORIES } from "../domain/titleCategories";
@@ -34,12 +35,6 @@ function formatRuntime(minutes: number): string {
 function formatYears(start: number | null, end: number | null): string | null {
   if (end) return `${start ?? "?"}–${end}`;
   return start ? String(start) : null;
-}
-
-/** Turns a category like `production_designer` into `Production designer`. */
-function formatCategory(category: string): string {
-  const text = category.replaceAll("_", " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Groups crew credits by category, keeping billing order inside each group. */
@@ -93,12 +88,12 @@ export default function TitlePage() {
   // The line under the heading, e.g. `1972 · Movie · 2h 55m`; missing facts are left out.
   const facts = [
     formatYears(title.startYear, title.endYear),
-    category?.itemLabel ?? title.titleType,
+    formatTitleType(title.titleType),
     title.titleType === "movie" && title.runtimeMinutes && formatRuntime(title.runtimeMinutes),
   ].filter(Boolean);
 
   return (
-    <article className="title-page text-start py-4">
+    <article className="text-start py-4">
       <Row className="g-4">
         {/* Poster, or a placeholder when the title has none */}
         <Col xs={8} sm={5} md={4} lg={3} className="mx-auto mx-sm-0">
@@ -142,7 +137,7 @@ export default function TitlePage() {
 
           {/* Crew grouped by category, e.g. "Director: …", each name linking to the person */}
           {crew.length > 0 && (
-            <dl className="title-page-crew mt-4">
+            <dl className="mt-4">
               {crew.map(([crewCategory, credits]) => (
                 <div key={crewCategory} className="d-flex gap-3 py-2 border-top">
                   <dt className="title-page-crew-label">{formatCategory(crewCategory)}</dt>

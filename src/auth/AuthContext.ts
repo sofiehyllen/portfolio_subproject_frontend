@@ -32,7 +32,7 @@ export interface AuthState {
 
 export const AuthContext = createContext<AuthState | undefined>(undefined);
 
-/** Gives access to the logged-in user, login and logout. */
+/** Gives access to the logged-in user and the auth actions (login, signup, logout, profile update, account deletion). */
 export function useAuth(): AuthState {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used inside AuthProvider");

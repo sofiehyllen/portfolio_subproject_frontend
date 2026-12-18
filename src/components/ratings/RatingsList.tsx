@@ -1,20 +1,21 @@
 /**
  * RatingsList: shows the logged-in user's ratings, one page at a time.
  *
- * Part of the presentation layer. Fetching and removing ratings are single
- * requests with no rules of their own, so the component calls
- * `api/ratings.ts` directly, without a service in between, and maps the DTOs
- * to `Rating` models.
+ * Part of the presentation layer. Fetching ratings is a plain read with no
+ * rules, so the component calls `api/ratings.ts` directly and maps the DTOs
+ * to `Rating` models. Removing one goes through the rating service, like
+ * `RatingButton`.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Button, Table } from "react-bootstrap";
 import { FaRegTrashAlt, FaStar } from "react-icons/fa";
-import { getRatings, removeRating } from "@api/ratings";
+import { getRatings } from "@api/ratings";
 import { useAuth } from "../../auth/AuthContext";
 import { toPage, toRating } from "../../domain/mappers";
 import type { Page, Rating } from "../../domain/models";
 import { pageNumber } from "../../domain/paging";
+import { removeRating } from "../../domain/services/ratings";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
 import ErrorMessage from "../common/ErrorMessage";
@@ -83,7 +84,7 @@ export default function RatingsList({ limit: pageSize = 10 }: RatingsListProps) 
             <th>Title</th>
             <th>Your rating</th>
             <th className="text-end">Date</th>
-            <th className="col-remove">
+            <th>
               <span className="visually-hidden">Remove</span>
             </th>
           </tr>

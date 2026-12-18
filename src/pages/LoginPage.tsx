@@ -7,6 +7,7 @@ import InputGroup from "react-bootstrap/InputGroup";
 import Spinner from "react-bootstrap/Spinner";
 import { useAuth } from "../auth/AuthContext";
 import FormLayout from "../components/forms/FormLayout";
+import ErrorMessage from "../components/common/ErrorMessage";
 import { LoginError } from "../domain/services/auth";
 
 export default function LoginPage() {
@@ -19,7 +20,8 @@ export default function LoginPage() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  /** A `LoginError` shows its own message; any other error is shown with `ErrorMessage`. */
+  const [error, setError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [validated, setValidated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -38,11 +40,7 @@ export default function LoginPage() {
     try {
       await login(username, password); // sets user → the line above redirects
     } catch (err) {
-      setError(
-        err instanceof LoginError
-          ? err.message
-          : "Could not log in. Please try again.",
-      );
+      setError(err);
     } finally {
       setSubmitting(false);
     }
@@ -53,8 +51,9 @@ export default function LoginPage() {
       title="Log in"
       footer={<>No account? <Link to="/signup">Sign up</Link></>}
     >
-      {message && !error && <Alert variant="info">{message}</Alert>}
-      {error && <Alert variant="danger">{error}</Alert>}
+      {message && error === null && <Alert variant="info">{message}</Alert>}
+      {error instanceof LoginError && <Alert variant="danger">{error.message}</Alert>}
+      {error !== null && !(error instanceof LoginError) && <ErrorMessage error={error} />}
 
       {/* noValidate: skip the browser's popups and show Bootstrap's feedback instead */}
       <Form noValidate validated={validated} onSubmit={handleSubmit}>

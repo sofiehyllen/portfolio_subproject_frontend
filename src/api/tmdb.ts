@@ -44,13 +44,13 @@ export interface TmdbImageDto {
 }
 
 /** Backdrop (wide image) sizes, from images.backdrop_sizes in TMDB's GET /configuration. */
-export type BackdropSize = "w300" | "w780" | "w1280" | "original";
+type BackdropSize = "w300" | "w780" | "w1280" | "original";
 
 /** Poster sizes, from images.poster_sizes in TMDB's GET /configuration. */
-export type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
+type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
 
 /** Profile image sizes, from images.profile_sizes in TMDB's GET /configuration. */
-export type ProfileSize = "w45" | "w185" | "h632" | "original";
+type ProfileSize = "w45" | "w185" | "h632" | "original";
 
 /**
  * Sends a GET request to TMDB and returns the parsed JSON response.
@@ -58,6 +58,7 @@ export type ProfileSize = "w45" | "w185" | "h632" | "original";
  * @throws {ApiError} When the request fails in any way: no response
  *                    (status `NETWORK_ERROR`), a non-2xx status, or a body
  *                    that is not valid JSON.
+ * @throws {Error} When `VITE_TMDB_API_KEY` is not set; no request is sent.
  */
 async function tmdbRequest<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   if (!API_KEY) throw new Error("VITE_TMDB_API_KEY is not set");
