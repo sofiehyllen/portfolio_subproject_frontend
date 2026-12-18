@@ -29,7 +29,7 @@ export default function SignupPage() {
   const [validated, setValidated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Set when signup says the username or email is taken; cleared as soon as that field is edited
-  const [taken, setTaken] = useState<"username" | "email" | null>(null);
+  const [taken, setTaken] = useState<{ field: "username" | "email"; message: string } | null>(null);
 
   // Only used to put the cursor in the field the backend says is taken
   const usernameRef = useRef<HTMLInputElement>(null);
@@ -37,15 +37,14 @@ export default function SignupPage() {
 
   // Derived from state on every render: one message per invalid field
   const problems = validateNewUser(form, confirmPassword);
-  if (taken === "username") problems.username = "This username is already taken. Please choose another.";
-  if (taken === "email") problems.email = "An account with this email already exists.";
+  if (taken) problems[taken.field] = taken.message;
 
   // Already logged in, or sign-up just succeeded: go to the home page
   if (user) return <Navigate to="/" replace />;
 
   function update(field: keyof NewUser, value: string) {
     setForm((f) => ({ ...f, [field]: value }));
-    if (field === taken) setTaken(null); // the new value may be free
+    if (field === taken?.field) setTaken(null); // the new value may be free
   }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -67,7 +66,7 @@ export default function SignupPage() {
       // Username or email taken: show it under that field and put the cursor
       // there, so the user changes just that one value
       if (err instanceof SignupError && err.field) {
-        setTaken(err.field);
+        setTaken({ field: err.field, message: err.message });
         (err.field === "email" ? emailRef : usernameRef).current?.focus();
         return;
       }

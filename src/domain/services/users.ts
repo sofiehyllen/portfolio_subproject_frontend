@@ -16,6 +16,20 @@ import { toNewUserDto, toPasswordUpdateDto, toUser, toUserUpdateDto } from "../m
 import type { NewUser, PasswordChange, User, UserUpdate } from "../models";
 import { login } from "./auth";
 
+// Messages for the user. The backend's own error messages are technical, so
+// they are never shown; these are, so every form says the same thing.
+
+/** The username is taken (sign-up). */
+const USERNAME_TAKEN_MESSAGE = "This username is already taken. Please choose another.";
+/** The email is taken (sign-up and profile). */
+const EMAIL_TAKEN_MESSAGE = "An account with this email already exists.";
+/** The backend refused a field the form had accepted. */
+const FIELDS_REFUSED_MESSAGE = "Some of the fields were not accepted. Check them and try again.";
+/** The backend refused a new password the form had accepted. */
+const PASSWORD_REFUSED_MESSAGE = "The new password was not accepted. Check the password rules and try again.";
+/** The current password is wrong (password change). */
+const WRONG_CURRENT_PASSWORD_MESSAGE = "This is not your current password.";
+
 /**
  * Thrown by `signup()` when the account was created but logging into it
  * failed. The user should log in by hand, not sign up again: the username
@@ -82,14 +96,16 @@ export async function signup(newUser: NewUser): Promise<User> {
   try {
     await usersApi.register(toNewUserDto(newUser));
   } catch (err) {
-    // 400: the broken field rules. 409: "Username already taken" or "Email already taken".
-    if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
-      const field = err.status !== 409 ? undefined
-        : /username/i.test(err.message) ? "username"
-        : /email/i.test(err.message) ? "email"
-        : undefined;
-      throw new SignupError(err.message, field);
+    // 409: the backend's message says which field is taken ("Username already taken"
+    // or "Email already taken"). It is only read here, never shown.
+    if (err instanceof ApiError && err.status === 409) {
+      if (/username/i.test(err.message)) throw new SignupError(USERNAME_TAKEN_MESSAGE, "username");
+      if (/email/i.test(err.message)) throw new SignupError(EMAIL_TAKEN_MESSAGE, "email");
+      throw new SignupError(FIELDS_REFUSED_MESSAGE);
     }
+    // 400: a field broke the backend's rules. The form checks the same rules
+    // first, so this only happens if the two drift apart.
+    if (err instanceof ApiError && err.status === 400) throw new SignupError(FIELDS_REFUSED_MESSAGE);
     throw err;
   }
   try {
@@ -110,10 +126,9 @@ export async function updateProfile(id: string, changes: UserUpdate): Promise<Us
   try {
     return toUser(await usersApi.updateUser(id, toUserUpdateDto(changes)));
   } catch (err) {
-    // 400: the broken field rules. 409: "Email already taken".
-    if (err instanceof ApiError && err.status === 400) throw new ProfileError(err.message);
-    if (err instanceof ApiError && err.status === 409)
-      throw new ProfileError("Another account already uses this email.", "email");
+    // 400: a field broke the backend's rules (the form checks them first). 409: the email is taken.
+    if (err instanceof ApiError && err.status === 400) throw new ProfileError(FIELDS_REFUSED_MESSAGE);
+    if (err instanceof ApiError && err.status === 409) throw new ProfileError(EMAIL_TAKEN_MESSAGE, "email");
     throw err;
   }
 }
@@ -128,10 +143,11 @@ export async function changePassword(id: string, change: PasswordChange): Promis
   try {
     await usersApi.changePassword(id, toPasswordUpdateDto(change));
   } catch (err) {
-    // 400: the broken password rules. 403: the current password is wrong.
-    if (err instanceof ApiError && err.status === 400) throw new PasswordChangeError(err.message);
+    // 400: the new password broke the backend's rules (the form checks them first).
+    // 403: the current password is wrong.
+    if (err instanceof ApiError && err.status === 400) throw new PasswordChangeError(PASSWORD_REFUSED_MESSAGE);
     if (err instanceof ApiError && err.status === 403)
-      throw new PasswordChangeError("This is not your current password.", "currentPassword");
+      throw new PasswordChangeError(WRONG_CURRENT_PASSWORD_MESSAGE, "currentPassword");
     throw err;
   }
 }
