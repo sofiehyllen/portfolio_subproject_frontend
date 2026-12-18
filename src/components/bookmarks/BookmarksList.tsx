@@ -2,16 +2,17 @@
  * BookmarksList: shows the logged-in user's bookmarks of one kind, one page at a time.
  *
  * Part of the presentation layer. Fetching bookmarks is a plain read with no
- * rules, so the component calls `api/bookmarks.ts` directly, without a service
- * in between, and maps the DTOs to `Bookmark` models.
- *
+ * rules, so the component calls `api/bookmarks.ts` directly and maps the DTOs
+ * to `Bookmark` models. Removing one goes through the bookmark service, like
+ * `BookmarkButton`, which picks the endpoint for a title or a person.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { getPersonBookmarks, getTitleBookmarks, removePersonBookmark, removeTitleBookmark } from "@api/bookmarks";
+import { getPersonBookmarks, getTitleBookmarks } from "@api/bookmarks";
 import { useAuth } from "../../auth/AuthContext";
 import { toPage, toPersonBookmark, toTitleBookmark } from "../../domain/mappers";
 import type { Bookmark, Page } from "../../domain/models";
+import { removeBookmark } from "../../domain/services/bookmarks";
 import { usePageParam } from "../../hooks/usePageParam";
 import Pagination from "../common/Pagination";
 import ErrorMessage from "../common/ErrorMessage";
@@ -32,12 +33,6 @@ interface BookmarksListProps {
 async function loadBookmarks(kind: Bookmark["kind"], userId: string, offset: number, limit: number): Promise<Page<Bookmark>> {
   if (kind === "title") return toPage(await getTitleBookmarks(userId, { offset, limit }), toTitleBookmark);
   return toPage(await getPersonBookmarks(userId, { offset, limit }), toPersonBookmark);
-}
-
-/** Removes one bookmark of the given kind. */
-function removeBookmark(bookmark: Bookmark, userId: string): Promise<void> {
-  if (bookmark.kind === "title") return removeTitleBookmark(userId, bookmark.id);
-  return removePersonBookmark(userId, bookmark.id);
 }
 
 /**
@@ -82,7 +77,7 @@ export default function BookmarksList({ kind, limit: pageSize = 10 }: BookmarksL
   function handleRemove(b: Bookmark) {
     if (!userId || !page) return;
     setRemovingId(b.id);
-    removeBookmark(b, userId)
+    removeBookmark(b.kind, userId, b.id)
       .then(() => {
         setError(null);
         // Removing the only bookmark on a later page would leave it empty,

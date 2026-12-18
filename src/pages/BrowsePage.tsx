@@ -36,7 +36,7 @@ export default function BrowsePage({ category }: { category: TitleCategory }) {
       />
       {/* Titles with newest releases */}
       <TitlesCardRow
-        heading={"New Releases"}
+        heading={"New releases"}
         titleType={category.titleType}
         sort="year"
         order="desc"
