@@ -36,11 +36,9 @@ export default function PersonPage() {
   // clicking a co-player.
   useEffect(() => {
     if (!id) return;
-    let stale = false;
     getPerson(id)
-      .then(dto => { if (!stale) { setPerson(toPersonDetail(dto)); setError(null); } })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => { setPerson(toPersonDetail(dto)); setError(null); })
+      .catch(err => setError(err));
   }, [id]);
 
   if (error !== null) return <ErrorMessage error={error} className="mt-4" />;

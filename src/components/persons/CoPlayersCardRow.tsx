@@ -24,13 +24,11 @@ export default function CoPlayersCardRow({ personId, limit = 20 }: CoPlayersCard
   const [coPlayers, setCoPlayers] = useState<CoPlayer[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // Fetch the people this person has most often played alongside.
   useEffect(() => {
-    // Ignore a response that arrives after the component was unmounted.
-    let stale = false;
     getCoPlayers(personId, { limit })
-      .then(dto => { if (!stale) setCoPlayers(dto.items.map(toCoPlayer)); })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => setCoPlayers(dto.items.map(toCoPlayer)))
+      .catch(err => setError(err));
   }, [personId, limit]);
 
   return (

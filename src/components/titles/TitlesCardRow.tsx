@@ -27,14 +27,11 @@ function TitlesCardRow({ heading, titleType, genre, sort, order, limit = 100, se
   const [titles, setTitles] = useState<Title[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // Fetch the titles for this row, filtered and sorted as given by the props.
   useEffect(() => {
-    // Ignore a response that arrives after the filters changed (e.g. when
-    // switching from /movies to /series), so old titles can't overwrite new ones.
-    let stale = false;
     getTitles({ titleType, genre, sort, order, limit })
-      .then(dto => { if (!stale) { setTitles(dto.items.map(toTitle)); setError(null); } })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => { setTitles(dto.items.map(toTitle)); setError(null); })
+      .catch(err => setError(err));
   }, [titleType, genre, sort, order, limit]);
 
   return (

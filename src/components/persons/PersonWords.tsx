@@ -26,13 +26,11 @@ export default function PersonWords({ personId, limit = 20 }: PersonWordsProps) 
   const [words, setWords] = useState<PersonWord[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
+  // Fetch the words most often associated with this person's titles.
   useEffect(() => {
-    // Ignore a response that arrives after the component was unmounted.
-    let stale = false;
     getPersonWords(personId, { limit })
-      .then(dto => { if (!stale) setWords(dto.items.map(toPersonWord)); })
-      .catch(err => { if (!stale) setError(err); });
-    return () => { stale = true; };
+      .then(dto => setWords(dto.items.map(toPersonWord)))
+      .catch(err => setError(err));
   }, [personId, limit]);
 
   if (error === null && (!words || words.length === 0)) return null;
