@@ -1,6 +1,6 @@
 /**
- * User services: signing up and changing the logged-in user's profile and
- * password. Logging in is in `auth.ts`.
+ * User services: signing up, changing the logged-in user's profile and
+ * password, and deleting the account. Logging in and out is in `auth.ts`.
  *
  * Only operations with rules, several backend calls or errors the user must
  * see get a service. Plain reads go straight to `api/` and are mapped with
@@ -134,4 +134,14 @@ export async function changePassword(id: string, change: PasswordChange): Promis
       throw new PasswordChangeError("This is not your current password.", "currentPassword");
     throw err;
   }
+}
+
+/**
+ * Deletes the user's account and everything that belongs to it. The backend
+ * also clears the login cookie, so the user is logged out afterwards.
+ * @param id - The user's id.
+ * @throws {ApiError} When the request fails.
+ */
+export function deleteAccount(id: string): Promise<void> {
+  return usersApi.deleteUser(id);
 }

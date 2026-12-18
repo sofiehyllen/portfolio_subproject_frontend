@@ -1,6 +1,7 @@
 /**
- * Auth services: logging in. Operations on the user's account (signing up,
- * changing the profile or password) are in `users.ts`.
+ * Auth services: finding out who is logged in, logging in and logging out.
+ * Operations on the user's account (signing up, changing the profile or
+ * password, deleting the account) are in `users.ts`.
  *
  * Only operations with rules, several backend calls or errors the user must
  * see get a service. Plain reads go straight to `api/` and are mapped with
@@ -24,6 +25,23 @@ export class LoginError extends Error {
 }
 
 /**
+ * Asks the backend who the login cookie belongs to.
+ * @returns The logged-in user, or `null` when nobody is logged in (the
+ *          backend answers 401: no cookie, or an expired one).
+ * @throws {ApiError} When the request fails for any other reason, e.g. the
+ *         backend cannot be reached. That does not tell whether anyone is
+ *         logged in, so the caller decides what to show.
+ */
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    return toUser(await authApi.getMe());
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return null; // nobody logged in
+    throw err;
+  }
+}
+
+/**
  * Logs in and returns the logged-in user. Two requests: the login sets the
  * cookie, and only the backend can then say who that cookie belongs to.
  * @param username - The username.
@@ -40,4 +58,12 @@ export async function login(username: string, password: string): Promise<User> {
     throw err;
   }
   return toUser(await authApi.getMe());
+}
+
+/**
+ * Logs out: the backend expires the login cookie.
+ * @throws {ApiError} When the request fails.
+ */
+export function logout(): Promise<void> {
+  return authApi.logout();
 }
