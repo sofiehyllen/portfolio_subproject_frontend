@@ -39,3 +39,16 @@ const VIDEO_GAMES: TitleCategory = {
 };
 
 export const TITLE_CATEGORIES = [MOVIES, TV_SERIES, VIDEO_GAMES];
+
+/**
+ * Finds a genre of the category by name, ignoring case, e.g. from the URL.
+ * @param category - The category whose genres to search.
+ * @param name     - The genre name, e.g. `sci-fi`.
+ * @returns The genre name as listed in the category (e.g. `Sci-Fi`), or
+ *          `undefined` when the category does not list it.
+ */
+export function findGenre(category: TitleCategory, name: string | undefined): string | undefined {
+  if (!name) return undefined;
+  const wanted = name.toLowerCase();
+  return category.genres.find(genre => genre.toLowerCase() === wanted);
+}
