@@ -44,7 +44,7 @@ export function setUnauthorizedHandler(handler: (() => void) | undefined): void 
  * @property error   - Short error name, e.g. `Not Found`.
  * @property message - Human-readable explanation of what went wrong.
  */
-export interface ErrorDto {
+interface ErrorDto {
   status?: number;
   error?: string;
   message?: string;

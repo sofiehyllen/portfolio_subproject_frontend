@@ -44,13 +44,13 @@ export interface TmdbImageDto {
 }
 
 /** Backdrop (wide image) sizes, from images.backdrop_sizes in TMDB's GET /configuration. */
-export type BackdropSize = "w300" | "w780" | "w1280" | "original";
+type BackdropSize = "w300" | "w780" | "w1280" | "original";
 
 /** Poster sizes, from images.poster_sizes in TMDB's GET /configuration. */
-export type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
+type PosterSize = "w92" | "w154" | "w185" | "w342" | "w500" | "w780" | "original";
 
 /** Profile image sizes, from images.profile_sizes in TMDB's GET /configuration. */
-export type ProfileSize = "w45" | "w185" | "h632" | "original";
+type ProfileSize = "w45" | "w185" | "h632" | "original";
 
 /**
  * Sends a GET request to TMDB and returns the parsed JSON response.

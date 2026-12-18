@@ -9,9 +9,9 @@
 import type { NewUser, PasswordChange, UserUpdate } from "./models";
 
 /** Maximum length of a first or last name. */
-export const NAME_MAX = 50;
+const NAME_MAX = 50;
 /** Maximum length of an email. */
-export const EMAIL_MAX = 256;
+const EMAIL_MAX = 256;
 /** Minimum password length. */
 export const PASSWORD_MIN = 8;
 /** Maximum password length. */
@@ -61,7 +61,7 @@ function validateEmail(value: string): string | undefined {
  * @param currentPassword - When changing the password: the new one may not equal it.
  * @returns One message per broken rule; empty when the password is valid.
  */
-export function validatePassword(password: string, username: string, currentPassword?: string): string[] {
+function validatePassword(password: string, username: string, currentPassword?: string): string[] {
   const problems: string[] = [];
   if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)
     problems.push(`${PASSWORD_MIN}–${PASSWORD_MAX} characters`);

@@ -11,7 +11,7 @@ export interface TitleCategory {
   genres:    readonly string[] // genre names exactly as in the database
 }
 
-export const MOVIES: TitleCategory = {
+const MOVIES: TitleCategory = {
   path: "movies", label: "Movies", itemLabel: "Movie", titleType: "movie",
   genres: [
     "Action", "Adventure", "Animation", "Biography", "Comedy", "Crime",
@@ -21,7 +21,7 @@ export const MOVIES: TitleCategory = {
   ],
 };
 
-export const TV_SERIES: TitleCategory = {
+const TV_SERIES: TitleCategory = {
   path: "series", label: "Series", itemLabel: "TV Series", titleType: "tvSeries",
   genres: [
     "Action", "Adventure", "Animation", "Comedy", "Crime", "Documentary",
@@ -30,7 +30,7 @@ export const TV_SERIES: TitleCategory = {
   ],
 };
 
-export const VIDEO_GAMES: TitleCategory = {
+const VIDEO_GAMES: TitleCategory = {
   path: "games", label: "Games", itemLabel: "Video Game", titleType: "videoGame",
   genres: [
     "Action", "Adventure", "Comedy", "Crime", "Drama", "Family", "Fantasy",
