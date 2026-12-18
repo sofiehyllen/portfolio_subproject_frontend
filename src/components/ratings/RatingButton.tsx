@@ -2,18 +2,16 @@
  * RatingButton: shows the logged-in user's rating of a title, and opens a
  * small window where they can give, change or remove it.
  *
- * When it mounts, the component asks the backend for the user's rating of the
- * title. The backend answers 404 when there is none, which here just means
- * "not rated", not an error.
+ * Part of the presentation layer. Reading the rating involves a rule (the
+ * backend's 404 means "not rated"), so the component goes through
+ * `domain/services/ratings.ts`.
  */
 import { useEffect, useState, type SubmitEvent } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router";
 import { FaRegStar, FaStar } from "react-icons/fa";
-import { getRating, rateTitle, removeRating } from "@api/ratings";
-import { ApiError } from "@api/http";
 import { useAuth } from "../../auth/AuthContext";
-import { toUserRating } from "../../domain/mappers";
+import { getUserRating, rateTitle, removeRating } from "../../domain/services/ratings";
 import { RATING_MAX, RATING_MIN } from "../../domain/validation";
 import ErrorMessage from "../common/ErrorMessage";
 
@@ -27,20 +25,6 @@ const STARS = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, i) => RATI
 interface RatingButtonProps {
   titleId: string;
   onChange?: () => void;
-}
-
-/**
- * Asks the backend for the user's rating of the title.
- * @returns The rating, or `null` when the backend answers 404.
- * @throws {ApiError} When the request fails for any other reason.
- */
-async function loadRating(userId: string, titleId: string): Promise<number | null> {
-  try {
-    return toUserRating(await getRating(userId, titleId)).rating;
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return null; // not rated
-    throw err;
-  }
 }
 
 /**
@@ -73,7 +57,7 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
   // Ask for the user's rating of this title once the user is known.
   useEffect(() => {
     if (!userId) return;
-    loadRating(userId, titleId)
+    getUserRating(userId, titleId)
       .then(setRating)
       .catch(err => setError(err));
   }, [userId, titleId]);
@@ -126,7 +110,7 @@ export default function RatingButton({ titleId, onChange }: RatingButtonProps) {
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault(); // keep the browser from reloading the page
     if (!userId || selected === 0) return;
-    run(rateTitle(userId, titleId, selected).then(dto => toUserRating(dto).rating));
+    run(rateTitle(userId, titleId, selected));
   }
 
   function handleRemove() {
